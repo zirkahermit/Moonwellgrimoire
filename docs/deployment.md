@@ -1,10 +1,10 @@
 # Deployment status
 
-Updated 9 December 2026.
+Updated 10 December 2026.
 
 - Public Cloudflare Worker: `moonwell-grimoire`, in Zirka's existing Cloudflare account.
 - Public URL, verified in the browser with working reading samples and the five-book bundle: https://moonwell-grimoire.zirka-hermit.workers.dev
-- Worker deployment: `b6610f77bc6f472da0521b5eceaffe9c`, serving code from GitHub commit `8ee2b4a0d55a656f247145ad18478533fc760bd4`.
+- Initial Worker version: `b6610f77-bc6f-472d-a052-1b5eceaffe9c`, in deployment `ccebf741-aa0f-4e5f-acc7-2f5187e12383`, serving code from GitHub commit `8ee2b4a0d55a656f247145ad18478533fc760bd4`.
 - Static assets: 78 files, 5,643,144 bytes, uploaded using Cloudflare's documented asset upload session and completion flow.
 - Production domains attached to this Worker: `moonwellgrimoire.com` and `www.moonwellgrimoire.com`.
 - Namecheap Custom DNS is saved with `chip.ns.cloudflare.com` and `kira.ns.cloudflare.com`; both values were checked in the domain control panel.
@@ -24,11 +24,17 @@ The connected Cloudflare API can deploy the same compiled Worker and assets with
 
 The new EU-jurisdiction D1 database `moonwell-grimoire-orders` has been created and the migration in `migrations/0001_orders.sql` has been applied. Its ID is recorded in `data/commerce-config.json`. No customer orders have been created.
 
+## Continuous deployment
+
+The merchant explicitly authorized an account-owned deployment token with a one-year lifetime. It was created through the reviewed custom-token form, with only `Individual Workers Editor` on `moonwell-grimoire`, and expires on 10 December 2027. Token ID: `7847f6d77effa6e469b4ee6cf73f5f70`. Its value is stored only as the encrypted GitHub repository secret `MOONWELL_CLOUDFLARE_DEPLOY_TOKEN`; it was not written to Git or a local credentials file.
+
+The workflow in `.github/workflows/checks.yml` runs the build, site checks, all 21 tests and Cloudflare dry-run validation before publishing. Only a push to `main` can run the deployment step. The deployment secret is provided only to that step, GitHub permissions are read-only, and deployments for the same branch are serialized. Missing resource bindings fail rather than provisioning additional resources.
+
+Initial GitHub Actions run `48430954018`, from commit `894f37d50a94188c1dc89abcce985b3507e2de42`, passed all 21 tests and build checks. The CLI stopped before uploading because the initial release had been published through the script API. `scripts/deploy-ci.mjs` now permits that one adoption only when the current deployment and its sole 100% version match the exact initial IDs above. Every later deployment uses ordinary conflict checking. A direct Cloudflare Builds connection is not used.
+
 ## Remaining activation
 
-Namecheap delegation and all Cloudflare certificates are active. External HTTPS verification has passed on the apex and the www canonical redirect. The Cloudflare dashboard returned HTTP 500, “Internal server error: could not load static asset”, on the settings page and one reload. This blocks the dashboard-only R2 activation and GitHub build connection in the cloud browser.
-
-GitHub Actions run `48351279187` passed: build, all 21 tests/site checks, and Cloudflare dry-run validation. Automatic GitHub-to-Cloudflare deployment is still unconnected; no deploy token or account token has been created.
+Namecheap delegation and all Cloudflare certificates are active. External HTTPS verification has passed on the apex and the www canonical redirect. Cloudflare dashboard sign-in has succeeded. The merchant approved R2 activation, including its free allowance and usage-based overages. Cloudflare has now opened the R2 checkout at a USD 0 initial/base price and requires a payment method and billing information. R2 has not yet been activated; the merchant must complete those private fields in the preserved checkout. No full paid PDFs have been uploaded.
 
 The commerce backend has passed 15 payment/security cases covering all 31 book selections, five pricing cases, and one integration case exercising the compiled Worker, Stripe SDK, signatures, D1 transactions and private R2 downloads in the local Cloudflare runtime. Stripe is mocked in these tests. They are not a real or sandbox payment test. Paid checkout remains disabled until the remaining Stripe/R2 configuration and the purchase terms are verified; see `docs/commerce-activation.md`. No live discount code is active. Initial video hosting remains YouTube; Cloudflare Stream is planned later.
 

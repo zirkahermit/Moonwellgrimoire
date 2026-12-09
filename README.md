@@ -10,7 +10,7 @@ Use Node 24.22 or newer within the Node 24 release, Python 3.12 and PyMuPDF 1.26
 
 The public website is generated in `dist/`. The build also bundles the server and writes validated Cloudflare Build Output Specification files to the ignored `.cloudflare/output/v1/` directory. `npm run deploy` publishes the full output with `cf deploy --prebuilt`. `npx cf deploy --prebuilt --dry-run` validates it without changing traffic. The canonical deployment configuration is `cloudflare.config.ts`; no Wrangler project is introduced.
 
-The GitHub checks workflow builds the site, validates the HTML and permitted PDF samples, runs the pricing and payment-handler tests, and validates the Cloudflare deployment package. Automatic production deployment still requires the Cloudflare build connection.
+The GitHub workflow builds the site, validates the HTML and permitted PDF samples, runs the pricing and payment-handler tests, and validates the Cloudflare deployment package. Successful pushes to `main` then publish the verified output with the repository secret `MOONWELL_CLOUDFLARE_DEPLOY_TOKEN`. The account-owned token is restricted to Editor access on `moonwell-grimoire` and expires on 10 December 2027. Pull requests do not receive the deployment secret or publish production changes. See `docs/deployment.md` for the verified run and remaining activation work.
 
 ## Commercial rules
 

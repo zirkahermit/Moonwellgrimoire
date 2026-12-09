@@ -32,7 +32,7 @@ References: [Fiken: Stripe](https://hjelp.fiken.no/stripe), [Fiken: online store
 
 ## Remaining setup
 
-- Activate R2 in the existing Zirka Cloudflare account. The API currently returns “Please enable R2 through the Cloudflare Dashboard”. Create `moonwell-grimoire-books` with public access disabled. Upload the complete original PDFs as `books/science.pdf`, `books/candles.pdf`, `books/kitchen.pdf`, `books/beauty.pdf`, `books/seven.pdf`. Verify each file against its source hash. Never put these files in Git or `dist/`.
+- Complete the approved R2 activation in the existing Zirka Cloudflare account. The R2 checkout shows a USD 0 initial/base price but requires the merchant's payment method and billing information. Create `moonwell-grimoire-books` with public access disabled after activation. Upload the complete original PDFs as `books/science.pdf`, `books/candles.pdf`, `books/kitchen.pdf`, `books/beauty.pdf`, `books/seven.pdf`. The five sources total 44,507,471 bytes. Verify each file against its source hash. Never put these files in Git or `dist/`.
 - Configure Fiken for sales invoices/documents and reconcile the full sale, Stripe fees and payout separately. Collect the required buyer details at Checkout and verify how they are transferred or entered into Fiken. No Fiken integration or automatic invoice creation has been enabled.
 - Confirm the merchant’s actual tax collection requirements before activating sales. Stripe Tax was last observed with `status: pending`, a missing head office and no registrations. Do not add a registration inferred from an address or automatically opt into a billed tax service. Apply the verified ebook tax classification when the merchant's collection setup is established.
 - After completing the launch prerequisites, activate only the five prepared Moonwell products and their prices. Retrieve each price and coupon again to verify its amount, currency, product restriction and mode. Preserve all existing Zirka products and links. Test data must use a separate sandbox catalog rather than these live IDs.
@@ -45,7 +45,7 @@ References: [Fiken: Stripe](https://hjelp.fiken.no/stripe), [Fiken: online store
 
 ## Dashboard access
 
-The Cloudflare dashboard now loads, but rejected the credentials entered through the secure login flow with “Incorrect email or password”. One login attempt was made. R2 activation and the GitHub build connection remain blocked on account sign-in; the existing API connection still works for supported Cloudflare administration. Continue from the preserved Cloudflare sign-in page using the merchant's usual login method.
+Cloudflare sign-in has succeeded. The annual, per-Worker deployment key has been saved in the Moonwell GitHub repository's encrypted secrets; see `docs/deployment.md`. R2 activation is approved and its checkout is preserved for the merchant to enter payment and billing details. No runtime Stripe key, webhook secret or full paid PDF has been published.
 
 ## Delivery limits to resolve before launch
 

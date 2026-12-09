@@ -39,9 +39,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: '1eb53640ab8e7265f9ece780dd029995'
           CI: 'true'
           DO_NOT_TRACK: '1'
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "Moonwell deployment token is not configured."
-            exit 1
-          fi
-          npx cf deploy --prebuilt --no-provision --message "GitHub ${GITHUB_SHA}"
+        run: node scripts/deploy-ci.mjs
