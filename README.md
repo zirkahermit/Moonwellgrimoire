@@ -35,4 +35,8 @@ Complete source PDFs and private storage references are kept outside this reposi
 
 ## Agreed identity and hosting direction
 
-Use `data/brand.json` for the exact approved brand identity. See `docs/agreed-decisions.md` for the decisions that must carry across revisions. Production hosting is live on Cloudflare at https://moonwell-grimoire.zirka-hermit.workers.dev. The custom domain is connected and Universal SSL is active. Public reachability on the custom domain still needs to be verified; see `docs/deployment.md`. The ChatGPT Site remains the private working version. Initial video hosting is YouTube, with Cloudflare Stream planned later.
+Use `data/brand.json` for the exact approved brand identity. See `docs/agreed-decisions.md` for the decisions that must carry across revisions. Production hosting is live on Cloudflare at https://moonwell-grimoire.zirka-hermit.workers.dev. The custom domain is connected and Universal SSL is active. HTTPS on the custom domain is verified, with www redirecting to the apex; see `docs/deployment.md`. The ChatGPT Site remains the private working version. Initial video hosting is YouTube, with Cloudflare Stream planned later.
+
+## Invoicing decision
+
+Use standard Stripe payments, with Fiken for sales invoices and accounting. The merchant declined Stripe Managed Payments and its additional 3.5% fee. Fiken setup and international tax treatment remain launch prerequisites; purchases stay disabled until these are complete.
