@@ -7,7 +7,9 @@ Updated 9 December 2026.
 - Worker deployment: `958bbdd049684ca685c5f703cf0481d2`.
 - Static assets: 76 files, 5,629,041 bytes, uploaded using Cloudflare's documented asset upload session and completion flow.
 - Production domains attached to this Worker: `moonwellgrimoire.com` and `www.moonwellgrimoire.com`.
-- The new Cloudflare zone is pending activation. At Namecheap, use custom nameservers `chip.ns.cloudflare.com` and `kira.ns.cloudflare.com`.
+- Namecheap Custom DNS is saved with `chip.ns.cloudflare.com` and `kira.ns.cloudflare.com`; both values were checked in the domain control panel.
+- Cloudflare zone status: active, activated at `2026-12-09T15:55:46Z`.
+- HTTPS certificates are still in `pending_validation` at the last check. Public HTTPS on the custom domain is not yet verified.
 - Independent repository created by the user: `zirkahermit/Moonwellgrimoire`. The user authorized adding this repository to the existing ChatGPT Codex Connector installation on 9 December 2026. Website code and approved static assets are stored here.
 - The existing `zirkahermit/Zirka-Hermit` repository, `zirka-hermit` Pages project and `zirkahermit.com` zone have not been modified.
 
@@ -21,6 +23,6 @@ The initial deployment used the connected Cloudflare API to register the manifes
 
 ## Remaining activation
 
-Activate the domain at Namecheap and verify public HTTPS after DNS propagation. The initial Cloudflare release is deployed; automatic GitHub-to-Cloudflare builds remain to be connected.
+Namecheap delegation and Cloudflare zone activation are complete. Verify public HTTPS on the apex and www after Cloudflare completes certificate validation. The initial Cloudflare release is deployed; automatic GitHub-to-Cloudflare builds remain to be connected.
 
 Paid checkout remains disabled until server-verified Stripe payments and protected PDF delivery are implemented and tested. No live discount code is active. Initial video hosting remains YouTube; Cloudflare Stream is planned later.
