@@ -1,0 +1,144 @@
+import {BOOK_IDS, normaliseSelection, priceSelection, money} from './pricing.mjs';
+
+const STORAGE_KEY = 'moonwell-grimoire-book-bag-v1';
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let books = [], config = {}, selection = [], previewBook = null, previewPage = 0, previewMode = 'previews', toastTimer;
+try { selection = normaliseSelection(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); } catch { selection = []; }
+
+const ready = Promise.all([
+  fetch('/catalog.json').then(r => { if (!r.ok) throw new Error('catalog'); return r.json(); }),
+  fetch('/shop-config.json').then(r => { if (!r.ok) throw new Error('config'); return r.json(); })
+]).then(([catalog, settings]) => {
+  books=catalog; config=settings;
+  document.querySelectorAll('[data-add],[data-preview],[data-filter],[data-action="bag"],[data-action="search"],[data-action="bundle"],[data-action="complete"]').forEach(button=>button.disabled=false);
+  render(); renderSearch('');
+});
+ready.catch(() => { document.querySelectorAll('[data-add],[data-action="bundle"],[data-action="complete"]').forEach(b=>b.disabled=true); });
+
+function save() {
+  selection = normaliseSelection(selection);
+  try { localStorage.setItem(STORAGE_KEY,JSON.stringify(selection)); } catch {}
+  render();
+}
+function toast(message) {
+  const node = document.querySelector('#toast');
+  node.textContent = message; node.classList.add('visible');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>node.classList.remove('visible'),3200);
+}
+function openDialog(id) {
+  document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
+  const dialog=document.getElementById(id);
+  if (dialog && !dialog.open) dialog.showModal();
+}
+function complete() {
+  selection=[...BOOK_IDS]; save(); openDialog('bag-dialog');
+}
+function render() {
+  const p=priceSelection(selection);
+  document.querySelectorAll('[data-bag-count]').forEach(node=>{node.textContent=p.count;node.hidden=!p.count;});
+  document.querySelectorAll('[data-action="bag"]').forEach(node=>node.setAttribute('aria-label',`Open book bag, ${p.count} ${p.count===1?'book':'books'}`));
+  document.querySelectorAll('[data-add]').forEach(button=>{
+    const added=selection.includes(button.dataset.add);
+    if (!button.dataset.originalLabel) button.dataset.originalLabel=button.textContent;
+    button.textContent=added?'In your bag':button.dataset.originalLabel;
+    button.disabled=added;
+  });
+  const items=document.querySelector('#bag-items');
+  const summary=document.querySelector('#bag-summary');
+  if (!p.count) {
+    items.innerHTML='<div class="empty-bag"><p class="eyebrow">A PLACE FOR YOUR NEXT SUBJECT</p><h3>Your bag is ready<br>for its first book.</h3><p>Explore the library or choose a three-book bundle.</p><button class="button secondary" data-action="browse">Explore the library</button></div>';
+    summary.hidden=true; return;
+  }
+  summary.hidden=false;
+  items.innerHTML=selection.map(id=>{
+    const b=books.find(book=>book.id===id);if(!b)return '';
+    return `<article class="bag-item"><a href="/books/${esc(b.slug)}/"><img src="/assets/${esc(b.cover)}" alt="${esc(b.title)} cover" width="65" height="92"></a><div><h3><a href="/books/${esc(b.slug)}/">${esc(b.title)}</a></h3><p>English PDF · ${b.pages} pages</p><button class="remove-item" data-remove="${esc(id)}" aria-label="Remove ${esc(b.title)}">Remove</button></div></article>`;
+  }).join('');
+  const upgrade=p.upgrade===null?'':`<div class="upgrade"><p>Complete your collection with the fifth book for just <strong>${money(p.upgrade)}</strong> more.</p><button class="button small" data-action="complete">Add the fifth book · ${money(p.upgrade)}</button></div>`;
+  const bundleLabel=p.count===5?'Complete library savings':p.count>=3?'Three-book bundle savings':'';
+  summary.innerHTML=`${upgrade}<div class="summary-line"><span>${p.count} books at individual prices</span><span>${money(p.regular)}</span></div>${p.saving?`<div class="summary-line savings"><span>${bundleLabel}</span><span>−${money(p.saving)}</span></div>`:''}<div class="summary-line total"><span>Total</span><span>${money(p.total)}</span></div><button class="button" data-action="checkout">${config.checkoutEnabled?'Continue to checkout':'Checkout opens soon'}</button><p class="bag-note">English PDF editions. Live offers apply as an alternative to bundle savings.</p>`;
+}
+function openBundle() {
+  const current=selection.slice(0,3);
+  document.querySelectorAll('[name="bundle-book"]').forEach(input=>input.checked=current.includes(input.value));
+  updateBundle(); openDialog('bundle-dialog');
+}
+function updateBundle() {
+  const chosen=[...document.querySelectorAll('[name="bundle-book"]:checked')];
+  document.querySelector('#bundle-progress').textContent=`${chosen.length} of 3 books selected`;
+  document.querySelector('#bundle-add').disabled=chosen.length!==3;
+  document.querySelectorAll('[name="bundle-book"]').forEach(input=>input.disabled=chosen.length===3&&!input.checked);
+}
+function renderSearch(query) {
+  const q=query.trim().toLowerCase();
+  const matches=books.filter(b=>[b.title,b.category,b.description,...b.inside].join(' ').toLowerCase().includes(q));
+  document.querySelector('#search-results').innerHTML=matches.length?matches.map(b=>`<a class="search-result" href="/books/${esc(b.slug)}/"><img src="/assets/${esc(b.cover)}" alt="" width="45" height="64"><div><h3>${esc(b.title)}</h3><p>${esc(b.category)} · English PDF · ${money(1997)}</p></div></a>`).join(''):'<p>No matching books yet. Try “candles”, “beauty” or “rituals”.</p>';
+}
+function previewLength() { return previewMode==='contents' ? Math.max(1,Number(previewBook?.contentsCount)||1) : 3; }
+function showPreview(id,page=0,mode='previews') {
+  previewBook=books.find(b=>b.id===id); if(!previewBook)return;
+  previewMode=mode==='contents'?'contents':'previews';
+  previewPage=Math.min(previewLength()-1,Math.max(0,Number(page)||0));
+  updatePreview(); openDialog('preview-dialog');
+}
+function updatePreview() {
+  const contents=previewMode==='contents';
+  document.querySelector('#preview-title').textContent=`${previewBook.title} · ${contents?'Complete contents':'Reading sample'}`;
+  const image=document.querySelector('#preview-image');
+  image.src=`/assets/${previewMode}/${previewBook.id}/${previewPage+1}.webp`;
+  image.alt=`${contents?'Contents':'Interior reading'} page ${previewPage+1} from ${previewBook.title}`;
+  document.querySelector('#preview-count').textContent=`${contents?'Contents':'Sample'} ${previewPage+1} of ${previewLength()}`;
+  document.querySelector('#preview-prev').disabled=previewPage===0;
+  document.querySelector('#preview-next').disabled=previewPage===previewLength()-1;
+  document.querySelector('#preview-pdf').href=`/assets/${previewMode}/${previewBook.id}/${contents?'contents':'sample'}.pdf`;
+}
+
+document.addEventListener('click',async event=>{
+  const close=event.target.closest('[data-close]');
+  if(close){close.closest('dialog').close();return;}
+  const menu=event.target.closest('[data-action="menu"]');
+  if(menu){const open=document.querySelector('#main-nav').classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Close navigation':'Open navigation');return;}
+  if(event.target.closest('#main-nav a')){document.querySelector('#main-nav').classList.remove('open');document.querySelector('[data-action="menu"]').setAttribute('aria-expanded','false');}
+  const trigger=event.target.closest('[data-action],[data-add],[data-remove],[data-preview],[data-filter]');
+  if(!trigger)return;
+  try{await ready;}catch{toast('Please refresh to load the library.');return;}
+  if(trigger.dataset.add){selection.push(trigger.dataset.add);save();toast('Book added to your bag.');return;}
+  if(trigger.dataset.remove){selection=selection.filter(id=>id!==trigger.dataset.remove);save();return;}
+  if(trigger.dataset.preview){showPreview(trigger.dataset.preview,trigger.dataset.page,trigger.dataset.previewType);return;}
+  if(trigger.dataset.filter){
+    document.querySelectorAll('[data-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button===trigger)));
+    document.querySelectorAll('[data-book-card]').forEach(card=>card.hidden=trigger.dataset.filter!=='all'&&card.dataset.bookCard!==trigger.dataset.filter);
+    return;
+  }
+  switch(trigger.dataset.action){
+    case 'bag':render();openDialog('bag-dialog');break;
+    case 'search':openDialog('search-dialog');document.querySelector('#book-search').focus();break;
+    case 'bundle':openBundle();break;
+    case 'complete':complete();break;
+    case 'browse':document.querySelector('#bag-dialog').close();window.location.assign('/library/');break;
+    case 'checkout':{
+      const key=BOOK_IDS.filter(id=>selection.includes(id)).join('+');
+      const url=config.paymentLinks?.[key];
+      if(config.checkoutEnabled&&url&&new URL(url).hostname==='buy.stripe.com'){window.location.assign(url);}else{openDialog('checkout-dialog');}
+      break;
+    }
+  }
+});
+document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{
+  if(event.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
+}));
+document.querySelectorAll('[name="bundle-book"]').forEach(input=>input.addEventListener('change',updateBundle));
+document.querySelector('#bundle-add').addEventListener('click',()=>{
+  const chosen=[...document.querySelectorAll('[name="bundle-book"]:checked')].map(input=>input.value);
+  if(chosen.length!==3)return;
+  selection=normaliseSelection([...selection,...chosen]);save();openDialog('bag-dialog');
+});
+document.querySelector('#book-search').addEventListener('input',event=>renderSearch(event.target.value));
+document.querySelector('#preview-prev').addEventListener('click',()=>{if(previewPage>0){previewPage--;updatePreview();}});
+document.querySelector('#preview-next').addEventListener('click',()=>{if(previewPage<previewLength()-1){previewPage++;updatePreview();}});
+document.querySelector('#preview-dialog').addEventListener('keydown',event=>{
+  if(event.key==='ArrowLeft'&&previewPage>0){previewPage--;updatePreview();}
+  if(event.key==='ArrowRight'&&previewPage<previewLength()-1){previewPage++;updatePreview();}
+});

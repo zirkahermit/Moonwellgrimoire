@@ -1,0 +1,15 @@
+{
+  "name": "Moonwell Grimoire",
+  "founder": "Zirka Hermit",
+  "founderLabel": "FOUNDED BY ZIRKA HERMIT",
+  "positioning": "Witchcraft & Spiritual Wisdom",
+  "tagline": "Learn Ancient Arts · Grow Spiritually · Practise Magick",
+  "pillars": ["LIBRARY", "ACADEMY", "WORKSHOPS"],
+  "philosophy": "Body, Mind, Spirit",
+  "philosophyHierarchy": {"base": "Body", "middle": "Mind", "top": "Spirit"},
+  "contactEmail": "moonwellgrimoire@gmail.com",
+  "productionHosting": "Cloudflare",
+  "paymentProvider": "Stripe",
+  "initialVideoHosting": "YouTube",
+  "futureVideoHosting": "Cloudflare Stream"
+}

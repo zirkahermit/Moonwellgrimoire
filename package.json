@@ -1,0 +1,13 @@
+{
+  "name": "moonwell-grimoire",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 scripts/build.py --production",
+    "check": "python3 scripts/check_site.py && node --test tests/pricing.test.mjs",
+    "deploy": "npm run build && cf deploy dist"
+  },
+  "devDependencies": {
+    "cf": "1.0.0"
+  }
+}

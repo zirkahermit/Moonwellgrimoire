@@ -1,0 +1,148 @@
+[
+  {
+    "id": "science",
+    "slug": "the-science-of-magic",
+    "title": "The Science of Magic",
+    "category": "Foundations",
+    "pages": 310,
+    "cover": "science.webp",
+    "source": "The-Science-of-Magic.pdf",
+    "tagline": "The foundations of the ancient art.",
+    "description": "Study the ideas behind the practice: metaphysics, alchemy, the elements and magical correspondences. Then turn to preparing your space, training your attention and beginning your own grimoire.",
+    "inside": [
+      "The elements, alchemy and the Emerald Tablet",
+      "Preparation, tools, protection and your first workings",
+      "Deities, ancestors, herbs and correspondence tables",
+      "Breath, meditation, shadow work and keeping a practice journal"
+    ],
+    "preview_pages": [
+      170,
+      171,
+      172
+    ],
+    "contents_pages": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "sample_title": "The Work with the Shadow",
+    "sample_pages_label": "Pages 161 to 163"
+  },
+  {
+    "id": "candles",
+    "slug": "the-witchs-candle-craft",
+    "title": "The Witch’s Candle Craft",
+    "category": "Candle craft",
+    "pages": 292,
+    "cover": "candles.webp",
+    "source": "The_Witchs_Candle_Craft.pdf",
+    "tagline": "Make the candle. Prepare the working.",
+    "description": "Learn to make ritual candles by hand, from choosing wax and wicks to pouring, dipping, shaping and carving. Work through colours, botanical correspondences and the preparation of a candle for a particular purpose.",
+    "inside": [
+      "Waxes, wicks, equipment and working temperatures",
+      "Moulding, dipping, twisted candles and beeswax sheets",
+      "Colours, herbs, oils and preparing a ritual candle",
+      "Eighteen candle spells, reference tables and workshop record sheets"
+    ],
+    "preview_pages": [
+      87,
+      88,
+      89
+    ],
+    "contents_pages": [
+      3,
+      4
+    ],
+    "sample_title": "Twisted, plaited and figure candles",
+    "sample_pages_label": "Pages 88 to 90"
+  },
+  {
+    "id": "kitchen",
+    "slug": "the-witches-pagan-kitchen",
+    "title": "The Witches’ Pagan Kitchen",
+    "category": "Pagan cooking",
+    "pages": 294,
+    "cover": "kitchen.webp",
+    "source": "The-Witches-Pagan-Kitchen.pdf",
+    "tagline": "The festivals, the offerings, the food.",
+    "description": "Bring the turning year to your kitchen table. Explore ancient festivals and food offerings alongside recipes for breads, grains, honeyed dishes and seasonal meals, with historical accounts distinguished from present-day practice.",
+    "inside": [
+      "Ten seasonal chapters, from the new year to the closing of the pantry",
+      "Festival breads, grain dishes, offerings and seasonal drinks",
+      "The peoples, calendars and deities behind the celebrations",
+      "Practical guidance for celebrating alone and preparing your festival table"
+    ],
+    "preview_pages": [
+      53,
+      54,
+      55
+    ],
+    "contents_pages": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "sample_title": "The rye and honey bread of the solstice",
+    "sample_pages_label": "Pages 54 to 56"
+  },
+  {
+    "id": "beauty",
+    "slug": "natural-beauty-for-witches",
+    "title": "Natural Beauty for Witches",
+    "category": "Natural beauty",
+    "pages": 202,
+    "cover": "beauty.webp",
+    "source": "Natural-Beauty-for-Witches.pdf",
+    "tagline": "A recipe book for your dressing table.",
+    "description": "Explore homemade cosmetic preparations for face, body and hair, alongside the folklore and ritual of beauty. Get to know the ingredients, tools and methods before making your own preparations.",
+    "inside": [
+      "Understanding your skin, hair, ingredients and equipment",
+      "Face masks, oils, balms and hair preparations",
+      "Ritual baths, perfumes, colours and beauty customs",
+      "Lunar and planetary correspondences, with practical recipe notes"
+    ],
+    "preview_pages": [
+      86,
+      87,
+      88
+    ],
+    "contents_pages": [
+      5,
+      6,
+      7
+    ],
+    "sample_title": "Masks and fresh preparations",
+    "sample_pages_label": "Pages 87 to 89"
+  },
+  {
+    "id": "seven",
+    "slug": "the-seven-days-of-magic",
+    "title": "The Seven Days of Magic",
+    "category": "Everyday rituals",
+    "pages": 72,
+    "cover": "seven.webp",
+    "source": "The-Seven-Days-of-Magic.pdf",
+    "tagline": "Seven days. Forty-nine workings.",
+    "description": "Find a ritual by the day of the week, the Moon phase or the request you bring. Forty-nine original rituals and spells use familiar materials such as water, bread, bay leaves, threads and stones.",
+    "inside": [
+      "Seven practices for each day, from Monday to Sunday",
+      "Waxing and waning Moon timing within the collection",
+      "Workings for home, work, relationships and new beginnings",
+      "Materials, words to speak and an index to find the practice you need"
+    ],
+    "preview_pages": [
+      28,
+      36,
+      44
+    ],
+    "contents_pages": [
+      2
+    ],
+    "sample_title": "Work, a new business and harmony",
+    "sample_pages_label": "Pages 25, 33 and 41"
+  }
+]
