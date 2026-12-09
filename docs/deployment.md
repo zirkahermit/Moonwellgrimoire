@@ -9,7 +9,8 @@ Updated 9 December 2026.
 - Production domains attached to this Worker: `moonwellgrimoire.com` and `www.moonwellgrimoire.com`.
 - Namecheap Custom DNS is saved with `chip.ns.cloudflare.com` and `kira.ns.cloudflare.com`; both values were checked in the domain control panel.
 - Cloudflare zone status: active, activated at `2026-12-09T15:55:46Z`.
-- HTTPS certificates are still in `pending_validation` at the last check. Public HTTPS on the custom domain is not yet verified.
+- Universal SSL is active for `moonwellgrimoire.com` and `*.moonwellgrimoire.com`, covering the apex and www.
+- The two Worker-managed certificate packs are still pending validation at the last check. The browser's custom-domain request returns HTTP 403 with a generic Site Unavailable page; public website reachability on the custom domain has not yet been verified.
 - Independent repository created by the user: `zirkahermit/Moonwellgrimoire`. The user authorized adding this repository to the existing ChatGPT Codex Connector installation on 9 December 2026. Website code and approved static assets are stored here.
 - The existing `zirkahermit/Zirka-Hermit` repository, `zirka-hermit` Pages project and `zirkahermit.com` zone have not been modified.
 
