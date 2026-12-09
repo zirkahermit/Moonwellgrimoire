@@ -1,6 +1,6 @@
 # Commerce implementation and activation
 
-The checkout is implemented but disabled. `data/commerce-config.json` has both `configured` and `checkoutEnabled` set to `false`. No Stripe products, prices, coupons, payment links, keys or charges have been created by this revision.
+The checkout is implemented but disabled. `data/commerce-config.json` has both `configured` and `checkoutEnabled` set to `false`. Five Moonwell-specific products and EUR 19.97 one-time prices have been prepared in the merchant's live Stripe account, with both products and prices inactive. Two internal bundle coupons are restricted to those five products. No payment links, runtime keys or charges have been created.
 
 ## Merchant decision: Stripe plus Fiken
 
@@ -26,19 +26,26 @@ References: [Fiken: Stripe](https://hjelp.fiken.no/stripe), [Fiken: online store
 - D1 database: `moonwell-grimoire-orders`, EU jurisdiction, ID `2762b91f-9908-4499-aceb-a333e5ba2b56`.
 - Tables: `orders`, `stripe_events`; schema in `migrations/0001_orders.sql`.
 - Cloudflare Worker build: bundled Stripe SDK, private `/api/*` routes and public static assets, validated by Cloudflare’s CLI dry run.
+- Stripe account: `acct_1UP09iHBw54Tun9H`, live. Products `moonwell_grimoire_science`, `moonwell_grimoire_candles`, `moonwell_grimoire_kitchen`, `moonwell_grimoire_beauty`, `moonwell_grimoire_seven` and their prices are inactive. The non-secret price IDs and titles are recorded in `data/commerce-config.json`.
+- Prices: EUR 19.97, one-time, inclusive tax behavior. This preserves the agreed customer total if tax is later configured; it does not enable tax collection or establish a zero rate. Product tax codes remain unset pending the merchant's tax setup.
+- Internal coupons: `moonwell_bundle3_eur_v1` subtracts EUR 11.94 for a validated three- or four-book selection; `moonwell_bundle5_eur_v1` subtracts EUR 29.88 for five. Both are restricted to the five Moonwell products. No customer-facing promotion code or payment link was created. Stripe does not enforce the distinct-book count on these coupons: the server must continue to do so.
 
 ## Remaining setup
 
 - Activate R2 in the existing Zirka Cloudflare account. The API currently returns “Please enable R2 through the Cloudflare Dashboard”. Create `moonwell-grimoire-books` with public access disabled. Upload the complete original PDFs as `books/science.pdf`, `books/candles.pdf`, `books/kitchen.pdf`, `books/beauty.pdf`, `books/seven.pdf`. Verify each file against its source hash. Never put these files in Git or `dist/`.
 - Configure Fiken for sales invoices/documents and reconcile the full sale, Stripe fees and payout separately. Collect the required buyer details at Checkout and verify how they are transferred or entered into Fiken. No Fiken integration or automatic invoice creation has been enabled.
-- Confirm the merchant’s actual tax collection requirements before creating checkout products. Stripe Tax currently has `status: pending`, a missing head office and no registrations. Do not add a registration inferred from an address or automatically opt into a billed tax service.
-- Create the five Moonwell-specific prices and two coupons in the chosen Stripe environment; preserve all existing Zirka products and links. Prices must use inclusive tax behavior if the agreed totals are to stay the final prices when automatic tax is enabled. Record only non-secret IDs and book titles in `data/commerce-config.json`.
+- Confirm the merchant’s actual tax collection requirements before activating sales. Stripe Tax was last observed with `status: pending`, a missing head office and no registrations. Do not add a registration inferred from an address or automatically opt into a billed tax service. Apply the verified ebook tax classification when the merchant's collection setup is established.
+- After completing the launch prerequisites, activate only the five prepared Moonwell products and their prices. Retrieve each price and coupon again to verify its amount, currency, product restriction and mode. Preserve all existing Zirka products and links. Test data must use a separate sandbox catalog rather than these live IDs.
 - Create a runtime restricted Stripe key with only the permissions needed for Checkout Session creation/retrieval and reading the expanded prices, discounts, PaymentIntents and charges. Store it only in the Worker’s `STRIPE_SECRET_KEY` secret.
 - Register `/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `charge.refunded`. Save its signing secret as `STRIPE_WEBHOOK_SECRET` outside Git.
 - Generate independent random secrets of at least 32 bytes for `BUYER_SIGNING_SECRET` and `DOWNLOAD_SIGNING_SECRET`, and store only in Worker secrets. Test and live secrets must remain separate.
 - Confirm the purchase terms, privacy information and merchant details before opening sales. The current public privacy copy describes browsing while checkout is closed and must be updated at activation.
 - Exercise a complete Stripe sandbox payment, failed and delayed payments, retries and a refund with the real webhook route and private R2 files. The connector currently exposes only the live account; no real test charge should be made as a substitute.
 - Once these checks pass, set `configured: true` and then `checkoutEnabled: true`, deploy and verify from the canonical production domain.
+
+## Dashboard access
+
+The Cloudflare dashboard now loads, but rejected the credentials entered through the secure login flow with “Incorrect email or password”. One login attempt was made. R2 activation and the GitHub build connection remain blocked on account sign-in; the existing API connection still works for supported Cloudflare administration. Continue from the preserved Cloudflare sign-in page using the merchant's usual login method.
 
 ## Delivery limits to resolve before launch
 

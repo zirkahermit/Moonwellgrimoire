@@ -5,7 +5,28 @@
   "pdfBucket": "moonwell-grimoire-books",
   "stripeLiveMode": true,
   "stripeAutomaticTax": false,
-  "catalog": {},
-  "threeBookCoupon": null,
-  "fiveBookCoupon": null
+  "catalog": {
+    "science": {
+      "price": "price_1Ukt8KHBw54Tun9Hf3FkggZc",
+      "title": "The Science of Magic"
+    },
+    "candles": {
+      "price": "price_1Ukt8LHBw54Tun9HfsxY7Tun",
+      "title": "The Witch’s Candle Craft"
+    },
+    "kitchen": {
+      "price": "price_1Ukt8MHBw54Tun9HkElyu6rQ",
+      "title": "The Witches’ Pagan Kitchen"
+    },
+    "beauty": {
+      "price": "price_1Ukt8NHBw54Tun9Ha9wTbJjh",
+      "title": "Natural Beauty for Witches"
+    },
+    "seven": {
+      "price": "price_1Ukt8OHBw54Tun9HMfWHZX0L",
+      "title": "The Seven Days of Magic"
+    }
+  },
+  "threeBookCoupon": "moonwell_bundle3_eur_v1",
+  "fiveBookCoupon": "moonwell_bundle5_eur_v1"
 }
