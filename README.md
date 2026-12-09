@@ -33,4 +33,4 @@ Complete source PDFs and private storage references are kept outside this reposi
 
 ## Agreed identity and hosting direction
 
-Use `data/brand.json` for the exact approved brand identity. See `docs/agreed-decisions.md` for the decisions that must carry across revisions. Production hosting is live on Cloudflare at https://moonwell-grimoire.zirka-hermit.workers.dev. The custom domain is connected and its HTTPS certificate is in validation. The ChatGPT Site remains the private working version. Initial video hosting is YouTube, with Cloudflare Stream planned later.
+Use `data/brand.json` for the exact approved brand identity. See `docs/agreed-decisions.md` for the decisions that must carry across revisions. Production hosting is live on Cloudflare at https://moonwell-grimoire.zirka-hermit.workers.dev. The custom domain is connected and Universal SSL is active. Public reachability on the custom domain still needs to be verified; see `docs/deployment.md`. The ChatGPT Site remains the private working version. Initial video hosting is YouTube, with Cloudflare Stream planned later.
