@@ -4,6 +4,10 @@ __pycache__/
 .env.*
 node_modules/
 .cf/
+.cloudflare/
+.dev.vars
+.dev.vars.*
+/private/
 /materials/
 *.tar
 *.zip

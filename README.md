@@ -6,9 +6,11 @@ The current revision includes a visible purple star field, gold gradient heading
 
 ## Build and verify
 
-Run `python3 scripts/build.py`, then `node --test tests/pricing.test.mjs` and `python3 scripts/check_site.py`. The static deployment directory is `dist`.
+Use Node 24.22 or newer within the Node 24 release, Python 3.12 and PyMuPDF 1.26.6. Run `npm ci --ignore-scripts`, `npm run build` and `npm run check`.
 
-For the independent production domain, build with `python3 scripts/build.py --production`. See `docs/deployment.md` for the separate GitHub/Cloudflare setup and current activation status.
+The public website is generated in `dist/`. The build also bundles the server and writes validated Cloudflare Build Output Specification files to the ignored `.cloudflare/output/v1/` directory. `npm run deploy` publishes the full output with `cf deploy --prebuilt`. `npx cf deploy --prebuilt --dry-run` validates it without changing traffic. The canonical deployment configuration is `cloudflare.config.ts`; no Wrangler project is introduced.
+
+The GitHub checks workflow builds the site, validates the HTML and permitted PDF samples, runs the pricing and payment-handler tests, and validates the Cloudflare deployment package. Automatic production deployment still requires the Cloudflare build connection.
 
 ## Commercial rules
 
@@ -21,11 +23,11 @@ For the independent production domain, build with `python3 scripts/build.py --pr
 
 ## Launch dependencies
 
-The Stripe app is reconnected to the merchant's Zirkahermit live account. The app connection enables account administration; the published Site still needs its own server-side restricted key, verified webhook handler, private file storage and secure download delivery. Paid checkout stays disabled until payment routing and fulfilment are configured and verified. Never put the complete paid PDFs in `dist`, in public Git, in static assets, or in publicly readable redirect URLs. The `dist/assets/previews` files contain only the selected sample pages.
+The Stripe app is reconnected to the merchant's Zirkahermit live account. The app connection enables account administration. A server-side Checkout integration, signed webhook handler, durable orders and expiring private download routes are implemented and tested with Stripe mocked. Production activation still needs the restricted runtime key, webhook configuration, private R2 files and the merchant’s tax settings. Paid checkout remains disabled. See `docs/commerce-activation.md` for the precise remaining setup and current delivery limitations. Never put the complete paid PDFs in `dist`, in public Git, in static assets, or in publicly readable redirect URLs. The `dist/assets/previews` files contain only the selected sample pages.
 
 The user has now created the English Substack profile at https://substack.com/@moonwellgrimoire. Newsletter buttons link to that profile so subscriptions happen on Substack. YouTube is confirmed at https://www.youtube.com/@MoonwellGrimoire. The business contact email is moonwellgrimoire@gmail.com. TikTok is set to the user-confirmed English account, https://www.tiktok.com/@moonwellgrimoire.
 
-Payment links must use immutable Stripe prices reflecting the selected book set and a secure fulfilment mechanism. A future backend must recompute the order from product IDs and verify paid status before issuing download access. The display calculation is not payment authorisation. Live-code eligibility and start/end times must be enforced by the payment provider or server, and the code must replace the bundle discount.
+The backend uses Stripe-hosted Checkout Sessions with fixed product prices and one server-selected bundle coupon. It recomputes the selection and checks the current Stripe session, purchased price IDs, quantities, currency, total, payment mode and order reference before issuing download access. The display calculation is not payment authorisation. Live-code eligibility and start/end times must be enforced by the payment provider or server, and the code must replace the bundle discount.
 
 The academy and workshops are presented as in preparation. No curriculum dates, enrolment fees, reviews or sales statistics have been invented.
 

@@ -1,13 +1,38 @@
-import { defineConfig } from "cf/config";
+import { readFileSync } from "node:fs";
+import { bindings, defineConfig } from "cf/config";
+
+const commerce = JSON.parse(readFileSync(new URL("./data/commerce-config.json", import.meta.url), "utf8"));
 
 export default defineConfig({
   accountId: "1eb53640ab8e7265f9ece780dd029995",
   worker: {
     name: "moonwell-grimoire",
     compatibilityDate: "2026-12-09",
+    entrypoint: "./src/worker.mjs",
+    domains: ["moonwellgrimoire.com", "www.moonwellgrimoire.com"],
+    workersDev: true,
     assets: {
       htmlHandling: "auto-trailing-slash",
       notFoundHandling: "404-page",
+      runWorkerFirst: ["/api/*"],
+    },
+    env: {
+      ASSETS: bindings.assets(),
+      PUBLIC_ORIGIN: bindings.text("https://moonwellgrimoire.com"),
+      CHECKOUT_ENABLED: bindings.text(commerce.configured && commerce.checkoutEnabled ? "true" : "false"),
+      DB: bindings.d1({ id: commerce.databaseId, jurisdiction: "eu" }),
+      ...(commerce.configured ? {
+        BOOK_FILES: bindings.r2({ name: commerce.pdfBucket }),
+        STRIPE_CATALOG: bindings.json(commerce.catalog),
+        STRIPE_BUNDLE_3_COUPON: bindings.text(commerce.threeBookCoupon),
+        STRIPE_BUNDLE_5_COUPON: bindings.text(commerce.fiveBookCoupon),
+        STRIPE_LIVEMODE: bindings.text(commerce.stripeLiveMode ? "true" : "false"),
+        STRIPE_AUTOMATIC_TAX: bindings.text(commerce.stripeAutomaticTax ? "true" : "false"),
+        STRIPE_SECRET_KEY: bindings.secret(),
+        STRIPE_WEBHOOK_SECRET: bindings.secret(),
+        BUYER_SIGNING_SECRET: bindings.secret(),
+        DOWNLOAD_SIGNING_SECRET: bindings.secret(),
+      } : {}),
     },
   },
 });

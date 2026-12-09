@@ -1,0 +1,290 @@
+import {BOOK_IDS, priceSelection} from '../dist/assets/pricing.mjs';
+
+export const APP_ID = 'moonwell_grimoire';
+export const CATALOG_VERSION = '2026-12-09';
+export const DOWNLOAD_LIFETIME = 15 * 60;
+const BUYER_COOKIE = '__Host-mw_buyer';
+const BUYER_LIFETIME = 30 * 24 * 60 * 60;
+const encoder = new TextEncoder();
+
+export class HttpError extends Error {
+  constructor(status, code) { super(code); this.status = status; this.code = code; }
+}
+
+export function json(value, status = 200, extra = {}) {
+  return new Response(JSON.stringify(value), {status, headers: {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'private, no-store',
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff',
+    ...extra,
+  }});
+}
+
+function encode(bytes) { return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', ''); }
+function decode(value) {
+  if (!/^[A-Za-z0-9_-]+$/.test(value)) throw new HttpError(401, 'invalid_access');
+  return Uint8Array.from(atob(value.replaceAll('-', '+').replaceAll('_', '/') + '='.repeat((4 - value.length % 4) % 4)), c => c.charCodeAt(0));
+}
+async function mac(value, secret) {
+  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
+  return encode(new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(value))));
+}
+function equal(a, b) {
+  if (a.length !== b.length) return false;
+  let different = 0;
+  for (let i = 0; i < a.length; i++) different |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return different === 0;
+}
+async function digest(value) { return encode(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(value)))); }
+
+export async function signToken(payload, secret) {
+  const value = encode(encoder.encode(JSON.stringify(payload)));
+  return `${value}.${await mac(value, secret)}`;
+}
+
+export async function verifyToken(token, secret, now) {
+  if (typeof token !== 'string' || token.length > 2048) throw new HttpError(401, 'invalid_access');
+  const parts = token.split('.');
+  if (parts.length !== 2 || !equal(await mac(parts[0], secret), parts[1])) throw new HttpError(401, 'invalid_access');
+  let payload;
+  try { payload = JSON.parse(new TextDecoder().decode(decode(parts[0]))); } catch { throw new HttpError(401, 'invalid_access'); }
+  if (!Number.isSafeInteger(payload.exp) || payload.exp <= now) throw new HttpError(401, 'access_expired');
+  return payload;
+}
+
+async function buyer(request, env, now, create = false) {
+  const cookie = request.headers.get('Cookie')?.split(';').map(p => p.trim()).find(p => p.startsWith(`${BUYER_COOKIE}=`));
+  if (cookie) {
+    try {
+      const p = await verifyToken(cookie.slice(BUYER_COOKIE.length + 1), env.BUYER_SIGNING_SECRET, now);
+      if (p.kind === 'buyer' && /^[0-9a-f-]{36}$/.test(p.id)) return {hash: await digest(p.id)};
+    } catch { /* An expired or invalid cookie never authorizes an existing order. */ }
+  }
+  if (!create) throw new HttpError(401, 'purchase_browser_required');
+  const id = crypto.randomUUID();
+  const token = await signToken({kind: 'buyer', id, exp: now + BUYER_LIFETIME}, env.BUYER_SIGNING_SECRET);
+  return {hash: await digest(id), cookie: `${BUYER_COOKIE}=${token}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${BUYER_LIFETIME}`};
+}
+
+export function configured(env) {
+  return Boolean(env.DB && env.BOOK_FILES && env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET &&
+    env.BUYER_SIGNING_SECRET?.length >= 32 && env.DOWNLOAD_SIGNING_SECRET?.length >= 32 &&
+    env.PUBLIC_ORIGIN && env.STRIPE_CATALOG && env.STRIPE_BUNDLE_3_COUPON && env.STRIPE_BUNDLE_5_COUPON);
+}
+
+export async function shopConfig(request, env, now) {
+  const enabled = env.CHECKOUT_ENABLED === 'true' && configured(env);
+  const customer = enabled ? await buyer(request, env, now, true) : {};
+  return json({checkoutEnabled: enabled, livePromotion: null}, 200, customer.cookie ? {'Set-Cookie': customer.cookie} : {});
+}
+
+export function quoteBooks(value) {
+  if (!Array.isArray(value) || !value.length || value.length > BOOK_IDS.length || value.some(id => !BOOK_IDS.includes(id)) || new Set(value).size !== value.length) {
+    throw new HttpError(400, 'invalid_book_selection');
+  }
+  return priceSelection(BOOK_IDS.filter(id => value.includes(id)));
+}
+
+async function readBody(request, maximum) {
+  let length = 0;
+  const chunks = [];
+  const reader = request.body?.getReader();
+  if (!reader) throw new HttpError(400, 'invalid_request');
+  while (true) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    length += value.byteLength;
+    if (length > maximum) { await reader.cancel(); throw new HttpError(413, 'request_too_large'); }
+    chunks.push(value);
+  }
+  const buffer = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) { buffer.set(chunk, offset); offset += chunk.length; }
+  return new TextDecoder().decode(buffer);
+}
+
+export async function readJson(request) {
+  if (!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json')) throw new HttpError(415, 'json_required');
+  const raw = await readBody(request, 8192);
+  try { return JSON.parse(raw); } catch { throw new HttpError(400, 'invalid_json'); }
+}
+
+function assertOrigin(request, env) {
+  if (request.headers.get('Origin') !== env.PUBLIC_ORIGIN) throw new HttpError(403, 'origin_not_allowed');
+}
+
+function catalog(env) {
+  let data;
+  try { data = typeof env.STRIPE_CATALOG === 'string' ? JSON.parse(env.STRIPE_CATALOG) : env.STRIPE_CATALOG; } catch { throw new HttpError(503, 'shop_unavailable'); }
+  if (!data || BOOK_IDS.some(id => !/^price_[A-Za-z0-9]+$/.test(data[id]?.price) || !data[id]?.title)) throw new HttpError(503, 'shop_unavailable');
+  return data;
+}
+
+export async function beginCheckout(request, env, stripe, now) {
+  if (env.CHECKOUT_ENABLED !== 'true' || !configured(env)) throw new HttpError(503, 'shop_not_open');
+  assertOrigin(request, env);
+  const input = await readJson(request);
+  const quote = quoteBooks(input.books);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.requestId || '')) throw new HttpError(400, 'invalid_request_id');
+  if (input.offerCode) throw new HttpError(400, 'offer_unavailable'); // No broadcast offer is active.
+  const c = catalog(env);
+  const customer = await buyer(request, env, now);
+  const params = {
+    mode: 'payment',
+    line_items: quote.ids.map(id => ({price: c[id].price, quantity: 1})),
+    allow_promotion_codes: false,
+    automatic_tax: {enabled: env.STRIPE_AUTOMATIC_TAX === 'true'},
+    billing_address_collection: 'required',
+    expires_at: now + 3600,
+    success_url: `${env.PUBLIC_ORIGIN}/order/?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${env.PUBLIC_ORIGIN}/library/?checkout=cancelled`,
+    metadata: {app: APP_ID, catalog_version: CATALOG_VERSION},
+  };
+  if (quote.count >= 3) params.discounts = [{coupon: quote.count === 5 ? env.STRIPE_BUNDLE_5_COUPON : env.STRIPE_BUNDLE_3_COUPON}];
+  const orderId = crypto.randomUUID();
+  params.client_reference_id = orderId;
+  params.metadata.order_id = orderId;
+  params.payment_intent_data = {metadata: {...params.metadata}};
+  const selection = JSON.stringify(quote.ids);
+  await env.DB.prepare(`INSERT INTO orders (id, buyer_hash, request_id, book_ids, expected_cents, stripe_params, state, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, 'creating', ?, ?) ON CONFLICT(buyer_hash, request_id) DO NOTHING`)
+    .bind(orderId, customer.hash, input.requestId, selection, quote.total, JSON.stringify(params), now, now).run();
+  const order = await env.DB.prepare('SELECT * FROM orders WHERE buyer_hash = ? AND request_id = ?').bind(customer.hash, input.requestId).first();
+  if (!order || order.book_ids !== selection) throw new HttpError(409, 'request_id_already_used');
+  if (!order.stripe_session_id && now >= order.created_at + 3600) throw new HttpError(409, 'checkout_expired');
+  // A retry uses the exact parameters saved before the first Stripe call, including order ID.
+  let session;
+  if (order.stripe_session_id) {
+    session = await stripe.checkout.sessions.retrieve(order.stripe_session_id);
+  } else {
+    session = await stripe.checkout.sessions.create(JSON.parse(order.stripe_params), {idempotencyKey: `moonwell-order-${order.id}`});
+    await env.DB.prepare(`UPDATE orders SET stripe_session_id = ?, updated_at = ? WHERE id = ? AND (stripe_session_id IS NULL OR stripe_session_id = ?)`)
+      .bind(session.id, now, order.id, session.id).run();
+  }
+  const headers = customer.cookie ? {'Set-Cookie': customer.cookie} : {};
+  if (session.status === 'complete') return json({url: `${env.PUBLIC_ORIGIN}/order/?session_id=${encodeURIComponent(session.id)}`}, 200, headers);
+  if (session.status !== 'open' || !session.url) throw new HttpError(409, 'checkout_expired');
+  const target = new URL(session.url);
+  if (target.protocol !== 'https:' || target.hostname !== 'checkout.stripe.com') throw new HttpError(502, 'invalid_checkout_response');
+  return json({url: session.url}, 200, headers);
+}
+
+function expectedSession(session, order, env) {
+  const ids = JSON.parse(order.book_ids);
+  const original = JSON.parse(order.stripe_params);
+  const expectedPrices = original.line_items.map(item => item.price);
+  const metadata = session.metadata || {};
+  if (metadata.app !== APP_ID || metadata.order_id !== order.id || metadata.catalog_version !== original.metadata.catalog_version ||
+      session.client_reference_id !== order.id || session.mode !== 'payment' || session.currency !== 'eur' ||
+      session.livemode !== (env.STRIPE_LIVEMODE === 'true') ||
+      (order.stripe_session_id && order.stripe_session_id !== session.id)) throw new HttpError(409, 'payment_mismatch');
+  const lines = session.line_items?.data;
+  if (!Array.isArray(lines) || lines.length !== ids.length || session.line_items.has_more ||
+      expectedPrices.some(price => lines.filter(item => item.price?.id === price && item.quantity === 1 && item.price.currency === 'eur' && item.price.unit_amount === 1997).length !== 1)) {
+    throw new HttpError(409, 'payment_mismatch');
+  }
+  if (session.amount_total !== order.expected_cents || session.amount_subtotal !== ids.length * 1997) throw new HttpError(409, 'payment_mismatch');
+}
+
+export async function reconcileOrder(order, env, stripe, now, eventId = null) {
+  if (!order.stripe_session_id) throw new HttpError(503, 'payment_processing');
+  const session = await stripe.checkout.sessions.retrieve(order.stripe_session_id, {expand: ['line_items', 'payment_intent.latest_charge']});
+  expectedSession(session, order, env);
+  const intent = session.payment_intent;
+  const charge = typeof intent === 'object' ? intent?.latest_charge : null;
+  const refunded = charge && typeof charge === 'object' && (charge.refunded === true || (charge.amount_refunded >= charge.amount && charge.amount > 0));
+  let state = order.state;
+  if (refunded) state = 'refunded';
+  else if (order.state !== 'refunded' && session.status === 'complete' && session.payment_status === 'paid') state = 'paid';
+  else if (!['paid', 'refunded'].includes(order.state) && session.status === 'complete' && ['requires_payment_method', 'canceled'].includes(intent?.status)) state = 'failed';
+  else if (!['paid', 'refunded'].includes(order.state) && session.status === 'expired') state = 'expired';
+  else if (!['paid', 'refunded'].includes(order.state)) state = 'processing';
+  const paymentIntent = typeof intent === 'string' ? intent : intent?.id || null;
+  const statements = [env.DB.prepare(`UPDATE orders SET state = CASE WHEN state = 'refunded' THEN 'refunded' ELSE ? END,
+    stripe_session_id = COALESCE(stripe_session_id, ?), stripe_payment_intent_id = COALESCE(?, stripe_payment_intent_id), updated_at = ? WHERE id = ?`)
+    .bind(state, session.id, paymentIntent, now, order.id)];
+  if (eventId) statements.push(env.DB.prepare('INSERT INTO stripe_events (id, order_id, processed_at) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING').bind(eventId, order.id, now));
+  await env.DB.batch(statements);
+  return env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(order.id).first();
+}
+
+export async function webhook(request, env, stripe, now, cryptoProvider) {
+  if (!configured(env)) throw new HttpError(503, 'shop_unavailable');
+  const raw = await readBody(request, 1024 * 1024);
+  let event;
+  try { event = await stripe.webhooks.constructEventAsync(raw, request.headers.get('Stripe-Signature'), env.STRIPE_WEBHOOK_SECRET, 300, cryptoProvider); }
+  catch { throw new HttpError(400, 'invalid_webhook_signature'); }
+  if (event.livemode !== (env.STRIPE_LIVEMODE === 'true')) throw new HttpError(400, 'wrong_payment_mode');
+  const known = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired', 'charge.refunded'];
+  if (!known.includes(event.type)) return json({received: true});
+  if (await env.DB.prepare('SELECT id FROM stripe_events WHERE id = ?').bind(event.id).first()) return json({received: true});
+  const object = event.data.object;
+  let order;
+  if (event.type.startsWith('checkout.')) {
+    if (object.metadata?.app !== APP_ID) return json({received: true});
+    order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(object.metadata.order_id || '').first();
+    if (!order) throw new HttpError(503, 'order_not_ready');
+    if (order.stripe_session_id && order.stripe_session_id !== object.id) throw new HttpError(409, 'payment_mismatch');
+    // The order is durable before checkout creation. A webhook may bind its session before the API call returns.
+    if (!order.stripe_session_id) order.stripe_session_id = object.id;
+  } else {
+    const intentId = typeof object.payment_intent === 'string' ? object.payment_intent : object.payment_intent?.id;
+    order = intentId ? await env.DB.prepare('SELECT * FROM orders WHERE stripe_payment_intent_id = ?').bind(intentId).first() : null;
+    if (!order) {
+      // A refund can precede our first completion event. Read its current PaymentIntent metadata.
+      if (!intentId) return json({received: true});
+      const intent = await stripe.paymentIntents.retrieve(intentId);
+      if (intent.metadata?.app !== APP_ID) return json({received: true});
+      order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(intent.metadata.order_id || '').first();
+      if (!order?.stripe_session_id) throw new HttpError(503, 'order_not_ready');
+    }
+  }
+  // Retrieve authoritative current state; never grant access from the event payload or browser redirect.
+  await reconcileOrder(order, env, stripe, now, event.id);
+  return json({received: true});
+}
+
+export async function orderStatus(request, env, stripe, now) {
+  if (!configured(env)) throw new HttpError(503, 'shop_unavailable');
+  const customer = await buyer(request, env, now);
+  const id = new URL(request.url).searchParams.get('session_id') || '';
+  if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(id)) throw new HttpError(404, 'order_not_found');
+  let order = await env.DB.prepare('SELECT * FROM orders WHERE stripe_session_id = ? AND buyer_hash = ?').bind(id, customer.hash).first();
+  if (!order) throw new HttpError(404, 'order_not_found');
+  order = await reconcileOrder(order, env, stripe, now);
+  const books = [];
+  if (order.state === 'paid') {
+    const c = catalog(env);
+    for (const book of JSON.parse(order.book_ids)) {
+      const token = await signToken({kind: 'download', order: order.id, buyer: customer.hash, book, exp: now + DOWNLOAD_LIFETIME}, env.DOWNLOAD_SIGNING_SECRET);
+      books.push({id: book, title: c[book].title, url: `/api/download/${book}?token=${token}`});
+    }
+  }
+  return json({state: order.state, total: order.expected_cents, books});
+}
+
+export async function downloadBook(request, env, stripe, now) {
+  if (!configured(env)) throw new HttpError(503, 'shop_unavailable');
+  const url = new URL(request.url);
+  const book = url.pathname.slice('/api/download/'.length);
+  if (!BOOK_IDS.includes(book)) throw new HttpError(404, 'book_not_found');
+  const customer = await buyer(request, env, now);
+  const token = await verifyToken(url.searchParams.get('token'), env.DOWNLOAD_SIGNING_SECRET, now);
+  if (token.kind !== 'download' || token.book !== book || token.buyer !== customer.hash) throw new HttpError(403, 'invalid_access');
+  let order = await env.DB.prepare('SELECT * FROM orders WHERE id = ? AND buyer_hash = ?').bind(token.order, customer.hash).first();
+  if (!order || order.state !== 'paid' || !JSON.parse(order.book_ids).includes(book)) throw new HttpError(403, 'download_unavailable');
+  order = await reconcileOrder(order, env, stripe, now);
+  if (order.state !== 'paid') throw new HttpError(403, 'download_unavailable');
+  const file = await env.BOOK_FILES.get(`books/${book}.pdf`);
+  if (!file) throw new HttpError(503, 'file_temporarily_unavailable');
+  return new Response(request.method === 'HEAD' ? null : file.body, {headers: {
+    'Content-Type': 'application/pdf',
+    'Content-Disposition': `attachment; filename="Moonwell-Grimoire-${book}.pdf"`,
+    'Content-Length': String(file.size),
+    'Cache-Control': 'private, no-store',
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; sandbox",
+  }});
+}

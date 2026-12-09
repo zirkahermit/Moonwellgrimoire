@@ -3,11 +3,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "python3 scripts/build.py --production",
-    "check": "python3 scripts/check_site.py && node --test tests/pricing.test.mjs",
-    "deploy": "npm run build && cf deploy dist"
+    "build": "python3 scripts/build.py --production && node scripts/build-worker.mjs",
+    "check": "python3 scripts/check_site.py && node --test tests/*.test.mjs",
+    "deploy": "npm run build && cf deploy --prebuilt"
   },
   "devDependencies": {
-    "cf": "1.0.0"
+    "@cloudflare/build-output-utils": "1.0.0",
+    "@cloudflare/config": "1.0.0",
+    "cf": "1.0.0",
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261207.1"
+  },
+  "dependencies": {
+    "stripe": "23.3.0"
+  },
+  "engines": {
+    "node": ">=24.22.0 <25"
   }
 }

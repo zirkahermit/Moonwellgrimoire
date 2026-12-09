@@ -1,0 +1,42 @@
+# Commerce implementation and activation
+
+The checkout is implemented but disabled. `data/commerce-config.json` has both `configured` and `checkoutEnabled` set to `false`. No Stripe products, prices, coupons, payment links, keys or charges have been created by this revision.
+
+## Implemented flow
+
+1. The browser gets a signed, Secure, HttpOnly purchase cookie from `/api/shop-config` before it can start checkout. A Stripe session ID alone cannot authorize an order.
+2. `/api/checkout` accepts only distinct, known book IDs and an idempotent request UUID. The server calculates EUR 19.97 / 39.94 / 47.97 / 67.94 / 69.97 for one to five books. It stores the exact Stripe request before calling Stripe. Retrying an ambiguous outcome reuses that request and its idempotency key.
+3. Stripe-hosted Checkout uses five fixed EUR 19.97 prices and at most one fixed-value coupon: EUR 11.94 off for three or four books; EUR 29.88 off for five. Client amounts and coupon IDs are ignored. There is no active live offer and the API rejects invented offer codes.
+4. The webhook verifies the signature against the raw request with Stripe’s SDK. Fulfillment retrieves the current session from Stripe and checks the merchant mode, order reference, catalog version, price IDs, quantities, currency, subtotal and final total. It requires a completed, paid session.
+5. The original browser can access its order and receive per-book download links valid for 15 minutes. Each link is signed and bound to the order, book and purchase browser. The download handler checks the current Stripe state again and streams the file from a private R2 binding. Full refunds revoke old links; a delayed older event cannot reopen a refunded order.
+6. Event recording and order updates share a D1 transaction. Duplicate events are harmless. No customer name, email, address or card details are copied to this database. The order and download responses use `private, no-store` and `no-referrer`.
+
+## Provisioned
+
+- D1 database: `moonwell-grimoire-orders`, EU jurisdiction, ID `2762b91f-9908-4499-aceb-a333e5ba2b56`.
+- Tables: `orders`, `stripe_events`; schema in `migrations/0001_orders.sql`.
+- Cloudflare Worker build: bundled Stripe SDK, private `/api/*` routes and public static assets, validated by Cloudflare’s CLI dry run.
+
+## Remaining setup
+
+- Activate R2 in the existing Zirka Cloudflare account. The API currently returns “Please enable R2 through the Cloudflare Dashboard”. Create `moonwell-grimoire-books` with public access disabled. Upload the complete original PDFs as `books/science.pdf`, `books/candles.pdf`, `books/kitchen.pdf`, `books/beauty.pdf`, `books/seven.pdf`. Verify each file against its source hash. Never put these files in Git or `dist/`.
+- Confirm the merchant’s actual tax collection requirements before creating checkout products. Stripe Tax currently has `status: pending`, a missing head office and no registrations. Do not add a registration inferred from an address or automatically opt into a billed tax service.
+- Create the five Moonwell-specific prices and two coupons in the chosen Stripe environment; preserve all existing Zirka products and links. Prices must use inclusive tax behavior if the agreed totals are to stay the final prices when automatic tax is enabled. Record only non-secret IDs and book titles in `data/commerce-config.json`.
+- Create a runtime restricted Stripe key with only the permissions needed for Checkout Session creation/retrieval and reading the expanded prices, discounts, PaymentIntents and charges. Store it only in the Worker’s `STRIPE_SECRET_KEY` secret.
+- Register `/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `charge.refunded`. Save its signing secret as `STRIPE_WEBHOOK_SECRET` outside Git.
+- Generate independent random secrets of at least 32 bytes for `BUYER_SIGNING_SECRET` and `DOWNLOAD_SIGNING_SECRET`, and store only in Worker secrets. Test and live secrets must remain separate.
+- Confirm the purchase terms, privacy information and merchant details before opening sales. The current public privacy copy describes browsing while checkout is closed and must be updated at activation.
+- Exercise a complete Stripe sandbox payment, failed and delayed payments, retries and a refund with the real webhook route and private R2 files. The connector currently exposes only the live account; no real test charge should be made as a substitute.
+- Once these checks pass, set `configured: true` and then `checkoutEnabled: true`, deploy and verify from the canonical production domain.
+
+## Delivery limits to resolve before launch
+
+The current implementation delivers files on the post-payment page in the original purchase browser. Its purchase cookie lasts 30 days. Order access on another device, email recovery, automatic delivery email and a customer account/history are not implemented. Configure and test the chosen recovery/delivery route before promising any of those features or opening sales that require them. A Stripe receipt alone is not a protected download-delivery system.
+
+Live codes remain inactive. A later live-offer implementation must enforce the broadcast end at Stripe as well as on the server, including expiring any still-open discounted checkout sessions. It must replace the bundle coupon rather than stack with it.
+
+## Validation
+
+`npm run check` includes 15 commerce/security cases, five pricing cases and a compiled-Worker integration case using the local Cloudflare runtime, D1 and R2. Tests execute the actual migration and SQL in SQLite and mock Stripe responses; signature checks use Stripe’s actual webhook SDK. They cover all 31 selections, request retries, unknown Stripe outcomes, early/duplicate/older events, unauthorized browsers, altered totals and line items, failed payment, expired/altered download tokens and refund revocation. The normal site checks also ensure only approved excerpts and contents PDFs are public.
+
+Official implementation references: [Stripe fulfillment](https://docs.stripe.com/checkout/fulfillment), [Checkout discounts](https://docs.stripe.com/payments/checkout/discounts), [Webhook signatures](https://docs.stripe.com/webhooks/signature), [API key permissions](https://docs.stripe.com/keys), [Cloudflare configuration](https://developers.cloudflare.com/cf/projects/cloudflare-config/).

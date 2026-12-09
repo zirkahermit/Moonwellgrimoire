@@ -8,8 +8,12 @@ try { selection = normaliseSelection(JSON.parse(localStorage.getItem(STORAGE_KEY
 const ready = Promise.all([
   fetch('/catalog.json').then(r => { if (!r.ok) throw new Error('catalog'); return r.json(); }),
   fetch('/shop-config.json').then(r => { if (!r.ok) throw new Error('config'); return r.json(); })
-]).then(([catalog, settings]) => {
-  books=catalog; config=settings;
+]).then(async ([catalog, settings]) => {
+  books=catalog; config={...settings,checkoutEnabled:false};
+  try {
+    const response=await fetch('/api/shop-config',{cache:'no-store',credentials:'same-origin'});
+    if(response.ok)config={...config,...await response.json()};
+  } catch {}
   document.querySelectorAll('[data-add],[data-preview],[data-filter],[data-action="bag"],[data-action="search"],[data-action="bundle"],[data-action="complete"]').forEach(button=>button.disabled=false);
   render(); renderSearch('');
 });
@@ -117,9 +121,25 @@ document.addEventListener('click',async event=>{
     case 'complete':complete();break;
     case 'browse':document.querySelector('#bag-dialog').close();window.location.assign('/library/');break;
     case 'checkout':{
-      const key=BOOK_IDS.filter(id=>selection.includes(id)).join('+');
-      const url=config.paymentLinks?.[key];
-      if(config.checkoutEnabled&&url&&new URL(url).hostname==='buy.stripe.com'){window.location.assign(url);}else{openDialog('checkout-dialog');}
+      if(!config.checkoutEnabled){openDialog('checkout-dialog');break;}
+      if(trigger.disabled)break;
+      trigger.disabled=true;
+      trigger.textContent='Opening secure checkout…';
+      const key='moonwell-checkout-'+BOOK_IDS.filter(id=>selection.includes(id)).join('+');
+      let requestId;
+      try {requestId=sessionStorage.getItem(key);if(!requestId){requestId=crypto.randomUUID();sessionStorage.setItem(key,requestId);}}
+      catch {toast('Please allow browser storage to continue to checkout.');render();break;}
+      try {
+        const response=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({books:selection,requestId})});
+        const data=await response.json();
+        if(!response.ok){
+          if(data.error==='checkout_expired')sessionStorage.removeItem(key);
+          throw new Error('checkout');
+        }
+        const target=new URL(data.url);
+        if(target.protocol!=='https:'||!(target.hostname==='checkout.stripe.com'||(target.origin===window.location.origin&&target.pathname==='/order/')))throw new Error('checkout');
+        window.location.assign(target.href);
+      }catch{toast('Checkout is temporarily unavailable. Your books are saved; please try again.');render();}
       break;
     }
   }

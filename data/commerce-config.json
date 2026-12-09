@@ -1,0 +1,11 @@
+{
+  "configured": false,
+  "checkoutEnabled": false,
+  "databaseId": "2762b91f-9908-4499-aceb-a333e5ba2b56",
+  "pdfBucket": "moonwell-grimoire-books",
+  "stripeLiveMode": true,
+  "stripeAutomaticTax": false,
+  "catalog": {},
+  "threeBookCoupon": null,
+  "fiveBookCoupon": null
+}
