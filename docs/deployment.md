@@ -32,7 +32,7 @@ The workflow in `.github/workflows/checks.yml` runs the build, site checks, all 
 
 `scripts/deploy-ci.mjs` uploads the verified build with `cf workers versions create --prebuilt`, identifies the exact version by its unique GitHub commit/run message, checks that the active release has not changed during upload, and activates that version with `cf workers deployments create`. It refuses to replace an active traffic split and never uses force or bypass flags. The workflow updates code, assets and bindings without reconciling domain/trigger settings. Changes to domains or triggers must be made separately through an authorized Cloudflare account. A direct Cloudflare Builds connection is not used.
 
-Builds and all 21 tests passed in runs `48430954018` and `48431553490`. The latter uploaded and activated Worker version `e3addede-7021-4c99-a31a-03522ede1ff6` in deployment `5b281096-bfaa-4274-8294-e6b67743090d`, but the generic deploy command then failed at custom-domain reconciliation because the key deliberately has no zone access. The version-only publishing flow avoids that unrelated operation while retaining the existing domain connections.
+GitHub Actions run `48432160856` passed the build, all 21 tests/site checks, dry-run validation and automatic publication. Cloudflare activated version `8cc08efd-379b-4d8a-92d4-0b1686047c13` at 100% in deployment `488ec5e0-b063-4dbb-b53a-d84ec87c4ab6`. Its version annotation identifies commit `0d1d7f79f06153ce8932116a3e11140b49f3056c` and GitHub run `48432160856.1`. The account-owned token was the verified uploader. Domain and trigger management remain outside this workflow and outside the key's permissions.
 
 ## Remaining activation
 
