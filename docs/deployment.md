@@ -47,3 +47,7 @@ The commerce backend has passed 15 payment/security cases covering all 31 book s
 The merchant now requests automatic Stripe paid invoices and approved Stripe Tax Basic on a usage basis. Fiken activation remains deferred; it is no longer the site's invoice dependency. Managed Payments and fixed tax subscriptions remain outside scope. See `docs/commerce-activation.md` for current launch requirements and verified configuration.
 
 The invoice/private-access revision passes all 27 local tests and the Cloudflare dry run. The `order_access` migration and two independent browser/download signing secrets are provisioned. Live Stripe runtime credentials, a separate sandbox payment and the verified tax registrations for EU customers remain outstanding. Checkout stays disabled while these are completed.
+
+## Purchase activation requested on 10 December 2026
+
+The merchant explicitly requests immediate purchase activation while her accountant handles tax registration. This release sets `checkoutEnabled: true`. The live runtime key and enabled webhook are provisioned, and all six encrypted secret bindings must be preserved by publication. Stripe currently has no tax registrations and collects no VAT. The earlier launch-dependency paragraphs above describe historical states; `docs/commerce-activation.md` contains the current status. Confirm actual production health, Checkout creation through the site, bundle totals and the successful GitHub deployment before reporting the shop as open. No real charge or invoice delivery is claimed.

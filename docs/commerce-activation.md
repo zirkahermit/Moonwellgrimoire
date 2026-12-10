@@ -1,14 +1,14 @@
 # Commerce implementation and activation
 
-Updated 10 December 2026. Live runtime credentials are provisioned. Checkout remains disabled during payment-flow verification and the outstanding EU tax setup.
+Updated 10 December 2026. Live runtime credentials are provisioned. The merchant explicitly requests opening purchases now while her accountant handles the outstanding tax registration. This release enables Checkout; deployment and live unpaid validation must be verified before reporting it as open.
 
 ## Current merchant decision
 
 The merchant now requests standard Stripe payments and automatic Stripe post-payment invoices instead of Fiken. Post-payment invoices cost 0.4% of the transaction total, capped at USD 2 or its local equivalent. The merchant also explicitly approved Stripe Tax Basic at 0.5% per applicable Checkout transaction, without a monthly subscription. Managed Payments and Tax Complete remain outside the approved scope. Do not activate Fiken.
 
-The requested launch includes private customers in the EU. Only verified existing tax registrations may be recorded in Stripe. The Norwegian business registration was verified against Brønnøysund; business registration and MVA registration are distinct. No Norwegian MVA or EU OSS registration has been added to Stripe. The EU collection setup remains a launch prerequisite. Do not infer registration from a business number or a Stripe onboarding flag.
+The requested launch includes private customers in the EU. Only verified existing tax registrations may be recorded in Stripe. The Norwegian business registration was verified against Brønnøysund; business registration and MVA registration are distinct. No Norwegian MVA or EU OSS registration has been added to Stripe. The merchant chose an accountant for registration and explicitly requested immediate technical activation while that work is pending. She was informed that Stripe collects no EU VAT until the actual registration is recorded. Tax collection remains unresolved; technical activation is not a statement of tax compliance. Do not infer registration from a business number or a Stripe onboarding flag, invent a registration or change the books to a nontaxable code.
 
-Stripe Tax Settings now has the verified Norwegian head-office address and reports `active`. This is the settings status, not proof of tax collection: the registration list is empty. No preset tax code or default tax behavior for the account's other businesses was changed. All five Moonwell products have the verified catalog code `txcd_10302000`, Digital Books, downloadable, non-subscription, permanent rights. All five Moonwell products and their prices are now active in Stripe; the website purchase switch remains disabled during validation. Their EUR 19.97 prices use inclusive tax behavior, preserving the agreed buyer totals.
+Stripe Tax Settings now has the verified Norwegian head-office address and reports `active`. This is the settings status, not proof of tax collection: the registration list is empty. No preset tax code or default tax behavior for the account's other businesses was changed. All five Moonwell products have the verified catalog code `txcd_10302000`, Digital Books, downloadable, non-subscription, permanent rights. All five Moonwell products and their prices are active in Stripe; this release enables the website purchase switch. Their EUR 19.97 prices use inclusive tax behavior, preserving the agreed buyer totals.
 
 ## Implemented purchase and invoice flow
 
@@ -40,13 +40,13 @@ Customer names, email addresses, billing addresses and card numbers are not copi
 
 The merchant explicitly requests email-only public contact at `contact@zirkahermit.com`. Seller address and telephone are permitted only in Stripe invoices, never on public site pages or in GitHub. Invoice creation reads encrypted Worker secret bindings, not static files or order API responses. The merchant was informed that invoice-only disclosure after payment does not meet pre-contract seller-information requirements and explicitly requested proceeding with the technical setup while keeping those contacts private. Preserve that instruction, and do not claim the invoice-only arrangement is legally compliant. The Norwegian Consumer Authority explains the pre-contract requirements under angrerettloven section 8 and ehandelsloven section 8.
 
-## Remaining activation
+## Outstanding verification and tax administration
 
 - The configured Worker release retains all six encrypted secret bindings and its prepared webhook is enabled. Its events are `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `charge.refunded`.
 - Verify the generated paid invoice and receipt include the intended seller identity, organisation number, invoice-only contacts and any verified tax IDs. Successful-payment emails and invoice PDF attachments are enabled.
-- Verify the merchant's actual Norwegian tax position and complete the chosen EU registration path before the requested EU launch. Recording a registration in Stripe does not register the business with a tax authority. Activate automatic tax only with the confirmed setup, and verify the taxability reason using an invoice preview in live mode, not a billed live calculation.
+- The merchant's accountant will confirm the Norwegian tax position and complete the chosen EU registration path. Recording a registration in Stripe does not register the business with a tax authority. Automatic tax remains enabled so new sessions can use future verified registrations; it currently collects no tax. After the actual registration is available, obtain confirmation before recording it and verify the taxability reason using an invoice preview in live mode, not a billed live calculation. Do not describe `not_collecting` as a working VAT setup.
 - Add a separate Stripe sandbox for a complete hosted test payment, real webhook, invoice, private recovery and refund check. The connector currently exposes only the live account. Do not make a real charge as a substitute.
-- Only the five Moonwell products/prices have been activated. Runtime configuration is enabled with automatic tax. Once validation and the remaining tax setup pass, set `checkoutEnabled: true`, publish and verify on the production domain.
+- Only the five Moonwell products/prices have been activated. Runtime configuration has automatic tax and `checkoutEnabled: true` as explicitly requested. Verify the deployed switch and create unpaid live sessions through the actual site for a single book and both bundles. A real charge is outside this validation.
 
 Live offers remain inactive. Any future broadcast offer must replace bundle savings and enforce its end at both the server and Stripe.
 

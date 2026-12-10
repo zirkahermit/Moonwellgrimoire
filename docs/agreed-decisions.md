@@ -57,11 +57,11 @@ These programmes are in preparation. Do not invent enrolment dates, prices, less
 
 ## Technical direction and actual implementation
 
-Production hosting is planned on Cloudflare, with Stripe payments. The existing ChatGPT Site is the private working version, not a completed migration to the production domain.
+Production hosting is active on Cloudflare at https://moonwellgrimoire.com, with Stripe payments. The existing ChatGPT Site is the private working version.
 
 The complete original conversation specifies initial manual activation of YouTube Private access, with its platform limitations to be verified before enrolment. Cloudflare Stream is planned later. No paid lessons have been uploaded or offered for sale.
 
-Checkout, protected paid-PDF fulfilment, transactional email, customer/download area, admin dashboard, sales analytics, legal documents, tax setup and final launch checks are outstanding. Do not describe these as implemented. The app connection to Stripe is active; a production checkout and fulfilment backend still need configuration.
+Checkout, protected paid-PDF fulfilment, Stripe post-payment invoices, signed payment/refund webhooks, order pages, private access recovery, purchase terms and privacy information are implemented. The merchant explicitly requests enabling book purchases now while her accountant handles the outstanding tax registration. Stripe currently collects no VAT; do not claim tax compliance or a completed real payment/invoice/refund test. Admin dashboards, sales analytics and paid teaching programmes remain outside the implemented bookshop. See `docs/commerce-activation.md` for current evidence.
 
 ## Book previews and photography
 

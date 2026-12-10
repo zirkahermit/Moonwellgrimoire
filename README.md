@@ -25,7 +25,7 @@ The GitHub workflow builds the site, validates the HTML and permitted PDF sample
 
 The merchant now requests standard Stripe payments, automatic paid invoices and Stripe Tax Basic. Fiken is deferred and is no longer a site dependency. The five original paid PDFs are verified in private R2 storage. Checkout, signed webhooks, durable orders, invoice creation, digital-delivery consent and private access recovery across devices are implemented. All 27 local checks/tests and the Cloudflare dry run pass with Stripe mocked.
 
-Live activation still requires the restricted Stripe runtime key, real webhook, a separate sandbox payment/invoice/refund test and the merchant's confirmed tax setup for the requested EU launch. The Norwegian organisation number is not an MVA registration. Paid checkout remains disabled. See `docs/commerce-activation.md` for exact remaining work.
+The restricted live Stripe runtime key and enabled webhook are provisioned. At the merchant's explicit request, paid checkout is enabled while her accountant handles the outstanding tax registration. The Norwegian organisation number is not an MVA registration, and Stripe currently collects no VAT because its registration list is empty. No completed sandbox or live payment/invoice/refund test is claimed. See `docs/commerce-activation.md` for verification results and remaining work.
 
 Never put full paid PDFs in public Git or static assets. The public preview PDFs contain only selected pages. Private file keys and integrity hashes are in `docs/private-books.md`.
 
@@ -37,4 +37,4 @@ Use `data/brand.json` for the exact approved brand identity. See `docs/agreed-de
 
 ## Invoicing decision
 
-On 10 December 2026 the merchant replaced the planned Fiken workflow with automatic Stripe post-payment invoices and approved Stripe Tax Basic on a usage basis. No fixed subscription or Managed Payments service is authorized. Confirm seller information, real invoice delivery, the required tax registrations and the full protected download flow before enabling purchases.
+On 10 December 2026 the merchant replaced the planned Fiken workflow with automatic Stripe post-payment invoices and approved Stripe Tax Basic on a usage basis. No fixed subscription or Managed Payments service is authorized. Seller address and phone belong only in private Stripe invoices, never public pages or Git. The merchant subsequently requested immediate purchase activation and chose her accountant for the outstanding tax registration; preserve that informed decision and report the unresolved tax collection accurately.
