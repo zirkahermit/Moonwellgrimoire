@@ -8,6 +8,8 @@ The merchant explicitly chose standard Stripe payments and Fiken for invoices an
 
 Fiken's official Stripe guide separates the sale/invoice from the Stripe payout and fees. The sales document must cover the full customer payment. Fiken's Stripe connection can import payouts and fees; it does not by itself create the site's sales documentation. Configure valid sales invoices/documents and record the Stripe settlement separately. The merchant has not issued invoices yet and intends to use Fiken when sales begin.
 
+On 10 December 2026, after reviewing Fiken's subscription and API costs, the merchant explicitly deferred its activation. No Fiken account, subscription, API add-on or automatic invoicing is to be started now. Resume that work only after a new instruction; the choice between manual entry and automatic invoicing remains pending.
+
 The public checkout remains closed until the tax treatment of each customer market and the Fiken sales-document workflow are confirmed. Norway's book exemption should not be applied globally based only on the merchant's residence. No tax registrations should be inferred or created on the merchant's behalf.
 
 References: [Fiken: Stripe](https://hjelp.fiken.no/stripe), [Fiken: online stores](https://hjelp.fiken.no/nettbutikker), [Skatteetaten: authors](https://www.skatteetaten.no/bedrift-og-organisasjon/rapportering-og-bransjer/bransjer-med-egne-regler/kunst-og-kultur/forfattere/), [EU non-Union OSS](https://vat-one-stop-shop.ec.europa.eu/one-stop-shop/register-oss_en).

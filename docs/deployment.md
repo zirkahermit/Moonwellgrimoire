@@ -34,6 +34,8 @@ The workflow in `.github/workflows/checks.yml` runs the build, site checks, all 
 
 GitHub Actions run `48432160856` passed the build, all 21 tests/site checks, dry-run validation and automatic publication. Cloudflare activated version `8cc08efd-379b-4d8a-92d4-0b1686047c13` at 100% in deployment `488ec5e0-b063-4dbb-b53a-d84ec87c4ab6`. Its version annotation identifies commit `0d1d7f79f06153ce8932116a3e11140b49f3056c` and GitHub run `48432160856.1`. The account-owned token was the verified uploader. Domain and trigger management remain outside this workflow and outside the key's permissions.
 
+R2 follow-up run `48554828105` also passed all checks and automatic publication for commit `8eca3afe2308bb912cb27c63af54a79c120a8e7b`. Cloudflare deployment `5ae58fa7-4608-4598-88f1-47c35ea5a8ee` serves version `454c619f-367f-42cd-99c9-551f96635514` at 100%. An independent version API read confirms `BOOK_FILES` is bound to the private `moonwell-grimoire-books` bucket and `CHECKOUT_ENABLED` remains `false`.
+
 ## Remaining activation
 
 Namecheap delegation and all Cloudflare certificates are active. External HTTPS verification has passed on the apex and the www canonical redirect. Cloudflare dashboard sign-in and the merchant's approved R2 activation have succeeded. Private bucket `moonwell-grimoire-books` was created in EEUR on 10 December 2026. All five complete paid PDFs, totaling 44,507,471 bytes, have been uploaded and read back through the authenticated API with matching source SHA-256 hashes. Public access is disabled and no custom domain is attached. See `docs/private-books.md` for the object manifest. The deployment configuration now includes the private `BOOK_FILES` binding independently of the remaining Stripe setup.
@@ -43,5 +45,7 @@ The commerce backend has passed 15 payment/security cases covering all 31 book s
 ## Commercial administration decision
 
 The merchant chose standard Stripe payments and Fiken for invoices and bookkeeping on 9 December 2026, explicitly declining the additional 3.5% Managed Payments fee. No Managed Payments service has been enabled. Fiken is not connected to the site yet. International tax treatment and the invoice/reconciliation workflow remain to be configured before sales open.
+
+On 10 December the merchant deferred Fiken activation after reviewing its base subscription and optional API costs. Do not start a Fiken account, subscription or API add-on now. The invoice-automation choice remains pending, and checkout stays disabled.
 
 Live smoke checks: `/api/shop-config` returns `checkoutEnabled: false`; `/api/health` returns `ready: false` and `checkoutEnabled: false`; the order page returns HTTP 200; the private-book path `/books/science.pdf` returns HTTP 404. No paid full PDF is public.
