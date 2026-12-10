@@ -66,6 +66,8 @@ function setup() {
     webhooks: real.webhooks,
     checkout: {sessions: {
       async create(params, options) {
+        assert.ok(!(Object.hasOwn(params, 'allow_promotion_codes') && params.discounts?.length),
+          'Stripe rejects allow_promotion_codes together with discounts, even when false.');
         createCalls.push(structuredClone({params, options}));
         const existing = byKey.get(options.idempotencyKey);
         if (existing) { assert.deepEqual(params, existing.params); return structuredClone(sessions.get(existing.id)); }
@@ -133,7 +135,7 @@ test('all 31 selections use the agreed server totals and do not trust a client a
     const p = await h.checkout(ids, cookie, undefined, {amount: 1, coupon: 'free'});
     assert.equal(p.response.status, 200);
     assert.equal(p.session.amount_total, priceSelection(ids).total);
-    assert.equal(h.createCalls.at(-1).params.allow_promotion_codes, false);
+    assert.notEqual(h.createCalls.at(-1).params.allow_promotion_codes, true);
   }
 });
 

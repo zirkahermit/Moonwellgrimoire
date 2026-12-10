@@ -140,7 +140,6 @@ export async function beginCheckout(request, env, stripe, now) {
     adaptive_pricing: {enabled: false},
     customer_creation: 'always',
     line_items: quote.ids.map(id => ({price: c[id].price, quantity: 1})),
-    allow_promotion_codes: false,
     automatic_tax: {enabled: env.STRIPE_AUTOMATIC_TAX === 'true'},
     billing_address_collection: 'required',
     name_collection: {individual: {enabled: true, optional: false}},
