@@ -17,6 +17,8 @@ test('the compiled Worker checks a payment and serves a private PDF in the Cloud
     STRIPE_WEBHOOK_SECRET: webhookSecret, BUYER_SIGNING_SECRET: 'local-buyer-secret-at-least-32-bytes-123456789',
     DOWNLOAD_SIGNING_SECRET: 'local-download-secret-at-least-32-bytes-987654321', STRIPE_LIVEMODE: 'false',
     STRIPE_AUTOMATIC_TAX: 'false', STRIPE_BUNDLE_3_COUPON: 'coupon_three', STRIPE_BUNDLE_5_COUPON: 'coupon_five',
+    INVOICE_SELLER_NAME: 'Local runtime test seller', INVOICE_ORGANISATION_NUMBER:'999999999',
+    INVOICE_SELLER_ADDRESS:'Private runtime test invoice address', INVOICE_SELLER_PHONE:'+00000000000',
   };
   const mf = new Miniflare({
     telemetry: {enabled: false}, logRequests: false,

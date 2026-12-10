@@ -18,6 +18,7 @@ const message = `GitHub ${commit} run ${runId}.${attempt}`;
 async function readResource(resource) {
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/workers/scripts/${workerName}/${resource}`, {
     headers: {Authorization: `Bearer ${token}`},
+    cache: 'no-store',
     signal: AbortSignal.timeout(30_000),
   });
   if (!response.ok) throw new Error(`Cannot inspect Moonwell ${resource.split('?')[0]} (HTTP ${response.status}).`);
@@ -43,8 +44,15 @@ function runCf(args) {
 const before = await currentDeployment();
 // Version uploads update code, assets and bindings without reconciling domain/trigger settings.
 runCf(['workers', 'versions', 'create', '--prebuilt', '--message', message]);
-const versions = await readResource('versions?per_page=10');
-const matches = versions.items?.filter(version => version.annotations?.['workers/message'] === message);
+// Version-list metadata can lag behind a successful upload. Keep the exact
+// commit/run identity check, allowing a bounded wait for control-plane propagation.
+let matches;
+for (let attempt = 0; attempt < 20; attempt++) {
+  const versions = await readResource('versions?per_page=10');
+  matches = versions.items?.filter(version => version.annotations?.['workers/message'] === message);
+  if (matches?.length) break;
+  if (attempt < 19) await new Promise(resolve => setTimeout(resolve, 750));
+}
 if (matches?.length !== 1 || !/^[a-f0-9-]{36}$/.test(matches[0].id)) {
   throw new Error('The exact version from this GitHub run could not be identified; no traffic was changed.');
 }

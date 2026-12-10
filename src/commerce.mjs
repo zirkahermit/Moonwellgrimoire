@@ -72,6 +72,7 @@ async function buyer(request, env, now, create = false) {
 export function configured(env) {
   return Boolean(env.DB && env.BOOK_FILES && env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET &&
     env.BUYER_SIGNING_SECRET?.length >= 32 && env.DOWNLOAD_SIGNING_SECRET?.length >= 32 &&
+    env.INVOICE_SELLER_ADDRESS && env.INVOICE_SELLER_PHONE && env.INVOICE_SELLER_NAME && env.INVOICE_ORGANISATION_NUMBER &&
     env.PUBLIC_ORIGIN && env.STRIPE_CATALOG && env.STRIPE_BUNDLE_3_COUPON && env.STRIPE_BUNDLE_5_COUPON);
 }
 
@@ -166,7 +167,7 @@ export async function beginCheckout(request, env, stripe, now) {
       {name: 'Organisation number', value: env.INVOICE_ORGANISATION_NUMBER},
     ]} : {}),
     metadata: {...params.metadata},
-    footer: `Access your purchased books on any device: ${accessUrl}\nKeep this private link with your invoice. You requested immediate digital delivery and acknowledged that your withdrawal right ends when delivery begins. Terms: ${env.PUBLIC_ORIGIN}/terms/ (version ${TERMS_VERSION}). Support: ${env.INVOICE_CONTACT_EMAIL || 'contact@zirkahermit.com'}`,
+    footer: `Access your purchased books on any device: ${accessUrl}\nKeep this private link with your invoice. You requested immediate digital delivery and acknowledged that your withdrawal right ends when delivery begins. Terms: ${env.PUBLIC_ORIGIN}/terms/ (version ${TERMS_VERSION}). Seller address: ${env.INVOICE_SELLER_ADDRESS}. Telephone: ${env.INVOICE_SELLER_PHONE}. Support: ${env.INVOICE_CONTACT_EMAIL || 'contact@zirkahermit.com'}`,
     rendering_options: {amount_tax_display: 'include_inclusive_tax'},
     ...(taxIds.length ? {account_tax_ids: taxIds} : {}),
   }};

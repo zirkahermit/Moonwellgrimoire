@@ -32,7 +32,7 @@ Customer names, email addresses, billing addresses and card numbers are not copi
 - Purchase terms, seller information, privacy, private access and invoice links are implemented. Public business identity comes from the official registry. No MVA suffix is inferred from the organisation number.
 - All 27 local checks/tests and the Cloudflare dry run pass. These include 21 commerce/security cases, five pricing cases and a compiled-Worker integration case. Stripe is mocked: this is not a real sandbox payment test.
 
-The merchant explicitly requests email-only public contact at `contact@zirkahermit.com`. Personal address and telephone are excluded from the repository and public pages. Required seller disclosures must be resolved before live consumer sales; do not infer permission to publish the withheld contacts.
+The merchant explicitly requests email-only public contact at `contact@zirkahermit.com`. Seller address and telephone are permitted only in Stripe invoices, never on public site pages or in GitHub. Invoice creation reads encrypted Worker secret bindings, not static files or order API responses. Invoice-only disclosure after payment does not meet pre-contract seller-information requirements. Keep purchases disabled until a compliant business-contact arrangement is confirmed; do not infer permission to publish these contacts. The Norwegian Consumer Authority explains the pre-contract requirements under angrerettloven section 8 and ehandelsloven section 8.
 
 ## Remaining activation
 
@@ -53,3 +53,4 @@ Live offers remain inactive. Any future broadcast offer must replace bundle savi
 - [Stripe tax code catalog](https://docs.stripe.com/tax/tax-codes)
 - [EU tax registration guidance](https://docs.stripe.com/tax/supported-countries/european-union)
 - [Norwegian public business record](https://virksomhet.brreg.no/nb/oppslag/enheter/937853327)
+- [Norwegian Consumer Authority: pre-contract seller information, section 3.1.1](https://www.forbrukertilsynet.no/wp-content/uploads/2024/01/krav-til-inngaelse-av-abonnement-i-helsekostbransjen-2025004.pdf)

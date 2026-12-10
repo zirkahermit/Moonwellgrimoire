@@ -52,6 +52,8 @@ function setup() {
     INVOICE_SELLER_NAME: 'Local test seller',
     INVOICE_ORGANISATION_NUMBER: '999999999',
     INVOICE_CONTACT_EMAIL: 'local-test@example.invalid',
+    INVOICE_SELLER_ADDRESS: 'Private invoice address for local tests',
+    INVOICE_SELLER_PHONE: '+00000000000',
     CHECKOUT_ENABLED: 'true',
   };
   let clock = Date.now();
@@ -296,6 +298,8 @@ test('Checkout creates a paid invoice with seller tax IDs and a stable private r
   assert.equal(params.name_collection.individual.enabled,true);assert.equal(params.tax_id_collection.enabled,true);
   assert.deepEqual(params.invoice_creation.invoice_data.custom_fields,[{name:'Seller',value:'Local test seller'},{name:'Organisation number',value:'999999999'}]);
   assert.match(params.invoice_creation.invoice_data.footer,/local-test@example\.invalid/);
+  assert.ok(params.invoice_creation.invoice_data.footer.includes(h.env.INVOICE_SELLER_ADDRESS));
+  assert.ok(params.invoice_creation.invoice_data.footer.includes(h.env.INVOICE_SELLER_PHONE));
   await h.checkout(['science','candles','beauty'],p.cookie,p.requestId);
   assert.deepEqual(h.createCalls[0].params,params);assert.equal(h.sessions.size,1);
 });
@@ -349,6 +353,8 @@ test('verified paid orders expose only Stripe invoice destinations and recovery 
   p.session.invoice={hosted_invoice_url:'https://invoice.stripe.com/i/test_invoice',invoice_pdf:'https://pay.stripe.com/invoice/test_invoice/pdf'};
   let result=await h.call(`/api/orders?session_id=${p.session.id}`,{cookie:p.cookie});let data=await result.json();
   assert.equal(data.invoiceUrl,p.session.invoice.hosted_invoice_url);assert.match(data.accessUrl,/\/access\/#/);
+  assert.ok(!JSON.stringify(data).includes(h.env.INVOICE_SELLER_ADDRESS));
+  assert.ok(!JSON.stringify(data).includes(h.env.INVOICE_SELLER_PHONE));
   assert.equal(result.headers.get('Cache-Control'),'private, no-store');
   p.session.invoice.hosted_invoice_url='https://untrusted.example/invoice';p.session.invoice.invoice_pdf='javascript:alert(1)';
   data=await (await h.call(`/api/orders?session_id=${p.session.id}`,{cookie:p.cookie})).json();

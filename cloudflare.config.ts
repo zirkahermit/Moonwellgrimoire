@@ -25,6 +25,8 @@ export default defineConfig({
       BOOK_FILES: bindings.r2({ name: commerce.pdfBucket }),
       BUYER_SIGNING_SECRET: bindings.secret(),
       DOWNLOAD_SIGNING_SECRET: bindings.secret(),
+      INVOICE_SELLER_ADDRESS: bindings.secret(),
+      INVOICE_SELLER_PHONE: bindings.secret(),
       ...(commerce.configured ? {
         STRIPE_CATALOG: bindings.json(commerce.catalog),
         STRIPE_BUNDLE_3_COUPON: bindings.text(commerce.threeBookCoupon),
