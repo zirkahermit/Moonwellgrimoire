@@ -60,7 +60,8 @@ function render() {
   }).join('');
   const upgrade=p.upgrade===null?'':`<div class="upgrade"><p>Complete your collection with the fifth book for just <strong>${money(p.upgrade)}</strong> more.</p><button class="button small" data-action="complete">Add the fifth book · ${money(p.upgrade)}</button></div>`;
   const bundleLabel=p.count===5?'Complete library savings':p.count>=3?'Three-book bundle savings':'';
-  summary.innerHTML=`${upgrade}<div class="summary-line"><span>${p.count} books at individual prices</span><span>${money(p.regular)}</span></div>${p.saving?`<div class="summary-line savings"><span>${bundleLabel}</span><span>−${money(p.saving)}</span></div>`:''}<div class="summary-line total"><span>Total</span><span>${money(p.total)}</span></div><button class="button" data-action="checkout">${config.checkoutEnabled?'Continue to checkout':'Checkout opens soon'}</button><p class="bag-note">English PDF editions. Live offers apply as an alternative to bundle savings.</p>`;
+  const consent=config.checkoutEnabled?'<label class="digital-consent"><input id="digital-consent" type="checkbox"><span>I request immediate access to my PDF books and acknowledge that my withdrawal right ends when digital delivery begins. I accept the <a href="/terms/" target="_blank" rel="noopener">purchase terms</a> and have read the <a href="/privacy/" target="_blank" rel="noopener">privacy information</a>.</span></label>':'';
+  summary.innerHTML=`${upgrade}<div class="summary-line"><span>${p.count} books at individual prices</span><span>${money(p.regular)}</span></div>${p.saving?`<div class="summary-line savings"><span>${bundleLabel}</span><span>−${money(p.saving)}</span></div>`:''}<div class="summary-line total"><span>Total</span><span>${money(p.total)}</span></div>${consent}<button class="button" data-action="checkout" ${config.checkoutEnabled?'disabled':''}>${config.checkoutEnabled?'Continue to checkout':'Checkout opens soon'}</button><p class="bag-note">English PDF editions. Prices include applicable tax. Your invoice and private book-access link are provided through Stripe after payment. Live offers apply as an alternative to bundle savings.</p>`;
 }
 function openBundle() {
   const current=selection.slice(0,3);
@@ -123,6 +124,7 @@ document.addEventListener('click',async event=>{
     case 'checkout':{
       if(!config.checkoutEnabled){openDialog('checkout-dialog');break;}
       if(trigger.disabled)break;
+      if(!document.querySelector('#digital-consent')?.checked){toast('Please confirm immediate digital delivery before continuing.');break;}
       trigger.disabled=true;
       trigger.textContent='Opening secure checkout…';
       const key='moonwell-checkout-'+BOOK_IDS.filter(id=>selection.includes(id)).join('+');
@@ -130,7 +132,7 @@ document.addEventListener('click',async event=>{
       try {requestId=sessionStorage.getItem(key);if(!requestId){requestId=crypto.randomUUID();sessionStorage.setItem(key,requestId);}}
       catch {toast('Please allow browser storage to continue to checkout.');render();break;}
       try {
-        const response=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({books:selection,requestId})});
+        const response=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({books:selection,requestId,digitalConsent:true,termsVersion:config.termsVersion})});
         const data=await response.json();
         if(!response.ok){
           if(data.error==='checkout_expired')sessionStorage.removeItem(key);
@@ -142,6 +144,12 @@ document.addEventListener('click',async event=>{
       }catch{toast('Checkout is temporarily unavailable. Your books are saved; please try again.');render();}
       break;
     }
+  }
+});
+document.addEventListener('change',event=>{
+  if(event.target.id==='digital-consent'){
+    const button=document.querySelector('[data-action="checkout"]');
+    if(button)button.disabled=!event.target.checked;
   }
 });
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{

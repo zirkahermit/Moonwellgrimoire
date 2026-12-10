@@ -5,6 +5,7 @@
   "pdfBucket": "moonwell-grimoire-books",
   "stripeLiveMode": true,
   "stripeAutomaticTax": false,
+  "invoiceTaxIds": [],
   "catalog": {
     "science": {
       "price": "price_1Ukt8KHBw54Tun9Hf3FkggZc",

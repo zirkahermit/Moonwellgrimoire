@@ -23,15 +23,13 @@ The GitHub workflow builds the site, validates the HTML and permitted PDF sample
 
 ## Launch dependencies
 
-The Stripe app is reconnected to the merchant's Zirkahermit live account. Five Moonwell products and one-time EUR 19.97 prices are prepared and inactive, with two internal coupons restricted to those products. A server-side Checkout integration, signed webhook handler, durable orders and expiring private download routes are implemented and tested with Stripe mocked. The private R2 archive now contains all five complete PDFs, verified against their source hashes, with public access disabled. Production activation still needs the restricted runtime key, webhook configuration, Fiken sales-document workflow and the merchant’s tax settings. Paid checkout remains disabled. See `docs/commerce-activation.md` for the precise remaining setup and current delivery limitations. Never put the complete paid PDFs in `dist`, in public Git, in static assets, or in publicly readable redirect URLs. The `dist/assets/previews` files contain only the selected sample pages.
+The merchant now requests standard Stripe payments, automatic paid invoices and Stripe Tax Basic. Fiken is deferred and is no longer a site dependency. The five original paid PDFs are verified in private R2 storage. Checkout, signed webhooks, durable orders, invoice creation, digital-delivery consent and private access recovery across devices are implemented. All 27 local checks/tests and the Cloudflare dry run pass with Stripe mocked.
 
-The user has now created the English Substack profile at https://substack.com/@moonwellgrimoire. Newsletter buttons link to that profile so subscriptions happen on Substack. YouTube is confirmed at https://www.youtube.com/@MoonwellGrimoire. The business contact email is moonwellgrimoire@gmail.com. TikTok is set to the user-confirmed English account, https://www.tiktok.com/@moonwellgrimoire.
+Live activation still requires the restricted Stripe runtime key, real webhook, a separate sandbox payment/invoice/refund test and the merchant's confirmed tax setup for the requested EU launch. The Norwegian organisation number is not an MVA registration. Paid checkout remains disabled. See `docs/commerce-activation.md` for exact remaining work.
 
-The backend uses Stripe-hosted Checkout Sessions with fixed product prices and one server-selected bundle coupon. It recomputes the selection and checks the current Stripe session, purchased price IDs, quantities, currency, total, payment mode and order reference before issuing download access. The display calculation is not payment authorisation. Live-code eligibility and start/end times must be enforced by the payment provider or server, and the code must replace the bundle discount.
+Never put full paid PDFs in public Git or static assets. The public preview PDFs contain only selected pages. Private file keys and integrity hashes are in `docs/private-books.md`.
 
-The academy and workshops are presented as in preparation. No curriculum dates, enrolment fees, reviews or sales statistics have been invented.
-
-Complete source PDFs are kept outside this repository and served only through the private R2 binding. Non-secret object keys and integrity hashes are recorded in `docs/private-books.md`.
+Substack: https://substack.com/@moonwellgrimoire. YouTube: https://www.youtube.com/@MoonwellGrimoire. TikTok: https://www.tiktok.com/@moonwellgrimoire. Business contact: contact@zirkahermit.com. Academy and Workshops are in preparation.
 
 ## Agreed identity and hosting direction
 
@@ -39,4 +37,4 @@ Use `data/brand.json` for the exact approved brand identity. See `docs/agreed-de
 
 ## Invoicing decision
 
-Use standard Stripe payments, with Fiken for sales invoices and accounting. The merchant declined Stripe Managed Payments and its additional 3.5% fee. Fiken setup and international tax treatment remain launch prerequisites; purchases stay disabled until these are complete.
+On 10 December 2026 the merchant replaced the planned Fiken workflow with automatic Stripe post-payment invoices and approved Stripe Tax Basic on a usage basis. No fixed subscription or Managed Payments service is authorized. Confirm seller information, real invoice delivery, the required tax registrations and the full protected download flow before enabling purchases.

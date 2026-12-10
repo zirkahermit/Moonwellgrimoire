@@ -1,62 +1,55 @@
 # Commerce implementation and activation
 
-The checkout is implemented but disabled. `data/commerce-config.json` has both `configured` and `checkoutEnabled` set to `false`. Five Moonwell-specific products and EUR 19.97 one-time prices have been prepared in the merchant's live Stripe account, with both products and prices inactive. Two internal bundle coupons are restricted to those five products. No payment links, runtime keys or charges have been created.
+Updated 10 December 2026. Checkout remains disabled while the live credentials, sandbox payment and tax launch requirements are completed.
 
-## Merchant decision: Stripe plus Fiken
+## Current merchant decision
 
-The merchant explicitly chose standard Stripe payments and Fiken for invoices and accounting on 9 December 2026. Managed Payments was evaluated and declined because it adds 3.5% to payment-processing fees. Do not activate Managed Payments, enable a paid tax plan, or switch the merchant-of-record arrangement without a new instruction.
+The merchant now requests standard Stripe payments and automatic Stripe post-payment invoices instead of Fiken. Post-payment invoices cost 0.4% of the transaction total, capped at USD 2 or its local equivalent. The merchant also explicitly approved Stripe Tax Basic at 0.5% per applicable Checkout transaction, without a monthly subscription. Managed Payments and Tax Complete remain outside the approved scope. Do not activate Fiken.
 
-Fiken's official Stripe guide separates the sale/invoice from the Stripe payout and fees. The sales document must cover the full customer payment. Fiken's Stripe connection can import payouts and fees; it does not by itself create the site's sales documentation. Configure valid sales invoices/documents and record the Stripe settlement separately. The merchant has not issued invoices yet and intends to use Fiken when sales begin.
+The requested launch includes private customers in the EU. Only verified existing tax registrations may be recorded in Stripe. The Norwegian business registration was verified against Brønnøysund; business registration and MVA registration are distinct. No Norwegian MVA or EU OSS registration has been added to Stripe. The EU collection setup remains a launch prerequisite. Do not infer registration from a business number or a Stripe onboarding flag.
 
-On 10 December 2026, after reviewing Fiken's subscription and API costs, the merchant explicitly deferred its activation. No Fiken account, subscription, API add-on or automatic invoicing is to be started now. Resume that work only after a new instruction; the choice between manual entry and automatic invoicing remains pending.
+Stripe Tax Settings now has the verified Norwegian head-office address and reports `active`. This is the settings status, not proof of tax collection: the registration list is empty. No preset tax code or default tax behavior for the account's other businesses was changed. All five Moonwell products have the verified catalog code `txcd_10302000`, Digital Books, downloadable, non-subscription, permanent rights. Products and prices are still inactive. Their EUR 19.97 prices use inclusive tax behavior, preserving the agreed buyer totals.
 
-The public checkout remains closed until the tax treatment of each customer market and the Fiken sales-document workflow are confirmed. Norway's book exemption should not be applied globally based only on the merchant's residence. No tax registrations should be inferred or created on the merchant's behalf.
+## Implemented purchase and invoice flow
 
-References: [Fiken: Stripe](https://hjelp.fiken.no/stripe), [Fiken: online stores](https://hjelp.fiken.no/nettbutikker), [Skatteetaten: authors](https://www.skatteetaten.no/bedrift-og-organisasjon/rapportering-og-bransjer/bransjer-med-egne-regler/kunst-og-kultur/forfattere/), [EU non-Union OSS](https://vat-one-stop-shop.ec.europa.eu/one-stop-shop/register-oss_en).
+1. A signed, Secure, HttpOnly, SameSite=Lax cookie identifies the purchase browser for 30 days. Checkout accepts only known unique books, a request UUID and express consent to the current digital-delivery terms.
+2. The server computes EUR 19.97 / 39.94 / 47.97 / 67.94 / 69.97 for one to five books. Exact Stripe parameters are recorded durably before creation and reused on retries. Adaptive Pricing is disabled to retain the verified EUR totals. Dynamic payment methods remain enabled.
+3. Hosted Checkout creates a Customer and collects the invoice name, billing address and optional tax ID. `invoice_creation.enabled` creates a paid invoice. Per-order invoice fields contain the seller identity and organisation number; the footer contains consent confirmation, the contact email and a private book-access link.
+4. A signed webhook verifies the raw event with Stripe's SDK. Fulfilment retrieves current Stripe state and verifies the catalog, price IDs, quantities, currency, order reference, mode and agreed gross total. Download access requires a completed, paid session. Duplicate and older events are harmless.
+5. The paid order page provides per-book download links valid for 15 minutes and Stripe invoice links when ready. Private R2 objects are streamed only after payment is checked again. Full refunds revoke downloads.
+6. The private link in the customer's invoice authorizes another browser through a same-origin POST after the current payment is checked. The fragment stays out of HTTP URLs and referrers. The `order_access` table records pseudonymous browser grants. A session ID or copied short-lived download link alone cannot authorize a different browser.
+7. A refund also revokes every restored browser and prevents reuse of the invoice access link. Keep `DOWNLOAD_SIGNING_SECRET` stable: changing it invalidates outstanding invoice-access capabilities as well as download tokens.
 
-## Implemented flow
+Customer names, email addresses, billing addresses and card numbers are not copied into the order database. Stripe retains invoice and payment information. Responses containing orders, credentials or paid PDFs use `private, no-store` and `no-referrer`.
 
-1. The browser gets a signed, Secure, HttpOnly purchase cookie from `/api/shop-config` before it can start checkout. A Stripe session ID alone cannot authorize an order.
-2. `/api/checkout` accepts only distinct, known book IDs and an idempotent request UUID. The server calculates EUR 19.97 / 39.94 / 47.97 / 67.94 / 69.97 for one to five books. It stores the exact Stripe request before calling Stripe. Retrying an ambiguous outcome reuses that request and its idempotency key.
-3. Stripe-hosted Checkout uses five fixed EUR 19.97 prices and at most one fixed-value coupon: EUR 11.94 off for three or four books; EUR 29.88 off for five. Client amounts and coupon IDs are ignored. There is no active live offer and the API rejects invented offer codes.
-4. The webhook verifies the signature against the raw request with Stripe’s SDK. Fulfillment retrieves the current session from Stripe and checks the merchant mode, order reference, catalog version, price IDs, quantities, currency, subtotal and final total. It requires a completed, paid session.
-5. The original browser can access its order and receive per-book download links valid for 15 minutes. Each link is signed and bound to the order, book and purchase browser. The download handler checks the current Stripe state again and streams the file from a private R2 binding. Full refunds revoke old links; a delayed older event cannot reopen a refunded order.
-6. Event recording and order updates share a D1 transaction. Duplicate events are harmless. No customer name, email, address or card details are copied to this database. The order and download responses use `private, no-store` and `no-referrer`.
+## Provisioned and validated
 
-## Provisioned
+- Worker `moonwell-grimoire`, production domains and automatic GitHub publication are active.
+- EU D1 `moonwell-grimoire-orders`, ID `2762b91f-9908-4499-aceb-a333e5ba2b56`. Both `0001_orders.sql` and `0002_order_access.sql` are applied. There are no customer orders.
+- Private R2 `moonwell-grimoire-books` in EEUR holds all five original paid PDFs. Authenticated read-back hashes match their originals. Public access is disabled. See `docs/private-books.md`.
+- Independent random `BUYER_SIGNING_SECRET` and `DOWNLOAD_SIGNING_SECRET` were generated and stored directly as encrypted Worker secrets. Existing values are preserved. Their values were not written into source or public files.
+- Live Stripe account `acct_1UP09iHBw54Tun9H` can accept payments and payouts. The five Moonwell products/prices and restricted bundle coupons are prepared. Existing Zirka products and payment links are preserved.
+- Purchase terms, seller information, privacy, private access and invoice links are implemented. Public business identity comes from the official registry. No MVA suffix is inferred from the organisation number.
+- All 27 local checks/tests and the Cloudflare dry run pass. These include 21 commerce/security cases, five pricing cases and a compiled-Worker integration case. Stripe is mocked: this is not a real sandbox payment test.
 
-- D1 database: `moonwell-grimoire-orders`, EU jurisdiction, ID `2762b91f-9908-4499-aceb-a333e5ba2b56`.
-- Tables: `orders`, `stripe_events`; schema in `migrations/0001_orders.sql`.
-- R2 is active. Private Standard bucket `moonwell-grimoire-books` is in EEUR, default jurisdiction. All five complete paid PDFs were uploaded on 10 December 2026 and independently read back through the authenticated API; each SHA-256 and byte count matches its source. Public `r2.dev` access is disabled and no custom domain is attached. See `docs/private-books.md` for the verified object manifest. The Worker configuration binds this existing bucket as `BOOK_FILES` while commerce remains disabled.
-- Cloudflare Worker build: bundled Stripe SDK, private `/api/*` routes and public static assets, validated by Cloudflare’s CLI dry run.
-- Stripe account: `acct_1UP09iHBw54Tun9H`, live. Products `moonwell_grimoire_science`, `moonwell_grimoire_candles`, `moonwell_grimoire_kitchen`, `moonwell_grimoire_beauty`, `moonwell_grimoire_seven` and their prices are inactive. The non-secret price IDs and titles are recorded in `data/commerce-config.json`.
-- Prices: EUR 19.97, one-time, inclusive tax behavior. This preserves the agreed customer total if tax is later configured; it does not enable tax collection or establish a zero rate. Product tax codes remain unset pending the merchant's tax setup.
-- Internal coupons: `moonwell_bundle3_eur_v1` subtracts EUR 11.94 for a validated three- or four-book selection; `moonwell_bundle5_eur_v1` subtracts EUR 29.88 for five. Both are restricted to the five Moonwell products. No customer-facing promotion code or payment link was created. Stripe does not enforce the distinct-book count on these coupons: the server must continue to do so.
+The merchant explicitly requests email-only public contact at `contact@zirkahermit.com`. Personal address and telephone are excluded from the repository and public pages. Required seller disclosures must be resolved before live consumer sales; do not infer permission to publish the withheld contacts.
 
-## Remaining setup
+## Remaining activation
 
-- Configure Fiken for sales invoices/documents and reconcile the full sale, Stripe fees and payout separately. Collect the required buyer details at Checkout and verify how they are transferred or entered into Fiken. No Fiken integration or automatic invoice creation has been enabled.
-- Confirm the merchant’s actual tax collection requirements before activating sales. Stripe Tax was last observed with `status: pending`, a missing head office and no registrations. Do not add a registration inferred from an address or automatically opt into a billed tax service. Apply the verified ebook tax classification when the merchant's collection setup is established.
-- After completing the launch prerequisites, activate only the five prepared Moonwell products and their prices. Retrieve each price and coupon again to verify its amount, currency, product restriction and mode. Preserve all existing Zirka products and links. Test data must use a separate sandbox catalog rather than these live IDs.
-- Create a runtime restricted Stripe key with only the permissions needed for Checkout Session creation/retrieval and reading the expanded prices, discounts, PaymentIntents and charges. Store it only in the Worker’s `STRIPE_SECRET_KEY` secret.
-- Register `/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `charge.refunded`. Save its signing secret as `STRIPE_WEBHOOK_SECRET` outside Git.
-- Generate independent random secrets of at least 32 bytes for `BUYER_SIGNING_SECRET` and `DOWNLOAD_SIGNING_SECRET`, and store only in Worker secrets. Test and live secrets must remain separate.
-- Confirm the purchase terms, privacy information and merchant details before opening sales. The current public privacy copy describes browsing while checkout is closed and must be updated at activation.
-- Exercise a complete Stripe sandbox payment, failed and delayed payments, retries and a refund with the real webhook route and private R2 files. The connector currently exposes only the live account; no real test charge should be made as a substitute.
-- Once these checks pass, set `configured: true` and then `checkoutEnabled: true`, deploy and verify from the canonical production domain.
+- Create a restricted runtime Stripe key for this Worker with only required Checkout, invoice, payment and refund-read permissions. Store it only as `STRIPE_SECRET_KEY` in Worker secrets.
+- Register `/api/stripe/webhook` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `charge.refunded`; store its signing secret as `STRIPE_WEBHOOK_SECRET` outside Git.
+- Verify Stripe's automatic receipt/paid-invoice email settings and required support contact details. Confirm the generated invoice includes correct seller identity, organisation number and any verified tax IDs.
+- Verify the merchant's actual Norwegian tax position and complete the chosen EU registration path before the requested EU launch. Recording a registration in Stripe does not register the business with a tax authority. Activate automatic tax only with the confirmed setup, and verify the taxability reason using an invoice preview in live mode, not a billed live calculation.
+- Add a separate Stripe sandbox for a complete hosted test payment, real webhook, invoice, private recovery and refund check. The connector currently exposes only the live account. Do not make a real charge as a substitute.
+- Once launch requirements pass, activate only the five prepared products/prices, verify each price/coupon, set `configured: true` and then `checkoutEnabled: true`, publish and verify on the production domain.
 
-## Dashboard access
+Live offers remain inactive. Any future broadcast offer must replace bundle savings and enforce its end at both the server and Stripe.
 
-Cloudflare sign-in and the merchant's R2 activation have succeeded. The annual, per-Worker deployment key has been saved in the Moonwell GitHub repository's encrypted secrets; see `docs/deployment.md`. The five full paid PDFs are stored only in the private R2 bucket. No runtime Stripe key or webhook secret has been created, and full paid PDFs are absent from Git and public static assets.
+## Primary references
 
-## Delivery limits to resolve before launch
-
-The current implementation delivers files on the post-payment page in the original purchase browser. Its purchase cookie lasts 30 days. Order access on another device, email recovery, automatic delivery email and a customer account/history are not implemented. Configure and test the chosen recovery/delivery route before promising any of those features or opening sales that require them. A Stripe receipt alone is not a protected download-delivery system.
-
-Live codes remain inactive. A later live-offer implementation must enforce the broadcast end at Stripe as well as on the server, including expiring any still-open discounted checkout sessions. It must replace the bundle coupon rather than stack with it.
-
-## Validation
-
-`npm run check` includes 15 commerce/security cases, five pricing cases and a compiled-Worker integration case using the local Cloudflare runtime, D1 and R2. Tests execute the actual migration and SQL in SQLite and mock Stripe responses; signature checks use Stripe’s actual webhook SDK. They cover all 31 selections, request retries, unknown Stripe outcomes, early/duplicate/older events, unauthorized browsers, altered totals and line items, failed payment, expired/altered download tokens and refund revocation. The normal site checks also ensure only approved excerpts and contents PDFs are public.
-
-Official implementation references: [Stripe fulfillment](https://docs.stripe.com/checkout/fulfillment), [Checkout discounts](https://docs.stripe.com/payments/checkout/discounts), [Webhook signatures](https://docs.stripe.com/webhooks/signature), [API key permissions](https://docs.stripe.com/keys), [Cloudflare configuration](https://developers.cloudflare.com/cf/projects/cloudflare-config/).
+- [Stripe receipts and paid invoices](https://docs.stripe.com/receipts)
+- [Post-payment invoice pricing](https://support.stripe.com/questions/pricing-for-post-payment-invoices-for-one-time-purchases-via-checkout-and-payment-links)
+- [Stripe Tax Basic pricing](https://stripe.com/en-no/tax/pricing)
+- [Stripe tax code catalog](https://docs.stripe.com/tax/tax-codes)
+- [EU tax registration guidance](https://docs.stripe.com/tax/supported-countries/european-union)
+- [Norwegian public business record](https://virksomhet.brreg.no/nb/oppslag/enheter/937853327)

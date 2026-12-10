@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { bindings, defineConfig } from "cf/config";
 
 const commerce = JSON.parse(readFileSync(new URL("./data/commerce-config.json", import.meta.url), "utf8"));
+const merchant = JSON.parse(readFileSync(new URL("./data/merchant.json", import.meta.url), "utf8"));
 
 export default defineConfig({
   accountId: "1eb53640ab8e7265f9ece780dd029995",
@@ -22,16 +23,20 @@ export default defineConfig({
       CHECKOUT_ENABLED: bindings.text(commerce.configured && commerce.checkoutEnabled ? "true" : "false"),
       DB: bindings.d1({ id: commerce.databaseId, jurisdiction: "eu" }),
       BOOK_FILES: bindings.r2({ name: commerce.pdfBucket }),
+      BUYER_SIGNING_SECRET: bindings.secret(),
+      DOWNLOAD_SIGNING_SECRET: bindings.secret(),
       ...(commerce.configured ? {
         STRIPE_CATALOG: bindings.json(commerce.catalog),
         STRIPE_BUNDLE_3_COUPON: bindings.text(commerce.threeBookCoupon),
         STRIPE_BUNDLE_5_COUPON: bindings.text(commerce.fiveBookCoupon),
         STRIPE_LIVEMODE: bindings.text(commerce.stripeLiveMode ? "true" : "false"),
         STRIPE_AUTOMATIC_TAX: bindings.text(commerce.stripeAutomaticTax ? "true" : "false"),
+        STRIPE_INVOICE_TAX_IDS: bindings.json(commerce.invoiceTaxIds || []),
+        INVOICE_SELLER_NAME: bindings.text(merchant.legalName),
+        INVOICE_ORGANISATION_NUMBER: bindings.text(merchant.organisationNumber),
+        INVOICE_CONTACT_EMAIL: bindings.text(merchant.email),
         STRIPE_SECRET_KEY: bindings.secret(),
         STRIPE_WEBHOOK_SECRET: bindings.secret(),
-        BUYER_SIGNING_SECRET: bindings.secret(),
-        DOWNLOAD_SIGNING_SECRET: bindings.secret(),
       } : {}),
     },
   },

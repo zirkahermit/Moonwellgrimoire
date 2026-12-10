@@ -44,8 +44,6 @@ The commerce backend has passed 15 payment/security cases covering all 31 book s
 
 ## Commercial administration decision
 
-The merchant chose standard Stripe payments and Fiken for invoices and bookkeeping on 9 December 2026, explicitly declining the additional 3.5% Managed Payments fee. No Managed Payments service has been enabled. Fiken is not connected to the site yet. International tax treatment and the invoice/reconciliation workflow remain to be configured before sales open.
+The merchant now requests automatic Stripe paid invoices and approved Stripe Tax Basic on a usage basis. Fiken activation remains deferred; it is no longer the site's invoice dependency. Managed Payments and fixed tax subscriptions remain outside scope. See `docs/commerce-activation.md` for current launch requirements and verified configuration.
 
-On 10 December the merchant deferred Fiken activation after reviewing its base subscription and optional API costs. Do not start a Fiken account, subscription or API add-on now. The invoice-automation choice remains pending, and checkout stays disabled.
-
-Live smoke checks: `/api/shop-config` returns `checkoutEnabled: false`; `/api/health` returns `ready: false` and `checkoutEnabled: false`; the order page returns HTTP 200; the private-book path `/books/science.pdf` returns HTTP 404. No paid full PDF is public.
+The invoice/private-access revision passes all 27 local tests and the Cloudflare dry run. The `order_access` migration and two independent browser/download signing secrets are provisioned. Live Stripe runtime credentials, a separate sandbox payment and the verified tax registrations for EU customers remain outstanding. Checkout stays disabled while these are completed.

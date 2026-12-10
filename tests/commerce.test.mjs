@@ -4,10 +4,11 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import Stripe from 'stripe';
 import {createWorker} from '../src/worker.mjs';
+import {TERMS_VERSION} from '../src/commerce.mjs';
 import {BOOK_IDS, priceSelection} from '../dist/assets/pricing.mjs';
 
 const ORIGIN = 'https://moonwellgrimoire.com';
-const schema = readFileSync(new URL('../migrations/0001_orders.sql', import.meta.url), 'utf8');
+const schema = ['0001_orders.sql','0002_order_access.sql'].map(name=>readFileSync(new URL(`../migrations/${name}`, import.meta.url), 'utf8')).join('\n');
 
 // Execute the actual migration and production SQL against SQLite, with D1's binding interface.
 function database() {
@@ -47,6 +48,10 @@ function setup() {
     STRIPE_BUNDLE_5_COUPON: 'coupon_five',
     STRIPE_LIVEMODE: 'false',
     STRIPE_AUTOMATIC_TAX: 'false',
+    STRIPE_INVOICE_TAX_IDS: ['txi_localmerchant'],
+    INVOICE_SELLER_NAME: 'Local test seller',
+    INVOICE_ORGANISATION_NUMBER: '999999999',
+    INVOICE_CONTACT_EMAIL: 'local-test@example.invalid',
     CHECKOUT_ENABLED: 'true',
   };
   let clock = Date.now();
@@ -68,6 +73,7 @@ function setup() {
         const session = {
           id, mode: 'payment', status: 'open', payment_status: 'unpaid', livemode: false, currency: 'eur',
           client_reference_id: params.client_reference_id, metadata: {...params.metadata},
+          invoice_creation: {enabled: params.invoice_creation.enabled},
           amount_subtotal: count * 1997, amount_total: count * 1997 - discount,
           url: `https://checkout.stripe.com/c/pay/${id}`,
           line_items: {has_more: false, data: params.line_items.map(item => ({quantity: item.quantity, price: {id: item.price, currency: 'eur', unit_amount: 1997}}))},
@@ -99,7 +105,7 @@ function setup() {
   }
   async function checkout(ids = ['science'], cookie, requestId = crypto.randomUUID(), extra = {}) {
     cookie ||= await newBuyer();
-    const response = await call('/api/checkout', {method: 'POST', cookie, body: {books: ids, requestId, ...extra}});
+    const response = await call('/api/checkout', {method: 'POST', cookie, body: {books: ids, requestId, digitalConsent: true, termsVersion: TERMS_VERSION, ...extra}});
     const data = await response.json();
     const session = [...sessions.values()].find(s => s.url === data.url || data.url?.includes(`session_id=${s.id}`));
     return {response, data, session, cookie, requestId};
@@ -140,7 +146,7 @@ test('invalid selections, invented live codes and a foreign origin cannot open c
 test('a signed browser cookie is issued before checkout, and missing or forged cookies fail', async t => {
   const h = setup(); t.after(() => h.DB.sql.close());
   for (const cookie of [undefined, '__Host-mw_buyer=forged']) {
-    const result = await h.call('/api/checkout', {method: 'POST', cookie, body: {books: ['science'], requestId: crypto.randomUUID()}});
+    const result = await h.call('/api/checkout', {method: 'POST', cookie, body: {books: ['science'], requestId: crypto.randomUUID(), digitalConsent: true, termsVersion: TERMS_VERSION}});
     assert.equal(result.status, 401);
   }
   const response = await h.call('/api/shop-config');
@@ -262,9 +268,91 @@ test('invalid webhook signatures and missing configuration fail closed', async t
   const bad = await h.call('/api/stripe/webhook', {method: 'POST', body: {type: 'checkout.session.completed'}, headers: {'Stripe-Signature': 't=1,v1=forged'}});
   assert.equal(bad.status, 400);
   h.env.CHECKOUT_ENABLED = 'false';
-  assert.deepEqual(await (await h.call('/api/shop-config')).json(), {checkoutEnabled: false, livePromotion: null});
+  assert.deepEqual(await (await h.call('/api/shop-config')).json(), {checkoutEnabled: false, livePromotion: null, termsVersion: TERMS_VERSION});
   assert.equal((await h.checkout(['science'], cookie)).response.status, 503);
   delete h.env.STRIPE_SECRET_KEY;
   const unavailable = await h.call('/api/orders?session_id=cs_test_arbitrary');
   assert.equal(unavailable.status, 503); assert.deepEqual(await unavailable.json(), {error: 'shop_unavailable'});
+});
+
+test('immediate digital delivery requires express consent to the current purchase terms', async t => {
+  const h=setup();t.after(()=>h.DB.sql.close());const cookie=await h.newBuyer();
+  for(const extra of [{digitalConsent:false},{digitalConsent:null},{termsVersion:'old-version'}]){
+    const result=await h.checkout(['science'],cookie,undefined,extra);
+    assert.equal(result.response.status,400);assert.equal(result.data.error,'digital_delivery_consent_required');
+  }
+  assert.equal(h.createCalls.length,0);
+});
+
+test('Checkout creates a paid invoice with seller tax IDs and a stable private recovery link', async t => {
+  const h=setup();t.after(()=>h.DB.sql.close());const p=await h.checkout(['science','candles','beauty']);
+  const params=h.createCalls[0].params;
+  assert.equal(params.invoice_creation.enabled,true);assert.equal(params.customer_creation,'always');
+  assert.deepEqual(params.invoice_creation.invoice_data.account_tax_ids,['txi_localmerchant']);
+  assert.equal(params.invoice_creation.invoice_data.metadata.order_id,params.client_reference_id);
+  assert.equal(params.metadata.digital_delivery_consent,'accepted');assert.equal(params.metadata.terms_version,TERMS_VERSION);
+  assert.equal(params.adaptive_pricing.enabled,false);assert.match(params.integration_identifier,/[a-z]{8}$/);
+  assert.ok(params.invoice_creation.invoice_data.footer.includes(`${ORIGIN}/access/#`));
+  assert.equal(params.name_collection.individual.enabled,true);assert.equal(params.tax_id_collection.enabled,true);
+  assert.deepEqual(params.invoice_creation.invoice_data.custom_fields,[{name:'Seller',value:'Local test seller'},{name:'Organisation number',value:'999999999'}]);
+  assert.match(params.invoice_creation.invoice_data.footer,/local-test@example\.invalid/);
+  await h.checkout(['science','candles','beauty'],p.cookie,p.requestId);
+  assert.deepEqual(h.createCalls[0].params,params);assert.equal(h.sessions.size,1);
+});
+
+test('inclusive tax retains the agreed gross price and an altered gross payment is rejected', async t => {
+  const h=setup();t.after(()=>h.DB.sql.close());h.env.STRIPE_AUTOMATIC_TAX='true';
+  const p=await h.checkout();h.pay(p.session);
+  assert.equal(h.createCalls[0].params.automatic_tax.enabled,true);
+  p.session.total_details={amount_tax:333,amount_discount:0};
+  p.session.amount_subtotal=1664;
+  assert.equal((await h.event(p.session)).status,200);
+  p.session.amount_total=2330;
+  assert.equal((await h.call(`/api/orders?session_id=${p.session.id}`,{cookie:p.cookie})).status,409);
+});
+
+test('an invoice link restores only its paid order on a new browser and keeps downloads browser-bound', async t => {
+  const h=setup();t.after(()=>h.DB.sql.close());const p=await h.checkout(['science']);h.pay(p.session);
+  const token=h.createCalls[0].params.invoice_creation.invoice_data.footer.match(/\/access\/#([^\s]+)/)[1];
+  const restored=await h.call('/api/order-access',{method:'POST',body:{token}});
+  assert.equal(restored.status,200);const cookie=restored.headers.get('Set-Cookie').split(';')[0];
+  assert.notEqual(cookie,p.cookie);assert.match(restored.headers.get('Set-Cookie'),/Secure; HttpOnly; SameSite=Lax/);
+  const path=(await restored.json()).url;
+  const order=await (await h.call(path.replace('/order/','/api/orders'),{cookie})).json();
+  assert.deepEqual(order.books.map(b=>b.id),['science']);
+  assert.equal((await h.call(order.books[0].url,{cookie})).status,200);
+  assert.equal((await h.call(order.books[0].url,{cookie:p.cookie})).status,403);
+  const other=await h.checkout(['beauty']);h.pay(other.session);
+  assert.equal((await h.call(`/api/orders?session_id=${other.session.id}`,{cookie})).status,404);
+  assert.equal(h.DB.sql.prepare('SELECT count(*) AS count FROM order_access').get().count,1);
+});
+
+test('private recovery links reject unpaid, refunded, altered and cross-origin requests', async t => {
+  const h=setup();t.after(()=>h.DB.sql.close());const p=await h.checkout();
+  const token=h.createCalls[0].params.invoice_creation.invoice_data.footer.match(/\/access\/#([^\s]+)/)[1];
+  assert.equal((await h.call('/api/order-access',{method:'POST',body:{token}})).status,403);
+  h.pay(p.session);
+  const altered=token.slice(0,-1)+(token.endsWith('A')?'B':'A');
+  assert.equal((await h.call('/api/order-access',{method:'POST',body:{token:altered}})).status,403);
+  assert.equal((await h.call('/api/order-access',{method:'POST',body:{token},origin:'https://elsewhere.example'})).status,403);
+  const restored=await h.call('/api/order-access',{method:'POST',body:{token}});const cookie=restored.headers.get('Set-Cookie').split(';')[0];
+  const order=await (await h.call(`/api/orders?session_id=${p.session.id}`,{cookie})).json();
+  p.session.payment_intent.latest_charge.refunded=true;
+  assert.equal((await h.call(order.books[0].url,{cookie})).status,403);
+  assert.equal((await h.call('/api/order-access',{method:'POST',body:{token}})).status,403);
+});
+
+test('verified paid orders expose only Stripe invoice destinations and recovery credentials stay private', async t => {
+  const h=setup();t.after(()=>h.DB.sql.close());const p=await h.checkout();
+  assert.equal((await (await h.call(`/api/orders?session_id=${p.session.id}`,{cookie:p.cookie})).json()).accessUrl,undefined);
+  h.pay(p.session);
+  p.session.invoice={hosted_invoice_url:'https://invoice.stripe.com/i/test_invoice',invoice_pdf:'https://pay.stripe.com/invoice/test_invoice/pdf'};
+  let result=await h.call(`/api/orders?session_id=${p.session.id}`,{cookie:p.cookie});let data=await result.json();
+  assert.equal(data.invoiceUrl,p.session.invoice.hosted_invoice_url);assert.match(data.accessUrl,/\/access\/#/);
+  assert.equal(result.headers.get('Cache-Control'),'private, no-store');
+  p.session.invoice.hosted_invoice_url='https://untrusted.example/invoice';p.session.invoice.invoice_pdf='javascript:alert(1)';
+  data=await (await h.call(`/api/orders?session_id=${p.session.id}`,{cookie:p.cookie})).json();
+  assert.equal(data.invoiceUrl,null);assert.equal(data.invoicePdfUrl,null);
+  p.session.invoice_creation.enabled=false;
+  assert.equal((await h.call(`/api/orders?session_id=${p.session.id}`,{cookie:p.cookie})).status,409);
 });

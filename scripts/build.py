@@ -7,6 +7,7 @@ DIST = ROOT / 'dist'
 BOOKS = json.loads((ROOT / 'data/books.json').read_text())
 CONFIG = json.loads((DIST / 'shop-config.json').read_text())
 BRAND = json.loads((ROOT / 'data/brand.json').read_text())
+MERCHANT = json.loads((ROOT / 'data/merchant.json').read_text())
 TIKTOK = CONFIG['tiktokUrl']
 SUBSTACK = CONFIG['substackUrl']
 YOUTUBE = CONFIG['youtubeUrl']
@@ -42,7 +43,7 @@ def footer():
     return f'''<footer class="site-footer"><div class="container"><div class="footer-main"><div class="footer-brand">{brand()}<p>{h(BRAND['positioning'])}<br>{h(BRAND['tagline'])}</p><a class="footer-email" href="mailto:{EMAIL}">{EMAIL}</a></div>
     <div><p class="footer-title">EXPLORE</p><div class="footer-links"><a href="/library/">Digital Library</a><a href="/academy/">Academy</a><a href="/workshops/">Practical Workshops</a><a href="/about/">Meet Zirka</a><a href="/contact/">Contact</a></div></div>
     <div><p class="footer-title">KEEP IN TOUCH</p><div class="footer-links"><a href="{TIKTOK}" target="_blank" rel="noopener noreferrer">TikTok · @moonwellgrimoire</a><a href="{SUBSTACK}" target="_blank" rel="noopener noreferrer">Substack · @moonwellgrimoire</a><a href="{YOUTUBE}" target="_blank" rel="noopener noreferrer">YouTube · @MoonwellGrimoire</a><a href="/live/">Live sessions &amp; book offers</a></div></div></div>
-    <div class="footer-bottom"><span>© 2026 Moonwell Grimoire. Founded by Zirka Hermit.</span><span><a href="/privacy/">Privacy &amp; browser storage</a> · English digital editions</span></div></div></footer>'''
+    <div class="footer-bottom"><span>© 2026 Moonwell Grimoire. Founded by Zirka Hermit.</span><span><a href="/privacy/">Privacy &amp; browser storage</a> · <a href="/terms/">Purchase terms</a> · English digital editions</span></div></div></footer>'''
 
 def modals():
     options=''.join(f'''<label class="bundle-option"><input type="checkbox" name="bundle-book" value="{b['id']}"><img src="/assets/{b['cover']}" alt="" loading="lazy" width="1448" height="2048"><span>{h(b['title'])}</span></label>''' for b in BOOKS)
@@ -53,10 +54,11 @@ def modals():
     <dialog id="checkout-dialog" class="checkout-dialog" aria-labelledby="checkout-title"><div class="dialog-head"><h2 id="checkout-title">The bookshop is opening soon</h2><button class="icon-button close-icon" data-close aria-label="Close checkout notice">×</button></div><div class="dialog-body"><p>Your selected books are saved in this browser. Follow Zirka for the shop opening and upcoming live sessions.</p><a class="button" href="{TIKTOK}" target="_blank" rel="noopener noreferrer">Follow on TikTok</a></div></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div>'''
 
 def layout(title, description, content, current='', path='/', image='/assets/science.webp'):
-    robots = 'noindex,nofollow' if path == '/order/' else ROBOTS
+    robots = 'noindex,nofollow' if path in ['/order/','/access/'] else ROBOTS
     body=nav(current)+f'<main id="main">{content}</main>'+footer()+modals()
+    application_script = '<script src="/assets/app.mjs" type="module"></script>' if path != '/access/' else ''
     body=re.sub(r'<button(?=[^>]*(?:data-add|data-preview|data-filter|data-action="(?:bag|search|bundle|complete)"))([^>]*)>',r'<button disabled\1>',body)
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#110c1c"><meta name="robots" content="{robots}"><title>{h(title)} | Moonwell Grimoire</title><meta name="description" content="{h(description,quote=True)}"><link rel="canonical" href="{ORIGIN}{path}"><meta property="og:title" content="{h(title,quote=True)} | Moonwell Grimoire"><meta property="og:description" content="{h(description,quote=True)}"><meta property="og:type" content="website"><meta property="og:image" content="{ORIGIN}{image}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/brand.css"><script src="/assets/app.mjs" type="module"></script></head><body>{body}</body></html>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#110c1c"><meta name="robots" content="{robots}"><title>{h(title)} | Moonwell Grimoire</title><meta name="description" content="{h(description,quote=True)}"><link rel="canonical" href="{ORIGIN}{path}"><meta property="og:title" content="{h(title,quote=True)} | Moonwell Grimoire"><meta property="og:description" content="{h(description,quote=True)}"><meta property="og:type" content="website"><meta property="og:image" content="{ORIGIN}{image}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/brand.css"><link rel="stylesheet" href="/assets/commerce.css">{application_script}</head><body>{body}</body></html>'''
 
 def book_card(b):
     return f'''<article class="book-card" data-book-card="{b['id']}"><a class="book-cover" href="/books/{b['slug']}/" aria-label="Explore {h(b['title'],quote=True)}"><img src="/assets/{b['cover']}" alt="{h(b['title'],quote=True)} by Zirka Hermit, book cover" width="1448" height="2048" loading="lazy"></a><p class="book-category">{h(b['category'])}</p><h3><a href="/books/{b['slug']}/">{h(b['title'])}</a></h3><p class="book-format">English PDF · {b['pages']} pages</p><div class="card-bottom"><span class="price">€19.97</span><button class="button small secondary" data-add="{b['id']}">Add book</button></div><a class="book-details" href="/books/{b['slug']}/">Discover the book</a></article>'''
@@ -129,10 +131,26 @@ def contact():
     return f'''<section class="container page-heading prose"><p class="eyebrow">GET IN TOUCH</p><h1>Contact Moonwell Grimoire</h1><p>For questions about the books, Academy or Workshops, write to <a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a>.</p><a class="button" href="mailto:{EMAIL}">Email Moonwell Grimoire</a><h2>Find Moonwell Grimoire</h2><p>Join the English TikTok account at <a class="text-link" href="{TIKTOK}" target="_blank" rel="noopener noreferrer">@moonwellgrimoire</a>, with Zirka Hermit as the profile name.</p><p>For articles, Notes and newsletter updates, join <a class="text-link" href="{SUBSTACK}" target="_blank" rel="noopener noreferrer">@moonwellgrimoire on Substack</a>.</p><p>Find the YouTube channel at <a class="text-link" href="{YOUTUBE}" target="_blank" rel="noopener noreferrer">@MoonwellGrimoire</a>.</p></section>'''
 
 def order():
-    return f'''<section class="container page-heading prose"><p class="eyebrow">YOUR ORDER</p><h1>Your books</h1><p id="order-status" role="status" aria-live="polite">Checking your order…</p><ul id="order-downloads" class="content-list"></ul><button class="button" id="order-refresh">Check payment status</button><p>For help with your purchase, write to <a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a>.</p><a class="text-link" href="/library/">Return to the library</a></section><script type="module" src="/assets/order.mjs"></script>'''
+    return f'''<section class="container page-heading prose"><p class="eyebrow">YOUR ORDER</p><h1>Your books</h1><p id="order-status" role="status" aria-live="polite">Checking your order…</p><ul id="order-downloads" class="content-list"></ul><div id="order-documents"></div><button class="button" id="order-refresh">Check payment status</button><p>For help with your purchase, write to <a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a>.</p><a class="text-link" href="/library/">Return to the library</a></section><script type="module" src="/assets/order.mjs"></script>'''
+
+def legal_page(filename):
+    values = {
+        'LEGAL_NAME': MERCHANT['legalName'], 'ORGANISATION_NUMBER': MERCHANT['organisationNumber'],
+        'EMAIL': MERCHANT['email'], 'TERMS_VERSION': MERCHANT['termsVersion'],
+    }
+    content = (ROOT / 'content' / filename).read_text()
+    for key, value in values.items():
+        content = content.replace('{{' + key + '}}', h(value, quote=True))
+    return content
 
 def privacy():
-    return '''<section class="container page-heading prose"><p class="eyebrow">YOUR VISIT</p><h1>Privacy &amp;<br>browser storage.</h1><p>This first version lets you browse book descriptions, open selected sample pages and build a book bag.</p><h2>Your book bag</h2><p>Your selected book IDs are saved in this browser using local storage, so your selection can remain when you return. This version does not collect your name, email address or payment details. You can clear the selection by removing the books or clearing this website’s browser data.</p><h2>External services</h2><p>The website loads its fonts from Google Fonts. Links to TikTok, Substack and YouTube take you to services with their own privacy practices. Newsletter subscriptions happen on Substack, where you can review its privacy information before subscribing.</p><h2>Before purchases open</h2><p>The checkout and download delivery will be accompanied by their applicable privacy information and purchase terms when those services open.</p><a class="text-link" href="/contact/">Contact Zirka</a></section>'''
+    return legal_page('privacy.html')
+
+def terms():
+    return legal_page('purchase-terms.html')
+
+def access():
+    return f'''<section class="container page-heading prose"><p class="eyebrow">YOUR PRIVATE LIBRARY</p><h1>Returning to your books.</h1><p id="access-status" role="status" aria-live="polite">Checking your private book-access link…</p><p>For help, write to <a class="text-link" href="mailto:{EMAIL}">{EMAIL}</a>.</p></section><script type="module" src="/assets/access.mjs"></script>'''
 
 def save(path,title,description,body,current='',image='/assets/science.webp'):
     ROUTES.append(path)
@@ -149,12 +167,14 @@ save('/workshops/','Practical Workshops','Planned workshops on candles, incense,
 save('/live/','Live with Zirka','Join Zirka Hermit on TikTok @moonwellgrimoire for English live sessions. Selected broadcasts include a live-only digital book offer.',live_section()+faq(),'live')
 save('/about/','Meet Zirka Hermit','Meet Zirka Hermit, eclectic witch, author, teacher and founder of Moonwell Grimoire.',about()+philosophy_section(),'about')
 save('/contact/','Contact Moonwell Grimoire','Email moonwellgrimoire@gmail.com and find Moonwell Grimoire on TikTok, Substack and YouTube.',contact())
-save('/privacy/','Privacy & browser storage','How this first version handles your book bag and external service links.',privacy())
+save('/privacy/','Privacy & browser storage','How Moonwell Grimoire handles browsing, purchases, invoices and private book access.',privacy())
+save('/terms/','Purchase terms','Product, payment, digital delivery and consumer-rights information for your purchase.',terms())
 save('/newsletter/','Moonwell Grimoire on Substack','Join Zirka Hermit on Substack @moonwellgrimoire for Notes, articles and newsletter updates in English.',newsletter()+live_section())
 save('/order/','Your order','Check your payment and download your purchased English PDF books.',order())
+save('/access/','Your private books','Restore access to your purchased books using your private invoice link.',access())
 (DIST/'catalog.json').write_text(json.dumps([{**{k:v for k,v in b.items() if k not in ['source','source_id','preview_pages','contents_pages']},'contentsCount':len(b['contents_pages'])} for b in BOOKS],ensure_ascii=False),encoding='utf-8')
 (DIST/'favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#110c1c"/><path d="M39 9a23 23 0 1 0 16 32A24 24 0 0 1 39 9Z" fill="#dbc089"/></svg>')
 (DIST/'404.html').write_text(layout('Page not found','Return to the Moonwell Grimoire library.','<section class="container page-heading"><p class="eyebrow">THE LIBRARY</p><h1>Let’s find your way back.</h1><p>Explore the books or return to the homepage.</p><a class="button" href="/library/">Explore the library</a></section>'))
-(DIST/'robots.txt').write_text('User-agent: *\n'+('Allow: /\nDisallow: /order/\nSitemap: '+ORIGIN+'/sitemap.xml\n' if PRODUCTION else 'Disallow: /\n'))
-(DIST/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+ORIGIN+path+'</loc></url>' for path in ROUTES if path != '/order/')+'</urlset>')
+(DIST/'robots.txt').write_text('User-agent: *\n'+('Allow: /\nDisallow: /order/\nDisallow: /access/\nSitemap: '+ORIGIN+'/sitemap.xml\n' if PRODUCTION else 'Disallow: /\n'))
+(DIST/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+ORIGIN+path+'</loc></url>' for path in ROUTES if path not in ['/order/','/access/'])+'</urlset>')
 print(f'Built {len(ROUTES)} pages, complete contents, sitemap and a custom 404 page.')

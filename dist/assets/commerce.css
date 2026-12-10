@@ -1,0 +1,4 @@
+.digital-consent{display:flex;align-items:flex-start;gap:12px;margin:20px 0;font-size:.875rem;line-height:1.65}
+.digital-consent input{width:18px;height:18px;flex:0 0 18px;margin-top:4px;accent-color:#dbc089}
+.digital-consent a{text-decoration:underline;text-underline-offset:3px}
+#order-documents{margin:20px 0;overflow-wrap:anywhere}

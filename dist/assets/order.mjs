@@ -1,6 +1,7 @@
 const status = document.querySelector('#order-status');
 const downloads = document.querySelector('#order-downloads');
 const refresh = document.querySelector('#order-refresh');
+const documents = document.querySelector('#order-documents');
 let sessionId = new URLSearchParams(window.location.search).get('session_id');
 let attempts = 0;
 let timer;
@@ -14,6 +15,7 @@ async function checkOrder() {
   clearTimeout(timer);
   refresh.disabled = true;
   downloads.replaceChildren();
+  documents.replaceChildren();
   if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId || '')) {
     status.textContent = 'Your order opens here after checkout. For help with a purchase, contact Moonwell Grimoire.';
     refresh.hidden = true;
@@ -24,7 +26,7 @@ async function checkOrder() {
     const order = await response.json();
     if (!response.ok) {
       status.textContent = [401, 404].includes(response.status)
-        ? 'Open this page in the browser you used for checkout. For help with your order, contact Moonwell Grimoire.'
+        ? 'Use the private book-access link on your Stripe invoice to open this order on another device or restore access. For help, contact Moonwell Grimoire.'
         : 'Your order is temporarily unavailable. Please check again in a moment.';
       return;
     }
@@ -39,6 +41,15 @@ async function checkOrder() {
         link.className = 'button secondary'; link.href = url.href; link.textContent = `Download ${book.title}`;
         item.append(link); downloads.append(item);
       }
+      for(const [label,value,external] of [['View your invoice',order.invoiceUrl,true],['Download invoice PDF',order.invoicePdfUrl,true],['Keep your private book-access link',order.accessUrl,false]]){
+        if(!value)continue;
+        const url=new URL(value,window.location.origin);
+        if(url.protocol!=='https:'||(external?!['invoice.stripe.com','pay.stripe.com'].includes(url.hostname):url.origin!==window.location.origin||url.pathname!=='/access/'))continue;
+        const link=document.createElement('a');link.className='text-link';link.href=url.href;link.textContent=label;
+        if(external){link.target='_blank';link.rel='noopener noreferrer';}
+        const paragraph=document.createElement('p');paragraph.append(link);documents.append(paragraph);
+      }
+      if(!order.invoiceUrl){const note=document.createElement('p');note.textContent='Stripe is preparing your invoice. Refresh this page in a moment; your invoice also contains a private link for returning to your books.';documents.append(note);}
       try {
         const key = 'moonwell-grimoire-book-bag-v1';
         const purchased = new Set(order.books.map(b => b.id));

@@ -3,6 +3,8 @@ import {BOOK_IDS, priceSelection} from '../dist/assets/pricing.mjs';
 export const APP_ID = 'moonwell_grimoire';
 export const CATALOG_VERSION = '2026-12-09';
 export const DOWNLOAD_LIFETIME = 15 * 60;
+export const TERMS_VERSION = '2026-12-10';
+const INTEGRATION_IDENTIFIER = 'moonwell_grimoire_qmjnzvtr';
 const BUYER_COOKIE = '__Host-mw_buyer';
 const BUYER_LIFETIME = 30 * 24 * 60 * 60;
 const encoder = new TextEncoder();
@@ -76,7 +78,7 @@ export function configured(env) {
 export async function shopConfig(request, env, now) {
   const enabled = env.CHECKOUT_ENABLED === 'true' && configured(env);
   const customer = enabled ? await buyer(request, env, now, true) : {};
-  return json({checkoutEnabled: enabled, livePromotion: null}, 200, customer.cookie ? {'Set-Cookie': customer.cookie} : {});
+  return json({checkoutEnabled: enabled, livePromotion: null, termsVersion: TERMS_VERSION}, 200, customer.cookie ? {'Set-Cookie': customer.cookie} : {});
 }
 
 export function quoteBooks(value) {
@@ -128,24 +130,46 @@ export async function beginCheckout(request, env, stripe, now) {
   const quote = quoteBooks(input.books);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.requestId || '')) throw new HttpError(400, 'invalid_request_id');
   if (input.offerCode) throw new HttpError(400, 'offer_unavailable'); // No broadcast offer is active.
+  if (input.digitalConsent !== true || input.termsVersion !== TERMS_VERSION) throw new HttpError(400, 'digital_delivery_consent_required');
   const c = catalog(env);
   const customer = await buyer(request, env, now);
   const params = {
     mode: 'payment',
+    integration_identifier: INTEGRATION_IDENTIFIER,
+    adaptive_pricing: {enabled: false},
+    customer_creation: 'always',
     line_items: quote.ids.map(id => ({price: c[id].price, quantity: 1})),
     allow_promotion_codes: false,
     automatic_tax: {enabled: env.STRIPE_AUTOMATIC_TAX === 'true'},
     billing_address_collection: 'required',
+    name_collection: {individual: {enabled: true, optional: false}},
+    tax_id_collection: {enabled: true},
+    custom_text: {submit: {message: 'English PDF books for personal use. You requested immediate digital delivery and acknowledged the loss of the withdrawal right once delivery begins. [Purchase terms](https://moonwellgrimoire.com/terms/) · [Privacy](https://moonwellgrimoire.com/privacy/)'}},
     expires_at: now + 3600,
     success_url: `${env.PUBLIC_ORIGIN}/order/?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${env.PUBLIC_ORIGIN}/library/?checkout=cancelled`,
-    metadata: {app: APP_ID, catalog_version: CATALOG_VERSION},
+    metadata: {app: APP_ID, catalog_version: CATALOG_VERSION, terms_version: TERMS_VERSION, digital_delivery_consent: 'accepted'},
   };
   if (quote.count >= 3) params.discounts = [{coupon: quote.count === 5 ? env.STRIPE_BUNDLE_5_COUPON : env.STRIPE_BUNDLE_3_COUPON}];
   const orderId = crypto.randomUUID();
   params.client_reference_id = orderId;
   params.metadata.order_id = orderId;
   params.payment_intent_data = {metadata: {...params.metadata}};
+  const accessUrl = await orderAccessUrl(orderId, env);
+  let taxIds = env.STRIPE_INVOICE_TAX_IDS || [];
+  if (typeof taxIds === 'string') { try { taxIds = JSON.parse(taxIds); } catch { throw new HttpError(503, 'shop_unavailable'); } }
+  if (!Array.isArray(taxIds) || taxIds.some(id => !/^txi_[A-Za-z0-9]+$/.test(id))) throw new HttpError(503, 'shop_unavailable');
+  params.invoice_creation = {enabled: true, invoice_data: {
+    description: 'Moonwell Grimoire · Complete English PDF editions',
+    ...(env.INVOICE_SELLER_NAME && env.INVOICE_ORGANISATION_NUMBER ? {custom_fields: [
+      {name: 'Seller', value: env.INVOICE_SELLER_NAME},
+      {name: 'Organisation number', value: env.INVOICE_ORGANISATION_NUMBER},
+    ]} : {}),
+    metadata: {...params.metadata},
+    footer: `Access your purchased books on any device: ${accessUrl}\nKeep this private link with your invoice. You requested immediate digital delivery and acknowledged that your withdrawal right ends when delivery begins. Terms: ${env.PUBLIC_ORIGIN}/terms/ (version ${TERMS_VERSION}). Support: ${env.INVOICE_CONTACT_EMAIL || 'contact@zirkahermit.com'}`,
+    rendering_options: {amount_tax_display: 'include_inclusive_tax'},
+    ...(taxIds.length ? {account_tax_ids: taxIds} : {}),
+  }};
   const selection = JSON.stringify(quote.ids);
   await env.DB.prepare(`INSERT INTO orders (id, buyer_hash, request_id, book_ids, expected_cents, stripe_params, state, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, 'creating', ?, ?) ON CONFLICT(buyer_hash, request_id) DO NOTHING`)
@@ -184,12 +208,15 @@ function expectedSession(session, order, env) {
       expectedPrices.some(price => lines.filter(item => item.price?.id === price && item.quantity === 1 && item.price.currency === 'eur' && item.price.unit_amount === 1997).length !== 1)) {
     throw new HttpError(409, 'payment_mismatch');
   }
-  if (session.amount_total !== order.expected_cents || session.amount_subtotal !== ids.length * 1997) throw new HttpError(409, 'payment_mismatch');
+  // Price IDs, unit amounts and quantities identify the goods; the agreed gross
+  // total remains fixed when Stripe separates inclusive VAT on the invoice.
+  if (session.amount_total !== order.expected_cents) throw new HttpError(409, 'payment_mismatch');
+  if (original.invoice_creation?.enabled && session.invoice_creation?.enabled !== true) throw new HttpError(409, 'payment_mismatch');
 }
 
 export async function reconcileOrder(order, env, stripe, now, eventId = null) {
   if (!order.stripe_session_id) throw new HttpError(503, 'payment_processing');
-  const session = await stripe.checkout.sessions.retrieve(order.stripe_session_id, {expand: ['line_items', 'payment_intent.latest_charge']});
+  const session = await stripe.checkout.sessions.retrieve(order.stripe_session_id, {expand: ['line_items', 'payment_intent.latest_charge', 'invoice']});
   expectedSession(session, order, env);
   const intent = session.payment_intent;
   const charge = typeof intent === 'object' ? intent?.latest_charge : null;
@@ -206,7 +233,42 @@ export async function reconcileOrder(order, env, stripe, now, eventId = null) {
     .bind(state, session.id, paymentIntent, now, order.id)];
   if (eventId) statements.push(env.DB.prepare('INSERT INTO stripe_events (id, order_id, processed_at) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING').bind(eventId, order.id, now));
   await env.DB.batch(statements);
-  return env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(order.id).first();
+  const saved = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(order.id).first();
+  return {...saved, invoiceUrl: invoiceLink(session.invoice?.hosted_invoice_url), invoicePdfUrl: invoiceLink(session.invoice?.invoice_pdf)};
+}
+
+function invoiceLink(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && ['invoice.stripe.com', 'pay.stripe.com'].includes(url.hostname) ? url.href : null;
+  } catch { return null; }
+}
+
+async function orderAccessUrl(id, env) {
+  // A private, per-order capability delivered inside the customer's Stripe invoice.
+  // The fragment stays out of HTTP URLs, access logs and referrer headers.
+  return `${env.PUBLIC_ORIGIN}/access/#${id}.${await mac(`moonwell-order-access-v1:${id}`, env.DOWNLOAD_SIGNING_SECRET)}`;
+}
+
+async function authorizedOrder(order, customer, env) {
+  if (!order) return false;
+  if (order.buyer_hash === customer.hash) return true;
+  return Boolean(await env.DB.prepare('SELECT order_id FROM order_access WHERE order_id = ? AND buyer_hash = ?').bind(order.id, customer.hash).first());
+}
+
+export async function exchangeOrderAccess(request, env, stripe, now) {
+  if (!configured(env)) throw new HttpError(503, 'shop_unavailable');
+  assertOrigin(request, env);
+  const input = await readJson(request);
+  const match = typeof input.token === 'string' && input.token.match(/^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.([A-Za-z0-9_-]{43})$/);
+  if (!match || !equal(await mac(`moonwell-order-access-v1:${match[1]}`, env.DOWNLOAD_SIGNING_SECRET), match[2])) throw new HttpError(403, 'invalid_order_access');
+  let order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(match[1]).first();
+  if (!order?.stripe_session_id) throw new HttpError(404, 'order_not_found');
+  order = await reconcileOrder(order, env, stripe, now);
+  if (order.state !== 'paid') throw new HttpError(403, 'download_unavailable');
+  const customer = await buyer(request, env, now, true);
+  await env.DB.prepare('INSERT INTO order_access (order_id, buyer_hash, created_at) VALUES (?, ?, ?) ON CONFLICT(order_id, buyer_hash) DO NOTHING').bind(order.id, customer.hash, now).run();
+  return json({url: `/order/?session_id=${encodeURIComponent(order.stripe_session_id)}`}, 200, customer.cookie ? {'Set-Cookie': customer.cookie} : {});
 }
 
 export async function webhook(request, env, stripe, now, cryptoProvider) {
@@ -250,8 +312,8 @@ export async function orderStatus(request, env, stripe, now) {
   const customer = await buyer(request, env, now);
   const id = new URL(request.url).searchParams.get('session_id') || '';
   if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(id)) throw new HttpError(404, 'order_not_found');
-  let order = await env.DB.prepare('SELECT * FROM orders WHERE stripe_session_id = ? AND buyer_hash = ?').bind(id, customer.hash).first();
-  if (!order) throw new HttpError(404, 'order_not_found');
+  let order = await env.DB.prepare('SELECT * FROM orders WHERE stripe_session_id = ?').bind(id).first();
+  if (!await authorizedOrder(order, customer, env)) throw new HttpError(404, 'order_not_found');
   order = await reconcileOrder(order, env, stripe, now);
   const books = [];
   if (order.state === 'paid') {
@@ -261,7 +323,8 @@ export async function orderStatus(request, env, stripe, now) {
       books.push({id: book, title: c[book].title, url: `/api/download/${book}?token=${token}`});
     }
   }
-  return json({state: order.state, total: order.expected_cents, books});
+  return json({state: order.state, total: order.expected_cents, books,
+    ...(order.state === 'paid' ? {invoiceUrl: order.invoiceUrl, invoicePdfUrl: order.invoicePdfUrl, accessUrl: await orderAccessUrl(order.id, env)} : {})});
 }
 
 export async function downloadBook(request, env, stripe, now) {
@@ -272,8 +335,8 @@ export async function downloadBook(request, env, stripe, now) {
   const customer = await buyer(request, env, now);
   const token = await verifyToken(url.searchParams.get('token'), env.DOWNLOAD_SIGNING_SECRET, now);
   if (token.kind !== 'download' || token.book !== book || token.buyer !== customer.hash) throw new HttpError(403, 'invalid_access');
-  let order = await env.DB.prepare('SELECT * FROM orders WHERE id = ? AND buyer_hash = ?').bind(token.order, customer.hash).first();
-  if (!order || order.state !== 'paid' || !JSON.parse(order.book_ids).includes(book)) throw new HttpError(403, 'download_unavailable');
+  let order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(token.order).first();
+  if (!await authorizedOrder(order, customer, env) || order.state !== 'paid' || !JSON.parse(order.book_ids).includes(book)) throw new HttpError(403, 'download_unavailable');
   order = await reconcileOrder(order, env, stripe, now);
   if (order.state !== 'paid') throw new HttpError(403, 'download_unavailable');
   const file = await env.BOOK_FILES.get(`books/${book}.pdf`);
