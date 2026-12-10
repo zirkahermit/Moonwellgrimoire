@@ -23,7 +23,7 @@ The GitHub workflow builds the site, validates the HTML and permitted PDF sample
 
 ## Launch dependencies
 
-The Stripe app is reconnected to the merchant's Zirkahermit live account. Five Moonwell products and one-time EUR 19.97 prices are prepared and inactive, with two internal coupons restricted to those products. A server-side Checkout integration, signed webhook handler, durable orders and expiring private download routes are implemented and tested with Stripe mocked. Production activation still needs the restricted runtime key, webhook configuration, private R2 files, Fiken sales-document workflow and the merchant’s tax settings. Paid checkout remains disabled. See `docs/commerce-activation.md` for the precise remaining setup and current delivery limitations. Never put the complete paid PDFs in `dist`, in public Git, in static assets, or in publicly readable redirect URLs. The `dist/assets/previews` files contain only the selected sample pages.
+The Stripe app is reconnected to the merchant's Zirkahermit live account. Five Moonwell products and one-time EUR 19.97 prices are prepared and inactive, with two internal coupons restricted to those products. A server-side Checkout integration, signed webhook handler, durable orders and expiring private download routes are implemented and tested with Stripe mocked. The private R2 archive now contains all five complete PDFs, verified against their source hashes, with public access disabled. Production activation still needs the restricted runtime key, webhook configuration, Fiken sales-document workflow and the merchant’s tax settings. Paid checkout remains disabled. See `docs/commerce-activation.md` for the precise remaining setup and current delivery limitations. Never put the complete paid PDFs in `dist`, in public Git, in static assets, or in publicly readable redirect URLs. The `dist/assets/previews` files contain only the selected sample pages.
 
 The user has now created the English Substack profile at https://substack.com/@moonwellgrimoire. Newsletter buttons link to that profile so subscriptions happen on Substack. YouTube is confirmed at https://www.youtube.com/@MoonwellGrimoire. The business contact email is moonwellgrimoire@gmail.com. TikTok is set to the user-confirmed English account, https://www.tiktok.com/@moonwellgrimoire.
 
@@ -31,7 +31,7 @@ The backend uses Stripe-hosted Checkout Sessions with fixed product prices and o
 
 The academy and workshops are presented as in preparation. No curriculum dates, enrolment fees, reviews or sales statistics have been invented.
 
-Complete source PDFs and private storage references are kept outside this repository.
+Complete source PDFs are kept outside this repository and served only through the private R2 binding. Non-secret object keys and integrity hashes are recorded in `docs/private-books.md`.
 
 ## Agreed identity and hosting direction
 

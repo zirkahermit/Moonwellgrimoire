@@ -25,6 +25,7 @@ References: [Fiken: Stripe](https://hjelp.fiken.no/stripe), [Fiken: online store
 
 - D1 database: `moonwell-grimoire-orders`, EU jurisdiction, ID `2762b91f-9908-4499-aceb-a333e5ba2b56`.
 - Tables: `orders`, `stripe_events`; schema in `migrations/0001_orders.sql`.
+- R2 is active. Private Standard bucket `moonwell-grimoire-books` is in EEUR, default jurisdiction. All five complete paid PDFs were uploaded on 10 December 2026 and independently read back through the authenticated API; each SHA-256 and byte count matches its source. Public `r2.dev` access is disabled and no custom domain is attached. See `docs/private-books.md` for the verified object manifest. The Worker configuration binds this existing bucket as `BOOK_FILES` while commerce remains disabled.
 - Cloudflare Worker build: bundled Stripe SDK, private `/api/*` routes and public static assets, validated by Cloudflare’s CLI dry run.
 - Stripe account: `acct_1UP09iHBw54Tun9H`, live. Products `moonwell_grimoire_science`, `moonwell_grimoire_candles`, `moonwell_grimoire_kitchen`, `moonwell_grimoire_beauty`, `moonwell_grimoire_seven` and their prices are inactive. The non-secret price IDs and titles are recorded in `data/commerce-config.json`.
 - Prices: EUR 19.97, one-time, inclusive tax behavior. This preserves the agreed customer total if tax is later configured; it does not enable tax collection or establish a zero rate. Product tax codes remain unset pending the merchant's tax setup.
@@ -32,7 +33,6 @@ References: [Fiken: Stripe](https://hjelp.fiken.no/stripe), [Fiken: online store
 
 ## Remaining setup
 
-- Complete the approved R2 activation in the existing Zirka Cloudflare account. The R2 checkout shows a USD 0 initial/base price but requires the merchant's payment method and billing information. Create `moonwell-grimoire-books` with public access disabled after activation. Upload the complete original PDFs as `books/science.pdf`, `books/candles.pdf`, `books/kitchen.pdf`, `books/beauty.pdf`, `books/seven.pdf`. The five sources total 44,507,471 bytes. Verify each file against its source hash. Never put these files in Git or `dist/`.
 - Configure Fiken for sales invoices/documents and reconcile the full sale, Stripe fees and payout separately. Collect the required buyer details at Checkout and verify how they are transferred or entered into Fiken. No Fiken integration or automatic invoice creation has been enabled.
 - Confirm the merchant’s actual tax collection requirements before activating sales. Stripe Tax was last observed with `status: pending`, a missing head office and no registrations. Do not add a registration inferred from an address or automatically opt into a billed tax service. Apply the verified ebook tax classification when the merchant's collection setup is established.
 - After completing the launch prerequisites, activate only the five prepared Moonwell products and their prices. Retrieve each price and coupon again to verify its amount, currency, product restriction and mode. Preserve all existing Zirka products and links. Test data must use a separate sandbox catalog rather than these live IDs.
@@ -45,7 +45,7 @@ References: [Fiken: Stripe](https://hjelp.fiken.no/stripe), [Fiken: online store
 
 ## Dashboard access
 
-Cloudflare sign-in has succeeded. The annual, per-Worker deployment key has been saved in the Moonwell GitHub repository's encrypted secrets; see `docs/deployment.md`. R2 activation is approved and its checkout is preserved for the merchant to enter payment and billing details. No runtime Stripe key, webhook secret or full paid PDF has been published.
+Cloudflare sign-in and the merchant's R2 activation have succeeded. The annual, per-Worker deployment key has been saved in the Moonwell GitHub repository's encrypted secrets; see `docs/deployment.md`. The five full paid PDFs are stored only in the private R2 bucket. No runtime Stripe key or webhook secret has been created, and full paid PDFs are absent from Git and public static assets.
 
 ## Delivery limits to resolve before launch
 

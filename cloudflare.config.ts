@@ -21,8 +21,8 @@ export default defineConfig({
       PUBLIC_ORIGIN: bindings.text("https://moonwellgrimoire.com"),
       CHECKOUT_ENABLED: bindings.text(commerce.configured && commerce.checkoutEnabled ? "true" : "false"),
       DB: bindings.d1({ id: commerce.databaseId, jurisdiction: "eu" }),
+      BOOK_FILES: bindings.r2({ name: commerce.pdfBucket }),
       ...(commerce.configured ? {
-        BOOK_FILES: bindings.r2({ name: commerce.pdfBucket }),
         STRIPE_CATALOG: bindings.json(commerce.catalog),
         STRIPE_BUNDLE_3_COUPON: bindings.text(commerce.threeBookCoupon),
         STRIPE_BUNDLE_5_COUPON: bindings.text(commerce.fiveBookCoupon),
