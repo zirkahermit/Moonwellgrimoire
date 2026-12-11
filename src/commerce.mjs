@@ -1,4 +1,5 @@
 import {BOOK_IDS, priceSelection} from '../dist/assets/pricing.mjs';
+import {activePromotion,publicPromotion,promotionQuote,validPromotion,rows} from './promotions.mjs';
 
 export const APP_ID = 'moonwell_grimoire';
 export const CATALOG_VERSION = '2026-12-09';
@@ -55,7 +56,7 @@ export async function verifyToken(token, secret, now) {
   return payload;
 }
 
-async function buyer(request, env, now, create = false) {
+export async function buyer(request, env, now, create = false) {
   const cookie = request.headers.get('Cookie')?.split(';').map(p => p.trim()).find(p => p.startsWith(`${BUYER_COOKIE}=`));
   if (cookie) {
     try {
@@ -79,7 +80,7 @@ export function configured(env) {
 export async function shopConfig(request, env, now) {
   const enabled = env.CHECKOUT_ENABLED === 'true' && configured(env);
   const customer = enabled ? await buyer(request, env, now, true) : {};
-  return json({checkoutEnabled: enabled, livePromotion: null, termsVersion: TERMS_VERSION}, 200, customer.cookie ? {'Set-Cookie': customer.cookie} : {});
+  return json({checkoutEnabled: enabled, livePromotion: publicPromotion(await activePromotion(env,now)), termsVersion: TERMS_VERSION}, 200, customer.cookie ? {'Set-Cookie': customer.cookie} : {});
 }
 
 export function quoteBooks(value) {
@@ -125,12 +126,14 @@ function catalog(env) {
 }
 
 export async function beginCheckout(request, env, stripe, now) {
+  const started=performance.now();
   if (env.CHECKOUT_ENABLED !== 'true' || !configured(env)) throw new HttpError(503, 'shop_not_open');
   assertOrigin(request, env);
   const input = await readJson(request);
-  const quote = quoteBooks(input.books);
+  let quote = quoteBooks(input.books);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.requestId || '')) throw new HttpError(400, 'invalid_request_id');
-  if (input.offerCode) throw new HttpError(400, 'offer_unavailable'); // No broadcast offer is active.
+  if (input.offerCode && env.COMMERCE_PORTAL_ENABLED!=='true') throw new HttpError(400,'offer_unavailable');
+  quote=await promotionQuote(input,quote,env,now);
   if (input.digitalConsent !== true || input.termsVersion !== TERMS_VERSION) throw new HttpError(400, 'digital_delivery_consent_required');
   const c = catalog(env);
   const customer = await buyer(request, env, now);
@@ -145,12 +148,16 @@ export async function beginCheckout(request, env, stripe, now) {
     name_collection: {individual: {enabled: true, optional: false}},
     tax_id_collection: {enabled: true},
     custom_text: {submit: {message: 'English PDF books for personal use. You requested immediate digital delivery and acknowledged the loss of the withdrawal right once delivery begins. [Purchase terms](https://moonwellgrimoire.com/terms/) · [Privacy](https://moonwellgrimoire.com/privacy/)'}},
-    expires_at: now + 3600,
+    expires_at: quote.promotion ? Math.max(now+1800,Math.min(now+3600,quote.promotion.ends_at)) : now+3600,
     success_url: `${env.PUBLIC_ORIGIN}/order/?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${env.PUBLIC_ORIGIN}/library/?checkout=cancelled`,
     metadata: {app: APP_ID, catalog_version: CATALOG_VERSION, terms_version: TERMS_VERSION, digital_delivery_consent: 'accepted'},
   };
-  if (quote.count >= 3) params.discounts = [{coupon: quote.count === 5 ? env.STRIPE_BUNDLE_5_COUPON : env.STRIPE_BUNDLE_3_COUPON}];
+  if (quote.promotion) {
+    params.discounts=[{coupon:quote.coupon}];
+    params.metadata.promotion_id=quote.promotion.id;
+    params.metadata.offer_code=quote.promotion.code;
+  } else if (quote.count >= 3) params.discounts = [{coupon: quote.count === 5 ? env.STRIPE_BUNDLE_5_COUPON : env.STRIPE_BUNDLE_3_COUPON}];
   const orderId = crypto.randomUUID();
   params.client_reference_id = orderId;
   params.metadata.order_id = orderId;
@@ -176,6 +183,9 @@ export async function beginCheckout(request, env, stripe, now) {
     .bind(orderId, customer.hash, input.requestId, selection, quote.total, JSON.stringify(params), now, now).run();
   const order = await env.DB.prepare('SELECT * FROM orders WHERE buyer_hash = ? AND request_id = ?').bind(customer.hash, input.requestId).first();
   if (!order || order.book_ids !== selection) throw new HttpError(409, 'request_id_already_used');
+  const savedPromotion=JSON.parse(order.stripe_params).metadata?.promotion_id || null;
+  if (savedPromotion!==(quote.promotion?.id||null)) throw new HttpError(409,'request_id_already_used');
+  if (env.COMMERCE_PORTAL_ENABLED==='true' && quote.promotion) await env.DB.prepare('UPDATE orders SET promotion_id=?,offer_code=? WHERE id=? AND promotion_id IS NULL').bind(quote.promotion.id,quote.promotion.code,order.id).run();
   if (!order.stripe_session_id && now >= order.created_at + 3600) throw new HttpError(409, 'checkout_expired');
   // A retry uses the exact parameters saved before the first Stripe call, including order ID.
   let session;
@@ -188,6 +198,11 @@ export async function beginCheckout(request, env, stripe, now) {
   }
   const headers = customer.cookie ? {'Set-Cookie': customer.cookie} : {};
   if (session.status === 'complete') return json({url: `${env.PUBLIC_ORIGIN}/order/?session_id=${encodeURIComponent(session.id)}`}, 200, headers);
+  if (!await validPromotion(savedPromotion,env,now+Math.floor((performance.now()-started)/1000))) {
+    if (session.status==='open') await stripe.checkout.sessions.expire(session.id);
+    await env.DB.prepare("UPDATE orders SET state='expired',updated_at=? WHERE id=? AND state NOT IN ('paid','refunded')").bind(now,order.id).run();
+    throw new HttpError(409,'offer_unavailable');
+  }
   if (session.status !== 'open' || !session.url) throw new HttpError(409, 'checkout_expired');
   const target = new URL(session.url);
   if (target.protocol !== 'https:' || target.hostname !== 'checkout.stripe.com') throw new HttpError(502, 'invalid_checkout_response');
@@ -231,6 +246,7 @@ export async function reconcileOrder(order, env, stripe, now, eventId = null) {
   const statements = [env.DB.prepare(`UPDATE orders SET state = CASE WHEN state = 'refunded' THEN 'refunded' ELSE ? END,
     stripe_session_id = COALESCE(stripe_session_id, ?), stripe_payment_intent_id = COALESCE(?, stripe_payment_intent_id), updated_at = ? WHERE id = ?`)
     .bind(state, session.id, paymentIntent, now, order.id)];
+  if(env.COMMERCE_PORTAL_ENABLED==='true')statements.push(env.DB.prepare('UPDATE orders SET refunded_cents=MAX(refunded_cents,?) WHERE id=?').bind(refunded?order.expected_cents:Math.min(order.expected_cents,Math.max(0,Number(charge?.amount_refunded)||0)),order.id));
   if (eventId) statements.push(env.DB.prepare('INSERT INTO stripe_events (id, order_id, processed_at) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING').bind(eventId, order.id, now));
   await env.DB.batch(statements);
   const saved = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(order.id).first();
@@ -325,6 +341,27 @@ export async function orderStatus(request, env, stripe, now) {
   }
   return json({state: order.state, total: order.expected_cents, books,
     ...(order.state === 'paid' ? {invoiceUrl: order.invoiceUrl, invoicePdfUrl: order.invoicePdfUrl, accessUrl: await orderAccessUrl(order.id, env)} : {})});
+}
+
+export async function customerLibrary(request,env,stripe,now) {
+  if (!configured(env)) throw new HttpError(503,'shop_unavailable');
+  let customer;
+  try {customer=await buyer(request,env,now);} catch {return json({orders:[],nextCursor:null});}
+  const raw=new URL(request.url).searchParams.get('cursor');
+  const match=raw?.match(/^(\d{1,12})\.([a-f0-9-]{36})$/);
+  if(raw&&!match)throw new HttpError(400,'invalid_cursor');
+  const cursor=match?Number(match[1]):now+1;
+  const cursorId=match?.[2]||'ffffffff-ffff-ffff-ffff-ffffffffffff';
+  const list=await rows(env.DB.prepare(`SELECT DISTINCT o.id,o.stripe_session_id,o.state,o.created_at,o.expected_cents FROM orders o
+    LEFT JOIN order_access a ON a.order_id=o.id AND a.buyer_hash=?
+    WHERE (o.buyer_hash=? OR a.buyer_hash=?) AND (o.created_at<? OR (o.created_at=? AND o.id<?)) AND o.stripe_session_id IS NOT NULL
+    ORDER BY o.created_at DESC,o.id DESC LIMIT 10`).bind(customer.hash,customer.hash,customer.hash,cursor,cursor,cursorId));
+  const orders=[];
+  for(const order of list){
+    const response=await orderStatus(new Request(`${env.PUBLIC_ORIGIN}/api/orders?session_id=${encodeURIComponent(order.stripe_session_id)}`,{headers:request.headers}),env,stripe,now);
+    orders.push({id:order.id,createdAt:order.created_at,...await response.json()});
+  }
+  return json({orders,nextCursor:list.length===10?`${list.at(-1).created_at}.${list.at(-1).id}`:null});
 }
 
 export async function downloadBook(request, env, stripe, now) {

@@ -2,4 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /order/
 Disallow: /access/
+Disallow: /my-library/
+Disallow: /admin/
 Sitemap: https://moonwellgrimoire.com/sitemap.xml

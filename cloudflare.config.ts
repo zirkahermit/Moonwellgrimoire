@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, triggers } from "cf/config";
 
 const commerce = JSON.parse(readFileSync(new URL("./data/commerce-config.json", import.meta.url), "utf8"));
 const merchant = JSON.parse(readFileSync(new URL("./data/merchant.json", import.meta.url), "utf8"));
+
+const admin=JSON.parse(readFileSync(new URL("./data/admin-config.json",import.meta.url),"utf8"));
 
 export default defineConfig({
   accountId: "1eb53640ab8e7265f9ece780dd029995",
@@ -12,14 +14,20 @@ export default defineConfig({
     entrypoint: "./src/worker.mjs",
     domains: ["moonwellgrimoire.com", "www.moonwellgrimoire.com"],
     workersDev: true,
+    triggers: [triggers.scheduled({schedule:"* * * * *"})],
     assets: {
       htmlHandling: "auto-trailing-slash",
       notFoundHandling: "404-page",
-      runWorkerFirst: ["/api/*"],
+      runWorkerFirst: ["/api/*", "/admin", "/admin/*"],
     },
     env: {
       ASSETS: bindings.assets(),
       PUBLIC_ORIGIN: bindings.text("https://moonwellgrimoire.com"),
+      COMMERCE_PORTAL_ENABLED: bindings.text(commerce.portalEnabled ? "true":"false"),
+      STRIPE_LIVE_COUPONS: bindings.json(commerce.liveCoupons || {}),
+      ADMIN_ACCESS_ISSUER: bindings.text(admin.accessIssuer),
+      ADMIN_ACCESS_AUD: bindings.text(admin.accessAudience),
+      ADMIN_OWNER_EMAIL: bindings.secret(),
       CHECKOUT_ENABLED: bindings.text(commerce.configured && commerce.checkoutEnabled ? "true" : "false"),
       DB: bindings.d1({ id: commerce.databaseId, jurisdiction: "eu" }),
       BOOK_FILES: bindings.r2({ name: commerce.pdfBucket }),

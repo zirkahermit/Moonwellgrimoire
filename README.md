@@ -23,7 +23,7 @@ The GitHub workflow builds the site, validates the HTML and permitted PDF sample
 
 ## Launch dependencies
 
-The merchant now requests standard Stripe payments, automatic paid invoices and Stripe Tax Basic. Fiken is deferred and is no longer a site dependency. The five original paid PDFs are verified in private R2 storage. Checkout, signed webhooks, durable orders, invoice creation, digital-delivery consent and private access recovery across devices are implemented. All 27 local checks/tests and the Cloudflare dry run pass with Stripe mocked.
+The merchant now requests standard Stripe payments, automatic paid invoices and Stripe Tax Basic. Fiken is deferred and is no longer a site dependency. The five original paid PDFs are verified in private R2 storage. Checkout, signed webhooks, durable orders, invoice creation, digital-delivery consent and private access recovery across devices are implemented. All 36 local checks/tests and the Cloudflare dry run pass with Stripe mocked.
 
 The restricted live Stripe runtime key and enabled webhook are provisioned. At the merchant's explicit request, paid checkout is enabled while her accountant handles the outstanding tax registration. The Norwegian organisation number is not an MVA registration, and Stripe currently collects no VAT because its registration list is empty. No completed sandbox or live payment/invoice/refund test is claimed. See `docs/commerce-activation.md` for verification results and remaining work.
 
@@ -38,3 +38,7 @@ Use `data/brand.json` for the exact approved brand identity. See `docs/agreed-de
 ## Invoicing decision
 
 On 10 December 2026 the merchant replaced the planned Fiken workflow with automatic Stripe post-payment invoices and approved Stripe Tax Basic on a usage basis. No fixed subscription or Managed Payments service is authorized. Seller address and phone belong only in private Stripe invoices, never public pages or Git. The merchant subsequently requested immediate purchase activation and chose her accountant for the outstanding tax registration; preserve that informed decision and report the unresolved tax collection accurately.
+
+## Private shop and customer library
+
+The private owner dashboard at `/admin/` manages named LIVE10, LIVE30 and LIVE50 sessions and shows sales and live-session history. The Worker verifies Cloudflare Access tokens and the exact owner email; private identity settings remain encrypted. `/my-library/` groups orders available in the purchase browser or restored from invoice links. This is explicitly a browser-authorized library, with per-order recovery on other devices. See `docs/shop-portals.md` for guarantees, closure timing and deployment prerequisites.

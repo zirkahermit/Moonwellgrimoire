@@ -1,6 +1,6 @@
 # Commerce implementation and activation
 
-Updated 10 December 2026. Live runtime credentials are provisioned. Purchases are enabled and verified through the public website. The merchant now requests assistance with direct government OSS registration, conditional on no registration fee. The application is being prepared; no registration has been submitted or added to Stripe.
+Updated 10 December 2026. Live runtime credentials are provisioned. Purchases are enabled and verified through the public website. The merchant now requests assistance with direct government OSS registration, conditional on no registration fee. Tax registration remains outside the deployed software configuration; only confirmed registrations may be recorded in Stripe.
 
 ## Current merchant decision
 

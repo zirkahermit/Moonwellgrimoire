@@ -31,7 +31,7 @@ test('the compiled Worker checks a payment and serves a private PDF in the Cloud
           STRIPE_CATALOG: {type: 'json', value: catalog}, ASSETS: {type: 'assets'},
           DB: {type: 'd1', id: 'local-orders'}, BOOK_FILES: {type: 'r2', name: 'local-private-books'},
         },
-        assets: {directory: resolve('dist'), hasUserWorker: true, runWorkerFirst: ['/api/*'], notFoundHandling: '404-page'},
+        assets: {directory: resolve('dist'), hasUserWorker: true, runWorkerFirst: ['/api/*','/admin','/admin/*'], notFoundHandling: '404-page'},
       },
       dev: {outboundService: {type: 'fetcher', async handler(request) {
         const url = new URL(request.url);
@@ -93,4 +93,5 @@ test('the compiled Worker checks a payment and serves a private PDF in the Cloud
   assert.equal((await mf.dispatchFetch(`${origin}${order.books[0].url}`, {headers: {Cookie: cookie}})).status, 403);
   assert.equal((await db.prepare('SELECT state FROM orders').first()).state, 'refunded');
   assert.ok(calls >= 5);
+  assert.equal((await mf.dispatchFetch(`${origin}/admin/`)).status,503,'Private HTML must pass the Worker authorization gate.');
 });

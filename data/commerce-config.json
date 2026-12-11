@@ -13,11 +13,11 @@
     },
     "candles": {
       "price": "price_1Ukt8LHBw54Tun9HfsxY7Tun",
-      "title": "The Witch’s Candle Craft"
+      "title": "The Witch\u2019s Candle Craft"
     },
     "kitchen": {
       "price": "price_1Ukt8MHBw54Tun9HkElyu6rQ",
-      "title": "The Witches’ Pagan Kitchen"
+      "title": "The Witches\u2019 Pagan Kitchen"
     },
     "beauty": {
       "price": "price_1Ukt8NHBw54Tun9Ha9wTbJjh",
@@ -29,5 +29,29 @@
     }
   },
   "threeBookCoupon": "moonwell_bundle3_eur_v1",
-  "fiveBookCoupon": "moonwell_bundle5_eur_v1"
+  "fiveBookCoupon": "moonwell_bundle5_eur_v1",
+  "portalEnabled": true,
+  "liveCoupons": {
+    "10": {
+      "1": "moonwell_live_10_1_eur_v1",
+      "2": "moonwell_live_10_2_eur_v1",
+      "3": "moonwell_live_10_3_eur_v1",
+      "4": "moonwell_live_10_4_eur_v1",
+      "5": "moonwell_live_10_5_eur_v1"
+    },
+    "30": {
+      "1": "moonwell_live_30_1_eur_v1",
+      "2": "moonwell_live_30_2_eur_v1",
+      "3": "moonwell_live_30_3_eur_v1",
+      "4": "moonwell_live_30_4_eur_v1",
+      "5": "moonwell_live_30_5_eur_v1"
+    },
+    "50": {
+      "1": "moonwell_live_50_1_eur_v1",
+      "2": "moonwell_live_50_2_eur_v1",
+      "3": "moonwell_live_50_3_eur_v1",
+      "4": "moonwell_live_50_4_eur_v1",
+      "5": "moonwell_live_50_5_eur_v1"
+    }
+  }
 }

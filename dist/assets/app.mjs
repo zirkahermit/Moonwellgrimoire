@@ -3,6 +3,7 @@ import {BOOK_IDS, normaliseSelection, priceSelection, money} from './pricing.mjs
 const STORAGE_KEY = 'moonwell-grimoire-book-bag-v1';
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let books = [], config = {}, selection = [], previewBook = null, previewPage = 0, previewMode = 'previews', toastTimer;
+let appliedOffer=null;
 try { selection = normaliseSelection(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); } catch { selection = []; }
 
 const ready = Promise.all([
@@ -39,6 +40,9 @@ function complete() {
 }
 function render() {
   const p=priceSelection(selection);
+  if(appliedOffer&&(!config.livePromotion||config.livePromotion.id!==appliedOffer.id||config.livePromotion.endsAt<=Date.now()/1000))appliedOffer=null;
+  const offer=appliedOffer;
+  const total=offer?Math.round(p.regular*(100-offer.percent)/100):p.total;
   document.querySelectorAll('[data-bag-count]').forEach(node=>{node.textContent=p.count;node.hidden=!p.count;});
   document.querySelectorAll('[data-action="bag"]').forEach(node=>node.setAttribute('aria-label',`Open book bag, ${p.count} ${p.count===1?'book':'books'}`));
   document.querySelectorAll('[data-add]').forEach(button=>{
@@ -61,7 +65,10 @@ function render() {
   const upgrade=p.upgrade===null?'':`<div class="upgrade"><p>Complete your collection with the fifth book for just <strong>${money(p.upgrade)}</strong> more.</p><button class="button small" data-action="complete">Add the fifth book · ${money(p.upgrade)}</button></div>`;
   const bundleLabel=p.count===5?'Complete library savings':p.count>=3?'Three-book bundle savings':'';
   const consent=config.checkoutEnabled?'<label class="digital-consent"><input id="digital-consent" type="checkbox"><span>I request immediate access to my PDF books and acknowledge that my withdrawal right ends when digital delivery begins. I accept the <a href="/terms/" target="_blank" rel="noopener">purchase terms</a> and have read the <a href="/privacy/" target="_blank" rel="noopener">privacy information</a>.</span></label>':'';
-  summary.innerHTML=`${upgrade}<div class="summary-line"><span>${p.count} books at individual prices</span><span>${money(p.regular)}</span></div>${p.saving?`<div class="summary-line savings"><span>${bundleLabel}</span><span>−${money(p.saving)}</span></div>`:''}<div class="summary-line total"><span>Total</span><span>${money(p.total)}</span></div>${consent}<button class="button" data-action="checkout" ${config.checkoutEnabled?'disabled':''}>${config.checkoutEnabled?'Continue to checkout':'Checkout temporarily unavailable'}</button><p class="bag-note">English PDF editions. Prices include applicable tax. Your invoice and private book-access link are provided through Stripe after payment. Live offers apply as an alternative to bundle savings.</p>`;
+  const entry=offer?`<div class="live-active"><p>${esc(offer.code)} · ${offer.percent}% off individual prices</p><button data-action="remove-offer">Remove live code and use bundle pricing</button><p class="offer-countdown" data-offer-end="${offer.endsAt}"></p></div>`:'<div class="offer-entry"><label class="sr-only" for="live-code">Live session code</label><input id="live-code" autocomplete="off" maxlength="12" placeholder="Live session code"><button class="button secondary small" data-action="apply-offer">Apply</button></div>';
+  const warning=offer&&p.total<total?`<p class="offer-warning">Your bundle is ${money(p.total)}, saving ${money(total-p.total)} more. Remove the live code to choose the bundle price.</p>`:'';
+  const saving=p.regular-total;
+  summary.innerHTML=`${offer?'':upgrade}<div class="summary-line"><span>${p.count} books at individual prices</span><span>${money(p.regular)}</span></div>${saving?`<div class="summary-line savings"><span>${offer?esc(offer.code):bundleLabel}</span><span>−${money(saving)}</span></div>`:''}${entry}${warning}<div class="summary-line total"><span>Total</span><span>${money(total)}</span></div>${consent}<button class="button" data-action="checkout" ${config.checkoutEnabled?'disabled':''}>${config.checkoutEnabled?'Continue to checkout':'Checkout temporarily unavailable'}</button><p class="bag-note">English PDF editions. Prices include applicable tax. Your invoice and private book-access link are provided through Stripe after payment. Live offers apply as an alternative to bundle savings.</p>`;
 }
 function openBundle() {
   const current=selection.slice(0,3);
@@ -116,7 +123,14 @@ document.addEventListener('click',async event=>{
     return;
   }
   switch(trigger.dataset.action){
-    case 'bag':render();openDialog('bag-dialog');break;
+    case 'bag':await refreshOffer();render();openDialog('bag-dialog');break;
+    case 'apply-offer':{
+      const code=document.querySelector('#live-code').value.trim().toUpperCase();
+      await refreshOffer();const p=config.livePromotion;
+      if(!p||p.code!==code||p.endsAt<=Date.now()/1000){toast('This live code is unavailable. Check the code and the broadcast time.');break;}
+      appliedOffer={...p};render();break;
+    }
+    case 'remove-offer':appliedOffer=null;render();break;
     case 'search':openDialog('search-dialog');document.querySelector('#book-search').focus();break;
     case 'bundle':openBundle();break;
     case 'complete':complete();break;
@@ -127,15 +141,16 @@ document.addEventListener('click',async event=>{
       if(!document.querySelector('#digital-consent')?.checked){toast('Please confirm immediate digital delivery before continuing.');break;}
       trigger.disabled=true;
       trigger.textContent='Opening secure checkout…';
-      const key='moonwell-checkout-'+BOOK_IDS.filter(id=>selection.includes(id)).join('+');
+      const key='moonwell-checkout-'+BOOK_IDS.filter(id=>selection.includes(id)).join('+')+'-'+(appliedOffer?.id||'bundle');
       let requestId;
       try {requestId=sessionStorage.getItem(key);if(!requestId){requestId=crypto.randomUUID();sessionStorage.setItem(key,requestId);}}
       catch {toast('Please allow browser storage to continue to checkout.');render();break;}
       try {
-        const response=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({books:selection,requestId,digitalConsent:true,termsVersion:config.termsVersion})});
+        const response=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({books:selection,requestId,digitalConsent:true,termsVersion:config.termsVersion,...(appliedOffer?{offerCode:appliedOffer.code,promotionId:appliedOffer.id}:{})})});
         const data=await response.json();
         if(!response.ok){
-          if(data.error==='checkout_expired')sessionStorage.removeItem(key);
+          if(['checkout_expired','offer_unavailable','request_id_already_used'].includes(data.error))sessionStorage.removeItem(key);
+          if(data.error==='offer_unavailable'){appliedOffer=null;await refreshOffer();toast('The live offer has ended. Your books are saved at the available bundle price.');render();break;}
           throw new Error('checkout');
         }
         const target=new URL(data.url);
@@ -170,3 +185,13 @@ document.querySelector('#preview-dialog').addEventListener('keydown',event=>{
   if(event.key==='ArrowLeft'&&previewPage>0){previewPage--;updatePreview();}
   if(event.key==='ArrowRight'&&previewPage<previewLength()-1){previewPage++;updatePreview();}
 });
+
+async function refreshOffer(){
+  try{const r=await fetch('/api/shop-config',{cache:'no-store',credentials:'same-origin'});if(r.ok)config={...config,...await r.json()};}catch{}
+}
+setInterval(()=>{
+  const node=document.querySelector('[data-offer-end]');if(!node)return;
+  const remaining=Number(node.dataset.offerEnd)-Math.floor(Date.now()/1000);
+  if(remaining<=0){appliedOffer=null;render();toast('The live offer has ended. Available bundle pricing is restored.');return;}
+  node.textContent=`Offer ends in ${Math.floor(remaining/60)}m ${String(remaining%60).padStart(2,'0')}s.`;
+},1000);

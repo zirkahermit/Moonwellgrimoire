@@ -61,10 +61,14 @@ Production hosting is active on Cloudflare at https://moonwellgrimoire.com, with
 
 The complete original conversation specifies initial manual activation of YouTube Private access, with its platform limitations to be verified before enrolment. Cloudflare Stream is planned later. No paid lessons have been uploaded or offered for sale.
 
-Checkout, protected paid-PDF fulfilment, Stripe post-payment invoices, signed payment/refund webhooks, order pages, private access recovery, purchase terms and privacy information are implemented. The merchant explicitly requests enabling book purchases now while her accountant handles the outstanding tax registration. Stripe currently collects no VAT; do not claim tax compliance or a completed real payment/invoice/refund test. Admin dashboards, sales analytics and paid teaching programmes remain outside the implemented bookshop. See `docs/commerce-activation.md` for current evidence.
+Checkout, protected paid-PDF fulfilment, Stripe post-payment invoices, signed payment/refund webhooks, order pages, private access recovery, purchase terms and privacy information are implemented. The merchant explicitly requests enabling book purchases now while her accountant handles the outstanding tax registration. Stripe currently collects no VAT; do not claim tax compliance or a completed real payment/invoice/refund test. Private administration, live-offer control and reporting have now been implemented; deployment is verified separately. Paid teaching programmes remain in preparation. See `docs/commerce-activation.md` for current evidence.
 
 ## Book previews and photography
 
 Each book now provides three selected interior pages and its complete table of contents separately, with an expandable text version. Personal photographs are reference-only for new illustrative scenes; do not publish the source portraits directly. New portraits and working scenes must preserve her identity and follow the actual desk, window-light and lake-view references.
 
 The window and blue curtain are beyond the far edge of the desk, in front of the seated practitioner. The corrected working images use her first-person perspective, with her forearms entering from the lower edge.
+
+## Approval and development update: 11 December 2026
+
+The user explicitly approved keeping the stars in the background. Preserve the current star field. Private administration, live-offer control, reporting and a browser-based books/orders page are now implemented; activation is recorded separately after deployment verification. The current books/orders page groups purchases available in the browser and explicitly recovered invoice orders; it is not an email-authenticated account. Future training remains Coming Soon.
