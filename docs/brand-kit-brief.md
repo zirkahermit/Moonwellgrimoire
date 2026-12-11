@@ -27,7 +27,7 @@ LIBRARY · ACADEMY · WORKSHOPS
 | Display | Philosopher |
 | Body | Montserrat |
 
-The current moon emblem and wordmark are the starting mark. An official export kit, social covers and final visual approval remain separate deliverables until their files have been generated and reviewed.
+The current moon emblem and wordmark have been exported as standalone outlined SVGs and PNGs, with a social sharing card, YouTube banner and avatar. All raster exports were visually reviewed. The kit is available at /assets/brand/Moonwell-Grimoire-Brand-Kit.zip and has not been uploaded to social accounts. See docs/brand-kit.md.
 
 ## Images
 
