@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-11",
+  "engine": "axe-core 4.11.3",
+  "scope": "Automated headless samples only. Manual contrast, keyboard, assistive-technology and cross-browser checks remain open.",
+  "samples": [
+    {
+      "url": "/practice-pages/",
+      "width": 320,
+      "scrollWidth": 320,
+      "overflow": false,
+      "h1": 1,
+      "brokenImages": [],
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 19
+        }
+      ],
+      "timing": {
+        "responseMs": 328,
+        "domCompleteMs": 556
+      }
+    },
+    {
+      "url": "/library/",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": false,
+      "h1": 1,
+      "brokenImages": [],
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 68
+        }
+      ],
+      "timing": {
+        "responseMs": 327,
+        "domCompleteMs": 667
+      }
+    },
+    {
+      "url": "/",
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": false,
+      "h1": 1,
+      "brokenImages": [],
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 118
+        }
+      ],
+      "timing": {
+        "responseMs": 278,
+        "domCompleteMs": 803
+      }
+    }
+  ]
+}

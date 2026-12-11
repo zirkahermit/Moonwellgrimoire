@@ -12,7 +12,7 @@ Updated 11 December 2026.
 - The one-minute live-expiry schedule is installed on the Worker.
 - The six-page A4 free PDF was rendered with PDF.js and visually reviewed across all pages; the file checker validates page count, headings, footer and text bounds.
 - Initial automated axe-core 4.11.3 checks at 320, 390, 768 and 1440 pixels found no horizontal overflow, missing images or duplicate h1 headings in the sampled views.
-- That audit found invalid ARIA labels on decorative writing spaces. They were replaced with aria-hidden; the library filter group received an explicit group role. The affected routes need a post-deployment rerun.
+- That audit found invalid ARIA labels on decorative writing spaces. They were replaced with aria-hidden; the library filter group received an explicit group role. Post-deployment reruns of the practice page (320 px), library (1440 px) and homepage (390 px) returned zero violations for the configured WCAG A/AA rule sets, no horizontal overflow and no loaded-image failures. Color-contrast items remain for manual review.
 - The social sharing card, YouTube banner, gold wordmark and avatar were rendered and visually reviewed. File dimensions and archive integrity are checked during the build.
 
 ## Actual limits
@@ -29,3 +29,10 @@ Updated 11 December 2026.
 ## No live offers activated for testing
 
 Deploying the owner dashboard does not activate a promotion. Live offers begin only through an authenticated owner action. The server rejects new discounted checkouts once an offer expires; it closes unpaid existing sessions in batches and retains the closing state until those actions succeed.
+
+## Latest release evidence
+
+- Main application release: 34957368ef48e5a6d7685828eb86e8517d2c4c11.
+- The corresponding main-branch workflow completed successfully: https://github.com/zirkahermit/Moonwellgrimoire/actions/runs/48770355877.
+- Brand ZIP integrity, all 12 entries, exact asset bytes and PNG dimensions passed validation.
+- The new MailerLite draft was not modified after the footer edit was rejected. It remains disabled; no subscriber campaign was sent.

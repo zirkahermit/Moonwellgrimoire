@@ -68,6 +68,12 @@ Programme consent: Email me announcements about the programme I selected. I can 
 
 Keep a separate, optional, unticked checkbox for the general newsletter. Include a link to the site’s privacy page and MailerLite’s privacy information. Do not show the private seller address or phone on public signup pages.
 
+## Sender footer release gate
+
+MailerLite requires a postal address in email footers. The default account footer includes private contact information. A proposed update preserving that footer was rejected by automatic review because the user has not authorised that data to be sent to subscribers. The user has been asked whether to keep Substack, provide an alternative business postal contact, or explicitly permit that contact in subscriber emails. No answer is assumed. The new Moonwell workflow remains OFF and its three forms remain inactive. Existing Zirka automations are unchanged.
+
+Provider requirement: https://www.mailerlite.com/help/drag-and-drop-editor. Do not remove a required footer and send anyway, insert a fictitious address, or enable the automation before the address decision and signup tests are complete.
+
 ## Activation checklist
 
 1. Design the forms and their double-opt-in email in the dashboard.
