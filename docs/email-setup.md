@@ -1,0 +1,87 @@
+# Moonwell Grimoire · Email and programme interest setup
+
+Updated 11 December 2026. These are dedicated resources in the existing MailerLite account. Existing Zirka lists and automations were left intact.
+
+## Actual state
+
+- Newsletter group: 206520214937928753.
+- Academy interest group: 206520702649501381.
+- Workshop interest group: 206520706311129027.
+- Newsletter form: 206520237468681237.
+- Academy form: 206520769647216584.
+- Workshop form: 206520773864588788.
+- The three forms are empty/inactive. Double opt-in is configured, but their design and live confirmation path are not complete.
+- Welcome automation: 206553375807898772. Five designed emails, at days 0, 2, 4, 7 and 10. Draft/OFF, no blocking warnings in MailerLite’s dry run.
+- Five owner-only test emails were queued successfully. This is not proof of inbox receipt or a full signup-to-email test.
+- The browser sign-in for form design was not completed. The API supports naming forms, not authoring their contents. Keep incomplete form URLs out of the public site.
+- Substack remains the public subscription route for Notes, articles and announcements. The free practice PDF is available without a signup gate.
+
+## Per-programme groups
+
+All 21 groups were created empty. A future form must record the requested programme explicitly, preserve proof of consent and require email confirmation before adding an active subscriber. General newsletter consent must remain an independent choice.
+
+| Programme | Group ID |
+| --- | --- |
+| The Subtle Anatomy of the Witch | 206553507382166571 |
+| Meditation & Breathwork | 206553511630996863 |
+| Shadow Work | 206553516480660925 |
+| Elemental Magic | 206553520100345401 |
+| Herbal Magic | 206553524970981239 |
+| Moon Magic | 206553530038748635 |
+| Planetary Magic | 206553535097079209 |
+| Ancestral Magic | 206553540698571870 |
+| Wheel of the Year | 206553545814574990 |
+| Art of Tarot | 206553550014121704 |
+| Foundations of Witchcraft | 206553554005001864 |
+| Art of Ritual Magic | 206553557466350927 |
+| The Arcane Path | 206553561345034121 |
+| Ritual Candle Making | 206553565214279019 |
+| Handcrafted Ritual Incense | 206553569404389370 |
+| Spell Jars | 206553572878321184 |
+| Crafting Your Grimoire | 206553577415509366 |
+| Witch’s Ink | 206553581491324629 |
+| Ritual Oils & Infusions | 206553584902341787 |
+| Amulets & Charm Bags | 206553588410877555 |
+| Witch’s Beauty Workshop | 206553592693262089 |
+
+## Form content prepared for design
+
+Newsletter heading: Keep your study moving.
+
+Body: Receive Notes from the workbench, book news and announcements for Moonwell’s Academy and workshops. Start with six printable pages for your grimoire.
+
+Email field label: Your email address.
+
+Submit label: Send me the grimoire pages.
+
+Consent: Send me Moonwell Grimoire’s study notes, book news and programme announcements by email. I can unsubscribe at any time.
+
+Confirmation screen: Check your inbox. Confirm your email address to complete your subscription.
+
+Programme heading: Hear when this programme opens.
+
+Programme body: Receive the final content, format, materials, dates and price for the programme you choose. Enrolment is in preparation.
+
+Programme field: Choose your programme. Use only the 21 agreed subjects.
+
+Programme consent: Email me announcements about the programme I selected. I can unsubscribe at any time.
+
+Keep a separate, optional, unticked checkbox for the general newsletter. Include a link to the site’s privacy page and MailerLite’s privacy information. Do not show the private seller address or phone on public signup pages.
+
+## Activation checklist
+
+1. Design the forms and their double-opt-in email in the dashboard.
+2. Connect each programme choice to its corresponding group; confirm the behaviour with an entirely new test address controlled by the owner.
+3. Confirm that an unconfirmed address receives no welcome or marketing sequence.
+4. Confirm the selected topic, unsubscribe behaviour and independent general-newsletter consent.
+5. Add only verified, working form URLs to the site. Update the privacy page to describe the actual MailerLite signup flow before it is used publicly.
+6. Review the five email messages, footer, sender and reply address. Link the first message to the published practice PDF if used as the signup incentive.
+7. Enable the welcome automation for future confirmed Moonwell signups. Do not enrol existing Zirka contacts by default.
+
+## Transactional and post-purchase email
+
+Stripe invoice and access-link configuration exists. A completed Stripe sandbox payment, received invoice, PDF delivery on another device and full-refund revocation still need an end-to-end test.
+
+The Worker stores pseudonymous buyer access, not raw customer email addresses. It has no MailerLite API credential. A future purchase-driven integration needs an explicit service-email route and a separate record of any marketing consent. Do not add all purchasers to the newsletter merely because they paid.
+
+Keep receipt and access support separate from optional book recommendations. Purchasing one book does not confer general marketing consent.

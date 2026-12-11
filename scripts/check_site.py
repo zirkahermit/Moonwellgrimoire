@@ -36,6 +36,19 @@ for b in books:
         for page in range(1,count+1):
             if not (DIST/f'assets/{kind}'/b['id']/f'{page}.webp').is_file():errors.append(f'{b["id"]}: missing {kind} image {page}')
 allowed_pdfs={DIST/f'assets/{kind}'/b['id']/name for b in books for kind,name in [('previews','sample.pdf'),('contents','contents.pdf')]}
+free_pdf=DIST/'assets/free/Moonwell-Grimoire-Practice-Pages.pdf'
+allowed_pdfs.add(free_pdf)
+if not free_pdf.is_file():
+    errors.append('Missing free practice PDF')
+else:
+    free=fitz.open(free_pdf)
+    if len(free)!=6:errors.append('Free practice PDF must have six pages')
+    headings=['Begin with one subject.','Your study record.','Prepare the working.','Record what happened.','Know your materials.','Return to the week.']
+    for i,page in enumerate(free):
+        if i<6 and headings[i] not in page.get_text():errors.append(f'Free practice PDF: missing heading on page {i+1}')
+        if 'moonwellgrimoire.com' not in page.get_text():errors.append(f'Free practice PDF: missing footer on page {i+1}')
+        for block in page.get_text('blocks'):
+            if not page.rect.contains(fitz.Rect(block[:4])):errors.append(f'Free practice PDF: clipped text on page {i+1}')
 for path in DIST.rglob('*.pdf'):
     if path not in allowed_pdfs:errors.append(f'Unexpected public PDF: {path}')
 catalog=json.loads((DIST/'catalog.json').read_text())
