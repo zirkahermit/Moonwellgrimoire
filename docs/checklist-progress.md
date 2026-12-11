@@ -1,6 +1,6 @@
 # Moonwell Grimoire · Avanzamento delle 55 attività
 
-Aggiornamento dell’11 dicembre 2026. Le stelle dello sfondo sono approvate e vengono mantenute. Le fotografie personali restano riferimenti per le scene illustrative.
+Aggiornamento del 12 dicembre 2026. Le stelle dello sfondo sono approvate e vengono mantenute. Le fotografie personali restano riferimenti per le scene illustrative.
 
 Questa checklist distingue la consegna di una struttura o di un contenuto dall’attivazione delle automazioni e dal collaudo finale. “Realizzato” indica il riscontro descritto nella riga; non certifica conformità fiscale, sicurezza completa o risultati commerciali. Piani, bozze e file grafici creati restano distinti da campagne inviate, iscrizioni aperte e upload ai social.
 
@@ -59,7 +59,7 @@ Questa checklist distingue la consegna di una struttura o di un contenuto dall�
 | Customer journey | Realizzato | Percorso definito in docs/marketing-launch.md. |
 | Lead magnet | Realizzato | Sei pagine A4 gratuite, PDF scaricabile e versione stampabile. |
 | Funnel di acquisizione | Parziale | Risorsa e invito Substack disponibili. Collegamento MailerLite subordinato a moduli e configurazione del mittente. |
-| Welcome sequence | Realizzato | Cinque messaggi creati in bozza, giorni 0/2/4/7/10. Automazione OFF; footer e moduli da risolvere prima dell’attivazione. |
+| Welcome sequence | Realizzato | Cinque messaggi creati in bozza, giorni 0/2/4/7/10. Automazione OFF; indirizzo privato rimosso e verificato nei cinque messaggi. Moduli e requisito postale del fornitore ancora da risolvere prima dell’attivazione. |
 | Sequenza post-acquisto | Parziale | Fattura/accesso predisposti; piano e bozze di accompagnamento preparati. Integrazione email e consenso marketing da completare. |
 | Strategia cross-selling | Realizzato | Matrice fra libri e regole per evitare duplicazioni e crediti non previsti. |
 | Piano editoriale social | Realizzato | Calendario di 30 giorni preparato, con canali, prova e azione. |
@@ -107,8 +107,8 @@ Questa checklist distingue la consegna di una struttura o di un contenuto dall�
 
 ## Punti che richiedono la prossima verifica
 
-1. Completare un pagamento Stripe in sandbox, ricevere la fattura, aprire il download su altro dispositivo e verificare la revoca dopo rimborso. L’ambiente locale non è ripartito; le verifiche successive sono state eseguite tramite GitHub e Cloudflare.
-2. Risolvere il footer del mittente e completare l’accesso MailerLite per progettare e collaudare i moduli. La revisione automatica ha bloccato un aggiornamento che manteneva il recapito privato. Le nuove automazioni restano OFF in attesa di una scelta autorizzata.
+1. Concludere il pagamento Stripe in sandbox, verificare la fattura e l’accesso da un nuovo browser, poi il rimborso. Il 12 dicembre sono stati creati catalogo e checkout isolati, con dati fittizi, e sono passati 38 test locali. Il checkout dei cinque libri mostra €69,97 ed è ancora non pagato. Il clic finale richiede il passaggio al proprietario dopo il blocco della revisione automatica. Dettagli in docs/sandbox-check.md.
+2. Completare i moduli MailerLite e il percorso di conferma. L’indirizzo privato è stato rimosso dai cinque messaggi; resta da soddisfare il requisito postale del fornitore rispettando la riservatezza del proprietario. La nuova automazione resta OFF.
 3. Chiudere le verifiche fiscali e legali esterne, i controlli manuali di accessibilità e il collaudo su dispositivi reali.
 4. Concludere ricerca marchi e prenotazione degli altri canali. Le copertine sono pronte; l’upload ai profili non è stato eseguito.
 

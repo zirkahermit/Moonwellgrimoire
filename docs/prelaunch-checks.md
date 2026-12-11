@@ -1,6 +1,6 @@
 # Moonwell Grimoire · Pre-launch verification
 
-Updated 11 December 2026.
+Updated 12 December 2026.
 
 ## Verified
 
@@ -19,9 +19,9 @@ Updated 11 December 2026.
 
 - Automated accessibility checks are a partial audit. Gradient text contrast produced manual-review items. Real keyboard interaction, screen-reader checks, physical devices and cross-browser testing remain open.
 - The timing values from headless page loads are measurements of those runs only, not Lighthouse scores or Core Web Vitals certification.
-- A full Stripe sandbox payment, invoice receipt, protected download on another device and refund test remains unfinished. The local environment failed to restart before this could be completed. Do not substitute a live owner payment or claim simulated Stripe tests are an actual completed payment.
+- A full Stripe sandbox payment, invoice receipt, protected download on another device and refund test remains unfinished. The local workspace became available on 12 December. An isolated Stripe sandbox and a five-book Checkout Session were prepared; the final test-payment click was blocked by automatic review and requires owner handoff. No completed payment or received email is claimed. See docs/sandbox-check.md.
 - The owner-only MailerLite test queue returned success for five draft messages. Inbox receipt has not been confirmed.
-- New MailerLite welcome automation remains OFF. Its default footer requires a postal address, and a proposed edit preserving the private address was rejected by automatic review. No permission to send that address to subscribers is assumed.
+- New MailerLite welcome automation remains OFF. On 12 December the private address was removed from all five drafts and the saved messages were verified. The provider postal-address requirement and signup tests remain unresolved; the private address must not be restored or sent to subscribers.
 - The three new forms remain empty/inactive; the browser sign-in for editing them was not completed. The 21 programme groups exist and are empty.
 - Tax registration and effective dates need external confirmation. Checkout readiness does not certify international tax compliance.
 - Additional social-account reservation and a formal trademark-register search are not complete.
@@ -35,4 +35,11 @@ Deploying the owner dashboard does not activate a promotion. Live offers begin o
 - Main application release: 34957368ef48e5a6d7685828eb86e8517d2c4c11.
 - The corresponding main-branch workflow completed successfully: https://github.com/zirkahermit/Moonwellgrimoire/actions/runs/48770355877.
 - Brand ZIP integrity, all 12 entries, exact asset bytes and PNG dimensions passed validation.
-- The new MailerLite draft was not modified after the footer edit was rejected. It remains disabled; no subscriber campaign was sent.
+- On 12 December all five Moonwell welcome drafts were corrected to remove the private postal lines. The automation remains disabled; no subscriber campaign was sent.
+
+## Local follow-up on 12 December
+
+- The existing production build completed locally. All 38 tests outside the Cloudflare runtime test passed.
+- A full local test run and a Miniflare QA server were stopped by automatic review because of an unexpected workers.cloudflare.com connection with an unverified payload. They were not retried through another wrapper.
+- A safer test harness uses the unchanged commerce Worker code in Node, a local SQLite adapter, local original PDFs and a real isolated Stripe sandbox. It loads no Cloudflare client or runtime. This does not replace a Cloudflare deployment test.
+- The sandbox Checkout page visibly states that no real payments are processed, lists the five books and shows the agreed €69.97 bundle total. It contains only fictional buyer data and Stripe's documented test card. The session remains open/unpaid pending the owner click.

@@ -1,6 +1,6 @@
 # Moonwell Grimoire · Email and programme interest setup
 
-Updated 11 December 2026. These are dedicated resources in the existing MailerLite account. Existing Zirka lists and automations were left intact.
+Updated 12 December 2026. These are dedicated resources in the existing MailerLite account. Existing Zirka lists and automations were left intact.
 
 ## Actual state
 
@@ -11,7 +11,7 @@ Updated 11 December 2026. These are dedicated resources in the existing MailerLi
 - Academy form: 206520769647216584.
 - Workshop form: 206520773864588788.
 - The three forms are empty/inactive. Double opt-in is configured, but their design and live confirmation path are not complete.
-- Welcome automation: 206553375807898772. Five designed emails, at days 0, 2, 4, 7 and 10. Draft/OFF, no blocking warnings in MailerLite’s dry run.
+- Welcome automation: 206553375807898772. Five designed emails, at days 0, 2, 4, 7 and 10. Draft/OFF. The private postal lines were removed from all five messages on 12 December and the saved HTML was read back. Visible message text and link destinations were preserved; unsubscribe links remain intact.
 - Five owner-only test emails were queued successfully. This is not proof of inbox receipt or a full signup-to-email test.
 - The browser sign-in for form design was not completed. The API supports naming forms, not authoring their contents. Keep incomplete form URLs out of the public site.
 - Substack remains the public subscription route for Notes, articles and announcements. The free practice PDF is available without a signup gate.
@@ -70,9 +70,11 @@ Keep a separate, optional, unticked checkbox for the general newsletter. Include
 
 ## Sender footer release gate
 
-MailerLite requires a postal address in email footers. The default account footer includes private contact information. A proposed update preserving that footer was rejected by automatic review because the user has not authorised that data to be sent to subscribers. The user has been asked whether to keep Substack, provide an alternative business postal contact, or explicitly permit that contact in subscriber emails. No answer is assumed. The new Moonwell workflow remains OFF and its three forms remain inactive. Existing Zirka automations are unchanged.
+The owner explicitly requested removal of the private postal address from newsletter emails. The five Moonwell drafts have now been edited and verified without that address; the automation remains OFF and the three forms remain inactive. This is a draft-content cleanup, not permission to activate or send an address-free marketing sequence.
 
-Provider requirement: https://www.mailerlite.com/help/drag-and-drop-editor. Do not remove a required footer and send anyway, insert a fictitious address, or enable the automation before the address decision and signup tests are complete.
+MailerLite requires a postal address in email footers. The private account address must not be restored automatically or reused in subscriber emails. Before activating MailerLite, resolve a provider-compliant sender contact that respects the owner's privacy, or retain the existing public Substack route. Never substitute a fictitious postal address for a required sender contact.
+
+Provider requirement: https://www.mailerlite.com/help/drag-and-drop-editor. Signup design, confirmation messages, fallback footers and subscriber delivery still require testing. Invoice-only seller contact information stays separate from newsletter settings.
 
 ## Activation checklist
 
