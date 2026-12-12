@@ -26,6 +26,56 @@
     "seven": {
       "price": "price_1Ukt8OHBw54Tun9HMfWHZX0L",
       "title": "The Seven Days of Magic"
+    },
+    "hecate": {
+      "price": "price_1UlvqFHBw54Tun9HgPigPWBn",
+      "title": "Hecate",
+      "product": "moonwell_grimoire_deity_hecate"
+    },
+    "selene": {
+      "price": "price_1UlvqGHBw54Tun9HFWAlbKZs",
+      "title": "Selene and Luna",
+      "product": "moonwell_grimoire_deity_selene"
+    },
+    "ares": {
+      "price": "price_1UlvqHHBw54Tun9HftHvabXc",
+      "title": "Ares and Mars",
+      "product": "moonwell_grimoire_deity_ares"
+    },
+    "hermes": {
+      "price": "price_1UlvqIHBw54Tun9H6egWzVRk",
+      "title": "Hermes and Mercury",
+      "product": "moonwell_grimoire_deity_hermes"
+    },
+    "zeus": {
+      "price": "price_1UlvqJHBw54Tun9HkgK5nLu1",
+      "title": "Zeus and Jupiter",
+      "product": "moonwell_grimoire_deity_zeus"
+    },
+    "aphrodite": {
+      "price": "price_1UlvqLHBw54Tun9HpmT4Olyh",
+      "title": "Aphrodite and Venus",
+      "product": "moonwell_grimoire_deity_aphrodite"
+    },
+    "cronus": {
+      "price": "price_1UlvqMHBw54Tun9HLPX1zliN",
+      "title": "Cronus and Saturn",
+      "product": "moonwell_grimoire_deity_cronus"
+    },
+    "helios": {
+      "price": "price_1UlvqNHBw54Tun9H4zckw8VQ",
+      "title": "Helios and Sol",
+      "product": "moonwell_grimoire_deity_helios"
+    },
+    "athena": {
+      "price": "price_1UlvqOHBw54Tun9HsDHFXVni",
+      "title": "Athena and Minerva",
+      "product": "moonwell_grimoire_deity_athena"
+    },
+    "artemis": {
+      "price": "price_1UlvqPHBw54Tun9Ha7oawL0g",
+      "title": "Artemis and Diana",
+      "product": "moonwell_grimoire_deity_artemis"
     }
   },
   "threeBookCoupon": "moonwell_bundle3_eur_v1",
@@ -53,5 +103,16 @@
       "4": "moonwell_live_50_4_eur_v1",
       "5": "moonwell_live_50_5_eur_v1"
     }
+  },
+  "collectionCoupons": {
+    "667": "moonwell_deities_saving_667_eur_v1",
+    "1334": "moonwell_deities_saving_1334_eur_v1",
+    "1861": "moonwell_deities_saving_1861_eur_v1",
+    "2001": "moonwell_deities_saving_2001_eur_v1",
+    "2528": "moonwell_deities_saving_2528_eur_v1",
+    "3195": "moonwell_deities_saving_3195_eur_v1",
+    "3655": "moonwell_deities_saving_3655_eur_v1",
+    "4322": "moonwell_deities_saving_4322_eur_v1",
+    "4989": "moonwell_deities_saving_4989_eur_v1"
   }
 }

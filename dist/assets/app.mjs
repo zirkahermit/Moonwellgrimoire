@@ -1,9 +1,10 @@
-import {BOOK_IDS, normaliseSelection, priceSelection, money} from './pricing.mjs';
+import {BOOK_IDS, PRACTICAL_IDS, DEITY_IDS, normaliseSelection, priceSelection, singlePrice, money} from './pricing.mjs';
 
 const STORAGE_KEY = 'moonwell-grimoire-book-bag-v1';
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let books = [], config = {}, selection = [], previewBook = null, previewPage = 0, previewMode = 'previews', toastTimer;
 let appliedOffer=null;
+let bundleCollection='practical';
 try { selection = normaliseSelection(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); } catch { selection = []; }
 
 const ready = Promise.all([
@@ -36,11 +37,11 @@ function openDialog(id) {
   if (dialog && !dialog.open) dialog.showModal();
 }
 function complete() {
-  selection=[...BOOK_IDS]; save(); openDialog('bag-dialog');
+  selection=normaliseSelection([...selection,...PRACTICAL_IDS]); save(); openDialog('bag-dialog');
 }
 function render() {
   const p=priceSelection(selection);
-  if(appliedOffer&&(!config.livePromotion||config.livePromotion.id!==appliedOffer.id||config.livePromotion.endsAt<=Date.now()/1000))appliedOffer=null;
+  if(appliedOffer&&(p.deityCount||!config.livePromotion||config.livePromotion.id!==appliedOffer.id||config.livePromotion.endsAt<=Date.now()/1000))appliedOffer=null;
   const offer=appliedOffer;
   const total=offer?Math.round(p.regular*(100-offer.percent)/100):p.total;
   document.querySelectorAll('[data-bag-count]').forEach(node=>{node.textContent=p.count;node.hidden=!p.count;});
@@ -60,31 +61,38 @@ function render() {
   summary.hidden=false;
   items.innerHTML=selection.map(id=>{
     const b=books.find(book=>book.id===id);if(!b)return '';
-    return `<article class="bag-item"><a href="/books/${esc(b.slug)}/"><img src="/assets/${esc(b.cover)}" alt="${esc(b.title)} cover" width="65" height="92"></a><div><h3><a href="/books/${esc(b.slug)}/">${esc(b.title)}</a></h3><p>English PDF · ${b.pages} pages</p><button class="remove-item" data-remove="${esc(id)}" aria-label="Remove ${esc(b.title)}">Remove</button></div></article>`;
+    return `<article class="bag-item"><a href="/books/${esc(b.slug)}/"><img src="/assets/${esc(b.cover)}" alt="${esc(b.title)} cover" width="65" height="92"></a><div><h3><a href="/books/${esc(b.slug)}/">${esc(b.title)}</a></h3><p>English PDF · ${b.pages} pages · ${money(singlePrice(id))}</p><button class="remove-item" data-remove="${esc(id)}" aria-label="Remove ${esc(b.title)}">Remove</button></div></article>`;
   }).join('');
-  const upgrade=p.upgrade===null?'':`<div class="upgrade"><p>Complete your collection with the fifth book for just <strong>${money(p.upgrade)}</strong> more.</p><button class="button small" data-action="complete">Add the fifth book · ${money(p.upgrade)}</button></div>`;
-  const bundleLabel=p.count===5?'Complete library savings':p.count>=3?'Three-book bundle savings':'';
+  const upgrade=p.upgrade===null?'':`<div class="upgrade"><p>Complete the practical collection with the fifth guide for just <strong>${money(p.upgrade)}</strong> more.</p><button class="button small" data-action="complete">Add the fifth guide · ${money(p.upgrade)}</button></div>`;
+  const savingsLines=offer?`<div class="summary-line savings"><span>${esc(offer.code)}</span><span>−${money(p.regular-total)}</span></div>`:
+    `${p.practicalSaving?`<div class="summary-line savings"><span>Practical-guide bundle savings</span><span>−${money(p.practicalSaving)}</span></div>`:''}${p.deitySaving?`<div class="summary-line savings"><span>Returning to the Gods · ${p.deityBundles} ${p.deityBundles===1?'bundle':'bundles'} of three</span><span>−${money(p.deitySaving)}</span></div>`:''}`;
   const consent=config.checkoutEnabled?'<label class="digital-consent"><input id="digital-consent" type="checkbox"><span>I request immediate access to my PDF books and acknowledge that my withdrawal right ends when digital delivery begins. I accept the <a href="/terms/" target="_blank" rel="noopener">purchase terms</a> and have read the <a href="/privacy/" target="_blank" rel="noopener">privacy information</a>.</span></label>':'';
-  const entry=offer?`<div class="live-active"><p>${esc(offer.code)} · ${offer.percent}% off individual prices</p><button data-action="remove-offer">Remove live code and use bundle pricing</button><p class="offer-countdown" data-offer-end="${offer.endsAt}"></p></div>`:'<div class="offer-entry"><label class="sr-only" for="live-code">Live session code</label><input id="live-code" autocomplete="off" maxlength="12" placeholder="Live session code"><button class="button secondary small" data-action="apply-offer">Apply</button></div>';
+  const entry=p.deityCount?'<p class="bag-note">Returning to the Gods: any three volumes for €26.66. Savings are applied automatically. Live codes are available on orders containing only practical guides.</p>':offer?`<div class="live-active"><p>${esc(offer.code)} · ${offer.percent}% off individual prices</p><button data-action="remove-offer">Remove live code and use bundle pricing</button><p class="offer-countdown" data-offer-end="${offer.endsAt}"></p></div>`:'<div class="offer-entry"><label class="sr-only" for="live-code">Live session code</label><input id="live-code" autocomplete="off" maxlength="12" placeholder="Live session code"><button class="button secondary small" data-action="apply-offer">Apply</button></div>';
   const warning=offer&&p.total<total?`<p class="offer-warning">Your bundle is ${money(p.total)}, saving ${money(total-p.total)} more. Remove the live code to choose the bundle price.</p>`:'';
-  const saving=p.regular-total;
-  summary.innerHTML=`${offer?'':upgrade}<div class="summary-line"><span>${p.count} books at individual prices</span><span>${money(p.regular)}</span></div>${saving?`<div class="summary-line savings"><span>${offer?esc(offer.code):bundleLabel}</span><span>−${money(saving)}</span></div>`:''}${entry}${warning}<div class="summary-line total"><span>Total</span><span>${money(total)}</span></div>${consent}<button class="button" data-action="checkout" ${config.checkoutEnabled?'disabled':''}>${config.checkoutEnabled?'Continue to checkout':'Checkout temporarily unavailable'}</button><p class="bag-note">English PDF editions. Prices include applicable tax. Your invoice and private book-access link are provided through Stripe after payment. Live offers apply as an alternative to bundle savings.</p>`;
+  summary.innerHTML=`${offer?'':upgrade}<div class="summary-line"><span>${p.count} ${p.count===1?'book':'books'} at individual prices</span><span>${money(p.regular)}</span></div>${savingsLines}${entry}${warning}<div class="summary-line total"><span>Total</span><span>${money(total)}</span></div>${consent}<button class="button" data-action="checkout" ${config.checkoutEnabled?'disabled':''}>${config.checkoutEnabled?'Continue to checkout':'Checkout temporarily unavailable'}</button><p class="bag-note">English PDF editions. Single payment. Download and keep your books. Prices include applicable tax. Your invoice and private book-access link are provided through Stripe after payment.</p>`;
 }
-function openBundle() {
-  const current=selection.slice(0,3);
-  document.querySelectorAll('[name="bundle-book"]').forEach(input=>input.checked=current.includes(input.value));
+function openBundle(collection='practical',suggested=[]) {
+  bundleCollection=collection==='deities'?'deities':'practical';
+  const eligible=bundleCollection==='deities'?DEITY_IDS:PRACTICAL_IDS;
+  const current=(suggested.length?suggested:selection).filter(id=>eligible.includes(id)).slice(0,3);
+  document.querySelector('#bundle-title').textContent=bundleCollection==='deities'?'Choose three Returning to the Gods volumes':'Choose three practical guides';
+  document.querySelector('#bundle-instruction').innerHTML=bundleCollection==='deities'?'Any three of these ten English PDF volumes for <strong class="gold">€26.66</strong>. Save 20%. Change any selection to make the bundle your own.':'Any three practical guides for <strong class="gold">€47.97</strong>. Pick the subjects you want to explore.';
+  document.querySelectorAll('[name="bundle-book"]').forEach(input=>{
+    input.closest('[data-collection]').hidden=!eligible.includes(input.value);
+    input.checked=current.includes(input.value);
+  });
   updateBundle(); openDialog('bundle-dialog');
 }
 function updateBundle() {
-  const chosen=[...document.querySelectorAll('[name="bundle-book"]:checked')];
+  const chosen=[...document.querySelectorAll(`[data-collection="${bundleCollection}"] [name="bundle-book"]:checked`)];
   document.querySelector('#bundle-progress').textContent=`${chosen.length} of 3 books selected`;
   document.querySelector('#bundle-add').disabled=chosen.length!==3;
-  document.querySelectorAll('[name="bundle-book"]').forEach(input=>input.disabled=chosen.length===3&&!input.checked);
+  document.querySelectorAll('[name="bundle-book"]').forEach(input=>input.disabled=input.closest('[data-collection]').hidden||(chosen.length===3&&!input.checked));
 }
 function renderSearch(query) {
   const q=query.trim().toLowerCase();
   const matches=books.filter(b=>[b.title,b.category,b.description,...b.inside].join(' ').toLowerCase().includes(q));
-  document.querySelector('#search-results').innerHTML=matches.length?matches.map(b=>`<a class="search-result" href="/books/${esc(b.slug)}/"><img src="/assets/${esc(b.cover)}" alt="" width="45" height="64"><div><h3>${esc(b.title)}</h3><p>${esc(b.category)} · English PDF · ${money(1997)}</p></div></a>`).join(''):'<p>No matching books yet. Try “candles”, “beauty” or “rituals”.</p>';
+  document.querySelector('#search-results').innerHTML=matches.length?matches.map(b=>`<a class="search-result" href="/books/${esc(b.slug)}/"><img src="/assets/${esc(b.cover)}" alt="" width="45" height="64"><div><h3>${esc(b.title)}</h3><p>${esc(b.category)} · English PDF · ${money(singlePrice(b.id))}</p></div></a>`).join(''):'<p>No matching books yet. Try “Hecate”, “candles” or “rituals”.</p>';
 }
 function previewLength() { return previewMode==='contents' ? Math.max(1,Number(previewBook?.contentsCount)||1) : 3; }
 function showPreview(id,page=0,mode='previews') {
@@ -119,12 +127,13 @@ document.addEventListener('click',async event=>{
   if(trigger.dataset.preview){showPreview(trigger.dataset.preview,trigger.dataset.page,trigger.dataset.previewType);return;}
   if(trigger.dataset.filter){
     document.querySelectorAll('[data-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button===trigger)));
-    document.querySelectorAll('[data-book-card]').forEach(card=>card.hidden=trigger.dataset.filter!=='all'&&card.dataset.bookCard!==trigger.dataset.filter);
+    document.querySelectorAll('[data-book-card]').forEach(card=>card.hidden=trigger.dataset.filter!=='all'&&card.dataset.collection!==trigger.dataset.filter);
     return;
   }
   switch(trigger.dataset.action){
     case 'bag':await refreshOffer();render();openDialog('bag-dialog');break;
     case 'apply-offer':{
+      if(priceSelection(selection).deityCount){toast('Live codes apply to orders containing only practical guides.');break;}
       const code=document.querySelector('#live-code').value.trim().toUpperCase();
       await refreshOffer();const p=config.livePromotion;
       if(!p||p.code!==code||p.endsAt<=Date.now()/1000){toast('This live code is unavailable. Check the code and the broadcast time.');break;}
@@ -132,7 +141,7 @@ document.addEventListener('click',async event=>{
     }
     case 'remove-offer':appliedOffer=null;render();break;
     case 'search':openDialog('search-dialog');document.querySelector('#book-search').focus();break;
-    case 'bundle':openBundle();break;
+    case 'bundle':openBundle(trigger.dataset.collection,trigger.dataset.suggested?.split(',')||[]);break;
     case 'complete':complete();break;
     case 'browse':document.querySelector('#bag-dialog').close();window.location.assign('/library/');break;
     case 'checkout':{
@@ -174,7 +183,7 @@ document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('cli
 }));
 document.querySelectorAll('[name="bundle-book"]').forEach(input=>input.addEventListener('change',updateBundle));
 document.querySelector('#bundle-add').addEventListener('click',()=>{
-  const chosen=[...document.querySelectorAll('[name="bundle-book"]:checked')].map(input=>input.value);
+  const chosen=[...document.querySelectorAll(`[data-collection="${bundleCollection}"] [name="bundle-book"]:checked`)].map(input=>input.value);
   if(chosen.length!==3)return;
   selection=normaliseSelection([...selection,...chosen]);save();openDialog('bag-dialog');
 });

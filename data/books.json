@@ -27,7 +27,9 @@
       9
     ],
     "sample_title": "The Work with the Shadow",
-    "sample_pages_label": "Pages 161 to 163"
+    "sample_pages_label": "Pages 161 to 163",
+    "collection": "practical",
+    "priceCents": 1997
   },
   {
     "id": "candles",
@@ -55,7 +57,9 @@
       4
     ],
     "sample_title": "Twisted, plaited and figure candles",
-    "sample_pages_label": "Pages 88 to 90"
+    "sample_pages_label": "Pages 88 to 90",
+    "collection": "practical",
+    "priceCents": 1997
   },
   {
     "id": "kitchen",
@@ -87,7 +91,9 @@
       7
     ],
     "sample_title": "The rye and honey bread of the solstice",
-    "sample_pages_label": "Pages 54 to 56"
+    "sample_pages_label": "Pages 54 to 56",
+    "collection": "practical",
+    "priceCents": 1997
   },
   {
     "id": "beauty",
@@ -116,7 +122,9 @@
       7
     ],
     "sample_title": "Masks and fresh preparations",
-    "sample_pages_label": "Pages 87 to 89"
+    "sample_pages_label": "Pages 87 to 89",
+    "collection": "practical",
+    "priceCents": 1997
   },
   {
     "id": "seven",
@@ -143,6 +151,308 @@
       2
     ],
     "sample_title": "Work, a new business and harmony",
-    "sample_pages_label": "Pages 25, 33 and 41"
+    "sample_pages_label": "Pages 25, 33 and 41",
+    "collection": "practical",
+    "priceCents": 1997
+  },
+  {
+    "id": "hecate",
+    "slug": "returning-to-the-gods-hecate",
+    "title": "Hecate",
+    "subtitle": "Keeper of the Thresholds",
+    "category": "Returning to the Gods",
+    "collection": "deities",
+    "priceCents": 1111,
+    "pages": 38,
+    "cover": "deities/hecate.webp",
+    "source": "Returning-to-the-Gods-Hecate.pdf",
+    "tagline": "Keeper of the Thresholds.",
+    "description": "Meet Hecate through the stories of Asteria, Demeter, Persephone, Medea and the key of Lagina. Learn who stands beside her, then prepare your own offering with seven rituals, words to speak and a guided meditation.",
+    "inside": [
+      "Illustrated retellings of Greek and Roman myths, with ancient sources and variants",
+      "Seven contemporary rituals, with materials, timing, prayers and a practical follow-up",
+      "A guided meditation, two original devotional prayers and a hymn",
+      "Family relationships, correspondences and source notes to continue your study"
+    ],
+    "preview_pages": [
+      11,
+      22,
+      29
+    ],
+    "contents_pages": [
+      2
+    ],
+    "sample_title": "Medea at the Sanctuary; Light on a Question; The Torch at the Crossroads",
+    "sample_pages_label": "Pages 12, 23, 30"
+  },
+  {
+    "id": "selene",
+    "slug": "returning-to-the-gods-selene-and-luna",
+    "title": "Selene and Luna",
+    "subtitle": "The Light That Returns",
+    "category": "Returning to the Gods",
+    "collection": "deities",
+    "priceCents": 1111,
+    "pages": 34,
+    "cover": "deities/selene.webp",
+    "source": "Returning-to-the-Gods-Selene-And-Luna.pdf",
+    "tagline": "The Light That Returns.",
+    "description": "Follow Selene and Luna from their divine family and the moon chariot to Endymion and Roman worship. Make a place for a weekly dedication with seven Monday rituals, a guided meditation and original devotional prayers.",
+    "inside": [
+      "Illustrated retellings of Greek and Roman myths, with ancient sources and variants",
+      "Seven contemporary rituals, with materials, timing, prayers and a practical follow-up",
+      "A guided meditation, two original devotional prayers and a hymn",
+      "Family relationships, correspondences and source notes to continue your study"
+    ],
+    "preview_pages": [
+      9,
+      18,
+      25
+    ],
+    "contents_pages": [
+      2
+    ],
+    "sample_title": "Fifty Daughters and a Crown; The Evening Bowl; The Terrace Beneath the Moon",
+    "sample_pages_label": "Pages 10, 19, 26"
+  },
+  {
+    "id": "ares",
+    "slug": "returning-to-the-gods-ares-and-mars",
+    "title": "Ares and Mars",
+    "subtitle": "Strength That Protects",
+    "category": "Returning to the Gods",
+    "collection": "deities",
+    "priceCents": 1111,
+    "pages": 38,
+    "cover": "deities/ares.webp",
+    "source": "Returning-to-the-Gods-Ares-And-Mars.pdf",
+    "tagline": "Strength That Protects.",
+    "description": "Discover Ares and Mars through the Trojan battlefield, family stories and the Roman god who guards fields and city. Bring that reading into seven Tuesday rituals for courage, protection, boundaries and the commitments you choose to keep.",
+    "inside": [
+      "Illustrated retellings of Greek and Roman myths, with ancient sources and variants",
+      "Seven contemporary rituals, with materials, timing, prayers and a practical follow-up",
+      "A guided meditation, two original devotional prayers and a hymn",
+      "Family relationships, correspondences and source notes to continue your study"
+    ],
+    "preview_pages": [
+      12,
+      22,
+      28
+    ],
+    "contents_pages": [
+      2
+    ],
+    "sample_title": "Mars Is Born from a Flower; The Hand That Opens the Door; The Gift After the Trial",
+    "sample_pages_label": "Pages 13, 23, 29"
+  },
+  {
+    "id": "hermes",
+    "slug": "returning-to-the-gods-hermes-and-mercury",
+    "title": "Hermes and Mercury",
+    "subtitle": "Roads That Open",
+    "category": "Returning to the Gods",
+    "collection": "deities",
+    "priceCents": 1111,
+    "pages": 38,
+    "cover": "deities/hermes.webp",
+    "source": "Returning-to-the-Gods-Hermes-And-Mercury.pdf",
+    "tagline": "Roads That Open.",
+    "description": "Follow Hermes from his first tricks and Apollo's cattle to travellers, messages, trade and the roads between worlds. Seven Wednesday rituals help you prepare a conversation, consider an exchange and take a practical step along a new path.",
+    "inside": [
+      "Illustrated retellings of Greek and Roman myths, with ancient sources and variants",
+      "Seven contemporary rituals, with materials, timing, prayers and a practical follow-up",
+      "A guided meditation, two original devotional prayers and a hymn",
+      "Family relationships, correspondences and source notes to continue your study"
+    ],
+    "preview_pages": [
+      13,
+      22,
+      29
+    ],
+    "contents_pages": [
+      2
+    ],
+    "sample_title": "The Souls' Last Journey; The Letter That Finds Its Voice; The Table Beside the Path",
+    "sample_pages_label": "Pages 14, 23, 30"
+  },
+  {
+    "id": "zeus",
+    "slug": "returning-to-the-gods-zeus-and-jupiter",
+    "title": "Zeus and Jupiter",
+    "subtitle": "Stories of the Sky Father",
+    "category": "Returning to the Gods",
+    "collection": "deities",
+    "priceCents": 1111,
+    "pages": 39,
+    "cover": "deities/zeus.webp",
+    "source": "Returning-to-the-Gods-Zeus-And-Jupiter.pdf",
+    "tagline": "Stories of the Sky Father.",
+    "description": "Meet the child hidden on Crete, the ruler of Olympus and the Jupiter honoured in Rome. Read the mothers, partners and children around him, then turn to three devotional practices, original prayers and a family reference table.",
+    "inside": [
+      "Illustrated retellings of Greek and Roman myths, with ancient sources and variants",
+      "Three contemporary devotional practices",
+      "Two original devotional prayers and a hymn",
+      "Family relationships, correspondences and source notes to continue your study"
+    ],
+    "preview_pages": [
+      7,
+      28,
+      34
+    ],
+    "contents_pages": [
+      2
+    ],
+    "sample_title": "Metis and the Daughter in the God's Head; Three Requests, Three Actions; A Family to Remember",
+    "sample_pages_label": "Pages 8, 29, 35"
+  },
+  {
+    "id": "aphrodite",
+    "slug": "returning-to-the-gods-aphrodite-and-venus",
+    "title": "Aphrodite and Venus",
+    "subtitle": "Stories of the Goddess of Love",
+    "category": "Returning to the Gods",
+    "collection": "deities",
+    "priceCents": 1111,
+    "pages": 41,
+    "cover": "deities/aphrodite.webp",
+    "source": "Returning-to-the-Gods-Aphrodite-And-Venus.pdf",
+    "tagline": "Stories of the Goddess of Love.",
+    "description": "Begin on Aphrodite's shore and follow Dione, Ares, Anchises, Adonis and Psyche into the story. Seven Friday rituals connect that reading with affection, honest conversation, hospitality, creative work and giving thanks.",
+    "inside": [
+      "Illustrated retellings of Greek and Roman myths, with ancient sources and variants",
+      "Seven contemporary rituals, with materials, timing, prayers and a practical follow-up",
+      "A guided meditation, two original devotional prayers and a hymn",
+      "Family relationships, correspondences and source notes to continue your study"
+    ],
+    "preview_pages": [
+      13,
+      26,
+      32
+    ],
+    "contents_pages": [
+      2
+    ],
+    "sample_title": "Pygmalion's Prayer; Words of Harmony; On Aphrodite's Shore",
+    "sample_pages_label": "Pages 14, 27, 33"
+  },
+  {
+    "id": "cronus",
+    "slug": "returning-to-the-gods-cronus-and-saturn",
+    "title": "Cronus and Saturn",
+    "subtitle": "The King's Fall and the Golden Age",
+    "category": "Returning to the Gods",
+    "collection": "deities",
+    "priceCents": 1111,
+    "pages": 41,
+    "cover": "deities/cronus.webp",
+    "source": "Returning-to-the-Gods-Cronus-And-Saturn.pdf",
+    "tagline": "The King's Fall and the Golden Age.",
+    "description": "Follow Cronus and Saturn from the struggle for the throne to a new shore, the Golden Age and the Saturnalia. Seven Saturday rituals give you practical ways to mark an ending, care for your home and sustain work that needs time.",
+    "inside": [
+      "Illustrated retellings of Greek and Roman myths, with ancient sources and variants",
+      "Seven contemporary rituals, with materials, timing, prayers and a practical follow-up",
+      "A guided meditation, two original devotional prayers and a hymn",
+      "Family relationships, correspondences and source notes to continue your study"
+    ],
+    "preview_pages": [
+      14,
+      28,
+      32
+    ],
+    "contents_pages": [
+      2
+    ],
+    "sample_title": "The Exile's Boat; The Grain of the Reserve; In the Field After Harvest",
+    "sample_pages_label": "Pages 15, 29, 33"
+  },
+  {
+    "id": "helios",
+    "slug": "returning-to-the-gods-helios-and-sol",
+    "title": "Helios and Sol",
+    "subtitle": "The Journey of Light",
+    "category": "Returning to the Gods",
+    "collection": "deities",
+    "priceCents": 1111,
+    "pages": 41,
+    "cover": "deities/helios.webp",
+    "source": "Returning-to-the-Gods-Helios-And-Sol.pdf",
+    "tagline": "The Journey of Light.",
+    "description": "Travel with the Sun through Demeter's search, Phaethon, Circe, the sacred herds and the island of Rhodes. Seven Sunday rituals accompany clear questions, new beginnings, care for your responsibilities and presenting your work.",
+    "inside": [
+      "Illustrated retellings of Greek and Roman myths, with ancient sources and variants",
+      "Seven contemporary rituals, with materials, timing, prayers and a practical follow-up",
+      "A guided meditation, two original devotional prayers and a hymn",
+      "Family relationships, correspondences and source notes to continue your study"
+    ],
+    "preview_pages": [
+      14,
+      25,
+      32
+    ],
+    "contents_pages": [
+      2
+    ],
+    "sample_title": "Circe, Daughter of the Sun; The Page in Full Light; The Shore at First Light",
+    "sample_pages_label": "Pages 15, 26, 33"
+  },
+  {
+    "id": "athena",
+    "slug": "returning-to-the-gods-athena-and-minerva",
+    "title": "Athena and Minerva",
+    "subtitle": "Wisdom in the Hands",
+    "category": "Returning to the Gods",
+    "collection": "deities",
+    "priceCents": 1111,
+    "pages": 38,
+    "cover": "deities/athena.webp",
+    "source": "Returning-to-the-Gods-Athena-And-Minerva.pdf",
+    "tagline": "Wisdom in the Hands.",
+    "description": "Get to know Athena and Minerva through Metis, the olive tree of Athens, Arachne, Perseus and Odysseus. Seven contemporary rituals bring the stories into study, clear judgement, skilled work and care for what you make.",
+    "inside": [
+      "Illustrated retellings of Greek and Roman myths, with ancient sources and variants",
+      "Seven contemporary rituals, with materials, timing, prayers and a practical follow-up",
+      "A guided meditation, two original devotional prayers and a hymn",
+      "Family relationships, correspondences and source notes to continue your study"
+    ],
+    "preview_pages": [
+      6,
+      22,
+      28
+    ],
+    "contents_pages": [
+      2
+    ],
+    "sample_title": "The Olive Tree on the Rock; The Choice on the Page; A Gift Made with Care",
+    "sample_pages_label": "Pages 7, 23, 29"
+  },
+  {
+    "id": "artemis",
+    "slug": "returning-to-the-gods-artemis-and-diana",
+    "title": "Artemis and Diana",
+    "subtitle": "Paths Through the Woods",
+    "category": "Returning to the Gods",
+    "collection": "deities",
+    "priceCents": 1111,
+    "pages": 38,
+    "cover": "deities/artemis.webp",
+    "source": "Returning-to-the-Gods-Artemis-And-Diana.pdf",
+    "tagline": "Paths Through the Woods.",
+    "description": "Follow Artemis and Diana through Leto, Delos, Actaeon, Orion, Iphigenia and the lake at Nemi. Seven contemporary rituals accompany protection, personal boundaries, journeys, transitions and time spent in the living world.",
+    "inside": [
+      "Illustrated retellings of Greek and Roman myths, with ancient sources and variants",
+      "Seven contemporary rituals, with materials, timing, prayers and a practical follow-up",
+      "A guided meditation, two original devotional prayers and a hymn",
+      "Family relationships, correspondences and source notes to continue your study"
+    ],
+    "preview_pages": [
+      11,
+      22,
+      28
+    ],
+    "contents_pages": [
+      2
+    ],
+    "sample_title": "Orion: A Story with Many Endings; The Space I Protect; Gratitude for the Woodland",
+    "sample_pages_label": "Pages 12, 23, 29"
   }
 ]

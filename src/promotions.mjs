@@ -19,6 +19,7 @@ function couponMap(env) {
 }
 export async function promotionQuote(input, quote, env, now) {
   if (!input.offerCode) return {...quote,promotion:null,coupon:null};
+  if (quote.deityCount) throw new HttpError(400,'live_offer_not_available_for_collection');
   const code=typeof input.offerCode==='string'?input.offerCode.trim().toUpperCase():'';
   const p=await activePromotion(env,now);
   if (!p || code!==p.code || input.promotionId!==p.id) throw new HttpError(409,'offer_unavailable');

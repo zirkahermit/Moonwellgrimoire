@@ -3,18 +3,71 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {setup} from './helpers/shop.mjs';
 import {TERMS_VERSION} from '../src/commerce.mjs';
-import {BOOK_IDS, priceSelection} from '../dist/assets/pricing.mjs';
+import {BOOK_IDS, PRACTICAL_IDS, DEITY_IDS, priceSelection} from '../dist/assets/pricing.mjs';
 const ORIGIN='https://moonwellgrimoire.com';
 test('all 31 selections use the agreed server totals and do not trust a client amount', async t => {
   const h = setup(); t.after(() => h.DB.sql.close());
   const cookie = await h.newBuyer();
   for (let mask = 1; mask < 32; mask++) {
-    const ids = BOOK_IDS.filter((_, i) => mask & (1 << i));
+    const ids = PRACTICAL_IDS.filter((_, i) => mask & (1 << i));
     const p = await h.checkout(ids, cookie, undefined, {amount: 1, coupon: 'free'});
     assert.equal(p.response.status, 200);
     assert.equal(p.session.amount_total, priceSelection(ids).total);
     assert.notEqual(h.createCalls.at(-1).params.allow_promotion_codes, true);
   }
+});
+
+test('each English deity volume is EUR 11.11 and every triple receives the exact EUR 6.67 saving',async t=>{
+  const h=setup();t.after(()=>h.DB.sql.close());const cookie=await h.newBuyer();
+  for(const id of DEITY_IDS){
+    const p=await h.checkout([id],cookie);assert.equal(p.response.status,200);assert.equal(p.session.amount_total,1111);
+    assert.equal(h.createCalls.at(-1).params.discounts,undefined);
+  }
+  for(let a=0;a<10;a++)for(let b=a+1;b<10;b++)for(let c=b+1;c<10;c++){
+    const p=await h.checkout([DEITY_IDS[a],DEITY_IDS[b],DEITY_IDS[c]],cookie,undefined,{amount:1,coupon:'free'});
+    assert.equal(p.response.status,200);assert.equal(p.session.amount_total,2666);
+    assert.deepEqual(h.createCalls.at(-1).params.discounts,[{coupon:'moonwell_deities_saving_667_eur_v1'}]);
+  }
+});
+
+test('mixed checkout applies both collection offers using one exact fixed-cents discount',async t=>{
+  const h=setup();t.after(()=>h.DB.sql.close());const cookie=await h.newBuyer();
+  const practicalTotals=[0,1997,3994,4797,6794,6997];
+  const deityTotals=[0,1111,2222,2666,3777,4888,5332,6443,7554,7998,9109];
+  for(let p=0;p<=5;p++)for(let d=0;d<=10;d++){
+    if(p+d===0)continue;
+    const result=await h.checkout([...PRACTICAL_IDS.slice(0,p),...DEITY_IDS.slice(0,d)],cookie);
+    assert.equal(result.response.status,200);assert.equal(result.session.amount_total,practicalTotals[p]+deityTotals[d]);
+    assert.ok((h.createCalls.at(-1).params.discounts?.length||0)<=1);
+  }
+});
+
+test('missing or unrelated collection coupons fail before opening Stripe checkout',async t=>{
+  const h=setup();t.after(()=>h.DB.sql.close());const cookie=await h.newBuyer();
+  for(const config of [undefined,{}, {'667':'italian_catalogue_coupon'},'{bad json']){
+    h.env.STRIPE_COLLECTION_COUPONS=config;
+    const p=await h.checkout(DEITY_IDS.slice(0,3),cookie);
+    assert.equal(p.response.status,503);assert.equal(h.createCalls.length,0);
+  }
+});
+
+test('a fifteen-book payment reads all Stripe line items and delivers the matching private English PDFs',async t=>{
+  const h=setup();t.after(()=>h.DB.sql.close());const p=await h.checkout(BOOK_IDS);
+  assert.equal(p.response.status,200);assert.equal(p.session.amount_total,16106);
+  h.pay(p.session);assert.equal((await h.event(p.session)).status,200);
+  const order=await(await h.call('/api/orders?session_id='+p.session.id,{cookie:p.cookie})).json();
+  assert.equal(order.state,'paid');assert.deepEqual(order.books.map(b=>b.id),BOOK_IDS);
+  for(const b of order.books.filter(b=>DEITY_IDS.includes(b.id))){
+    const file=await h.call(b.url,{cookie:p.cookie});assert.equal(file.status,200);
+    assert.match(await file.text(),new RegExp('books/'+b.id+'\\.pdf'));
+  }
+});
+
+test('a deity payment with an altered unit amount cannot unlock downloads',async t=>{
+  const h=setup();t.after(()=>h.DB.sql.close());const p=await h.checkout(['hecate']);h.pay(p.session);
+  p.session.line_items.data[0].price.unit_amount=690;
+  assert.equal((await h.event(p.session)).status,409);
+  assert.notEqual(h.DB.sql.prepare('SELECT state FROM orders').get().state,'paid');
 });
 
 test('invalid selections, invented live codes and a foreign origin cannot open checkout', async t => {

@@ -37,6 +37,7 @@ export default defineConfig({
       INVOICE_SELLER_PHONE: bindings.secret(),
       ...(commerce.configured ? {
         STRIPE_CATALOG: bindings.json(commerce.catalog),
+        STRIPE_COLLECTION_COUPONS: bindings.json(commerce.collectionCoupons || {}),
         STRIPE_BUNDLE_3_COUPON: bindings.text(commerce.threeBookCoupon),
         STRIPE_BUNDLE_5_COUPON: bindings.text(commerce.fiveBookCoupon),
         STRIPE_LIVEMODE: bindings.text(commerce.stripeLiveMode ? "true" : "false"),

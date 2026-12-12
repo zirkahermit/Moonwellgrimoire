@@ -1,8 +1,8 @@
-import {BOOK_IDS, priceSelection} from '../dist/assets/pricing.mjs';
+import {BOOK_IDS, priceSelection, singlePrice} from '../dist/assets/pricing.mjs';
 import {activePromotion,publicPromotion,promotionQuote,validPromotion,rows} from './promotions.mjs';
 
 export const APP_ID = 'moonwell_grimoire';
-export const CATALOG_VERSION = '2026-12-09';
+export const CATALOG_VERSION = '2026-12-12';
 export const DOWNLOAD_LIFETIME = 15 * 60;
 export const TERMS_VERSION = '2026-12-10';
 const INTEGRATION_IDENTIFIER = 'moonwell_grimoire_qmjnzvtr';
@@ -157,7 +157,14 @@ export async function beginCheckout(request, env, stripe, now) {
     params.discounts=[{coupon:quote.coupon}];
     params.metadata.promotion_id=quote.promotion.id;
     params.metadata.offer_code=quote.promotion.code;
-  } else if (quote.count >= 3) params.discounts = [{coupon: quote.count === 5 ? env.STRIPE_BUNDLE_5_COUPON : env.STRIPE_BUNDLE_3_COUPON}];
+  } else if (quote.deitySaving) {
+    let coupons;
+    try { coupons=typeof env.STRIPE_COLLECTION_COUPONS==='string'?JSON.parse(env.STRIPE_COLLECTION_COUPONS):env.STRIPE_COLLECTION_COUPONS; }
+    catch { throw new HttpError(503,'shop_unavailable'); }
+    const coupon=coupons?.[String(quote.saving)];
+    if (coupon!==`moonwell_deities_saving_${quote.saving}_eur_v1`) throw new HttpError(503,'shop_unavailable');
+    params.discounts=[{coupon}];
+  } else if (quote.practicalCount >= 3) params.discounts = [{coupon: quote.practicalCount === 5 ? env.STRIPE_BUNDLE_5_COUPON : env.STRIPE_BUNDLE_3_COUPON}];
   const orderId = crypto.randomUUID();
   params.client_reference_id = orderId;
   params.metadata.order_id = orderId;
@@ -220,7 +227,7 @@ function expectedSession(session, order, env) {
       (order.stripe_session_id && order.stripe_session_id !== session.id)) throw new HttpError(409, 'payment_mismatch');
   const lines = session.line_items?.data;
   if (!Array.isArray(lines) || lines.length !== ids.length || session.line_items.has_more ||
-      expectedPrices.some(price => lines.filter(item => item.price?.id === price && item.quantity === 1 && item.price.currency === 'eur' && item.price.unit_amount === 1997).length !== 1)) {
+      expectedPrices.some((price,index) => lines.filter(item => item.price?.id === price && item.quantity === 1 && item.price.currency === 'eur' && item.price.unit_amount === singlePrice(ids[index])).length !== 1)) {
     throw new HttpError(409, 'payment_mismatch');
   }
   // Price IDs, unit amounts and quantities identify the goods; the agreed gross
@@ -232,6 +239,7 @@ function expectedSession(session, order, env) {
 export async function reconcileOrder(order, env, stripe, now, eventId = null) {
   if (!order.stripe_session_id) throw new HttpError(503, 'payment_processing');
   const session = await stripe.checkout.sessions.retrieve(order.stripe_session_id, {expand: ['line_items', 'payment_intent.latest_charge', 'invoice']});
+  if (session.line_items?.has_more) session.line_items=await stripe.checkout.sessions.listLineItems(session.id,{limit:100});
   expectedSession(session, order, env);
   const intent = session.payment_intent;
   const charge = typeof intent === 'object' ? intent?.latest_charge : null;

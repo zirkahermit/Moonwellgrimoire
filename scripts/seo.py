@@ -29,7 +29,7 @@ def schema_script(title, description, path, origin, books, checkout_enabled):
                       'inLanguage': 'en', 'numberOfPages': book['pages'],
                       'sku': 'moonwell-'+book['id']+'-pdf-en',
                       'brand': {'@type': 'Brand', 'name': 'Moonwell Grimoire'},
-                      'offers': {'@type': 'Offer', 'url': origin+path, 'price': '19.97',
+                      'offers': {'@type': 'Offer', 'url': origin+path, 'price': f'{book.get("priceCents",1997)/100:.2f}',
                                  'priceCurrency': 'EUR',
                                  'availability': 'https://schema.org/'+('InStock' if checkout_enabled else 'OutOfStock'),
                                  'seller': {'@id': origin+'/#organization'}}})

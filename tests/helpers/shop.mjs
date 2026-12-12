@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import Stripe from 'stripe';
 import {createWorker} from '../../src/worker.mjs';
 import {TERMS_VERSION} from '../../src/commerce.mjs';
-import {BOOK_IDS, priceSelection} from '../../dist/assets/pricing.mjs';
+import {BOOK_IDS, priceSelection, singlePrice} from '../../dist/assets/pricing.mjs';
 
 const ORIGIN = 'https://moonwellgrimoire.com';
 const schema = ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql'].map(name=>readFileSync(new URL(`../../migrations/${name}`, import.meta.url), 'utf8')).join('\n');
@@ -46,6 +46,7 @@ export function setup() {
     STRIPE_CATALOG: Object.fromEntries(BOOK_IDS.map(id => [id, {price: `price_${id}`, title: id}])),
     STRIPE_BUNDLE_3_COUPON: 'coupon_three',
     STRIPE_BUNDLE_5_COUPON: 'coupon_five',
+    STRIPE_COLLECTION_COUPONS: Object.fromEntries([667,1334,2001,1861,2528,3195,3655,4322,4989].map(n=>[n,`moonwell_deities_saving_${n}_eur_v1`])),
     STRIPE_LIVEMODE: 'false',
     STRIPE_AUTOMATIC_TAX: 'false',
     STRIPE_INVOICE_TAX_IDS: ['txi_localmerchant'],
@@ -76,14 +77,16 @@ export function setup() {
         const coupon=params.discounts?.[0].coupon;
         const live=coupon?.match(/^moonwell_live_(10|30|50)_([1-5])_eur_v1$/);
         if(live)assert.equal(Number(live[2]),count);
-        const discount=live?count*1997-Math.round(count*1997*(100-Number(live[1]))/100):coupon==='coupon_five'?2988:coupon?1194:0;
+        const subtotal=params.line_items.reduce((sum,item)=>sum+singlePrice(item.price.slice(6))*item.quantity,0);
+        const collection=coupon?.match(/^moonwell_deities_saving_(\d+)_eur_v1$/);
+        const discount=live?subtotal-Math.round(subtotal*(100-Number(live[1]))/100):collection?Number(collection[1]):coupon==='coupon_five'?2988:coupon?1194:0;
         const session = {
           id, mode: 'payment', status: 'open', payment_status: 'unpaid', livemode: false, currency: 'eur',
           client_reference_id: params.client_reference_id, metadata: {...params.metadata},
           invoice_creation: {enabled: params.invoice_creation.enabled},
-          amount_subtotal: count * 1997, amount_total: count * 1997 - discount,
+          amount_subtotal: subtotal, amount_total: subtotal - discount,
           url: `https://checkout.stripe.com/c/pay/${id}`,
-          line_items: {has_more: false, data: params.line_items.map(item => ({quantity: item.quantity, price: {id: item.price, currency: 'eur', unit_amount: 1997}}))},
+          line_items: {has_more: false, data: params.line_items.map(item => ({quantity: item.quantity, price: {id: item.price, currency: 'eur', unit_amount: singlePrice(item.price.slice(6))}}))},
           payment_intent: {id: `pi_${counter}`, status: 'requires_payment_method', metadata: {...params.metadata}, latest_charge: null},
         };
         sessions.set(id, session); byKey.set(options.idempotencyKey, {id, params: structuredClone(params)});
@@ -93,8 +96,11 @@ export function setup() {
       async expire(id) { if(stripe.failExpire)throw new Error('Network unavailable');const s=sessions.get(id);if(s.status!=='open')throw new Error('Not open');s.status='expired';s.url=null;return structuredClone(s); },
       async retrieve(id) {
         if (!sessions.has(id)) throw new Error('Stripe session not found');
-        return structuredClone(sessions.get(id));
+        const copy=structuredClone(sessions.get(id));
+        if(copy.line_items.data.length>10)copy.line_items={has_more:true,data:copy.line_items.data.slice(0,10)};
+        return copy;
       },
+      async listLineItems(id,params) { assert.equal(params.limit,100);return structuredClone(sessions.get(id).line_items); },
     }},
     paymentIntents: {async retrieve(id) { return structuredClone([...sessions.values()].find(s => s.payment_intent.id === id).payment_intent); }},
   };

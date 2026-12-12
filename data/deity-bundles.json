@@ -1,0 +1,32 @@
+[
+  {
+    "id": "moon-and-crossroads",
+    "title": "Moonlight & Crossroads",
+    "description": "Hecate, Selene and Luna, and Artemis and Diana. Read the stories, then choose the dedications you want to make.",
+    "books": [
+      "hecate",
+      "selene",
+      "artemis"
+    ]
+  },
+  {
+    "id": "courage-and-judgement",
+    "title": "Courage & Clear Judgement",
+    "description": "Ares and Mars, Athena and Minerva, and Zeus and Jupiter. Explore strength, protection, responsibility and the choices you stand behind.",
+    "books": [
+      "ares",
+      "athena",
+      "zeus"
+    ]
+  },
+  {
+    "id": "new-paths",
+    "title": "New Paths & Steady Work",
+    "description": "Hermes and Mercury, Helios and Sol, and Cronus and Saturn. Follow the stories into beginnings, clear questions and work sustained over time.",
+    "books": [
+      "hermes",
+      "helios",
+      "cronus"
+    ]
+  }
+]

@@ -4,7 +4,7 @@ import {generateKeyPair,SignJWT,createLocalJWKSet,exportJWK} from 'jose';
 import {setup} from './helpers/shop.mjs';
 import {requireAdmin,dashboard} from '../src/admin.mjs';
 import {promotionAdmin,closePromotion,expireDuePromotions,livePrice} from '../src/promotions.mjs';
-import {BOOK_IDS} from '../dist/assets/pricing.mjs';
+import {PRACTICAL_IDS} from '../dist/assets/pricing.mjs';
 
 const origin='https://moonwellgrimoire.com';
 function portal(h){
@@ -36,7 +36,7 @@ test('live checkout uses the full retail base, exact cents and a single non-stac
  for(const percent of [10,30,50]){
   const {promotion}=await start(h,now,percent);
   for(let mask=1;mask<32;mask++){
-   const ids=BOOK_IDS.filter((_,i)=>mask&(1<<i));
+   const ids=PRACTICAL_IDS.filter((_,i)=>mask&(1<<i));
    const p=await h.checkout(ids,cookie,undefined,{offerCode:'LIVE'+percent,promotionId:promotion.id,amount:1});
    assert.equal(p.response.status,200);assert.equal(p.session.amount_total,Math.round(ids.length*1997*(100-percent)/100));
    assert.equal(h.createCalls.at(-1).params.discounts.length,1);
@@ -45,6 +45,15 @@ test('live checkout uses the full retail base, exact cents and a single non-stac
   let closed;for(let n=0;n<5;n++){closed=await closePromotion(promotion.id,h.env,h.stripe,now+1);if(closed.closed)break;}assert.equal(closed.closed,true);
  }
  assert.equal(livePrice(1997,50),999);assert.equal(livePrice(9985,50),4993);
+});
+
+test('live codes keep their original practical-guide scope and cannot replace the deity bundle',async t=>{
+ const h=setup();t.after(()=>h.DB.sql.close());const now=portal(h);const {promotion}=await start(h,now);
+ for(const books of [['hecate'],['science','hecate'],['hecate','selene','artemis']]){
+  const result=await h.checkout(books,undefined,undefined,{offerCode:'LIVE50',promotionId:promotion.id});
+  assert.equal(result.response.status,400);assert.equal(result.data.error,'live_offer_not_available_for_collection');
+ }
+ assert.equal(h.createCalls.length,0);
 });
 
 test('expired, mismatched and closed live codes cannot start a checkout or be reused for a later live',async t=>{

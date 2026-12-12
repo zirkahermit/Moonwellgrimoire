@@ -11,7 +11,7 @@ test('each individual book advertises its actual PDF price without invented rati
  for(const b of books){
   const path='/books/'+b.slug+'/',nodes=graph(read(path));
   const product=nodes.find(n=>Array.isArray(n['@type'])&&n['@type'].includes('Product'));
-  assert.equal(product.name,b.title);assert.equal(product.offers.price,'19.97');assert.equal(product.offers.priceCurrency,'EUR');
+  assert.equal(product.name,b.title);assert.equal(product.offers.price,(b.priceCents/100).toFixed(2));assert.equal(product.offers.priceCurrency,'EUR');
   assert.equal(product.offers.availability,'https://schema.org/InStock');assert.equal(product.numberOfPages,b.pages);
   assert.equal(product.encodingFormat,'application/pdf');assert.equal(product.url,'https://moonwellgrimoire.com'+path);
   assert.equal(product.review,undefined);assert.equal(product.aggregateRating,undefined);
