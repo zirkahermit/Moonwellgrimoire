@@ -1,6 +1,18 @@
 # Agreed Moonwell Grimoire decisions
 
-Treat these as established brand choices. The user's explicit correction on 9 December 2026 takes precedence over alternate assistant-written headlines or earlier recollections.
+Treat these as established brand choices. The latest explicit owner decision takes precedence. The independent-brand decision below was confirmed on 12 December 2026; the exact opening identity approved on 9 December remains in force.
+
+## Independent international brand confirmed on 12 December 2026
+
+The owner chose Moonwell Grimoire as an independent international website, entirely in English. This decision supersedes the intervening proposal to treat Moonwell only as Zirka Hermit's shop or to merge its signup journey into Zirka's English newsletter.
+
+- Moonwell owns its customer journey: English books, future teaching and workshops, its own announcements, subscription choices and customer access.
+- Zirka Hermit's existing website, content, services and Italian and English newsletter journeys remain in their current configuration.
+- Zirka is presented on Moonwell as founder, author and teacher, using the exact approved opening identity below.
+- Use the dedicated Moonwell groups, forms and welcome draft already prepared. Create no duplicate welcome workflow and enrol no existing Zirka contact automatically.
+- Independence concerns the customer-facing brand and audience. Existing hosting, payment and email-management accounts may remain shared internally. This decision does not establish a new legal entity or authorise a new paid subscription.
+- The current public support contact remains contact@zirkahermit.com until a different verified contact is chosen. Do not invent a functioning Moonwell mailbox or change invoice-only private contact information.
+- Future courses, lessons, workshops and readings require completed offers, prices, assets and delivery or booking arrangements before enrolment or purchase is enabled.
 
 ## Exact opening identity
 
@@ -38,7 +50,7 @@ Body supports Mind. Mind prepares spiritual practice. Body is the foundation, Mi
 
 ## Current contact and social accounts
 
-- Email: moonwellgrimoire@gmail.com.
+- Current public support email: contact@zirkahermit.com. A dedicated Moonwell sender/contact requires verification before use.
 - TikTok: https://www.tiktok.com/@moonwellgrimoire, profile name Zirka Hermit. The user reports about 800 followers and is starting live sessions there.
 - Substack: https://substack.com/@moonwellgrimoire.
 - YouTube: https://www.youtube.com/@MoonwellGrimoire.
@@ -61,7 +73,7 @@ Production hosting is active on Cloudflare at https://moonwellgrimoire.com, with
 
 The complete original conversation specifies initial manual activation of YouTube Private access, with its platform limitations to be verified before enrolment. Cloudflare Stream is planned later. No paid lessons have been uploaded or offered for sale.
 
-Checkout, protected paid-PDF fulfilment, Stripe post-payment invoices, signed payment/refund webhooks, order pages, private access recovery, purchase terms and privacy information are implemented. The merchant explicitly requests enabling book purchases now while her accountant handles the outstanding tax registration. Stripe currently collects no VAT; do not claim tax compliance or a completed real payment/invoice/refund test. Private administration, live-offer control and reporting have now been implemented; deployment is verified separately. Paid teaching programmes remain in preparation. See `docs/commerce-activation.md` for current evidence.
+Checkout, protected paid-PDF fulfilment, Stripe post-payment invoices, signed payment/refund webhooks, order pages, private access recovery, purchase terms and privacy information are implemented. The merchant explicitly requests enabling book purchases now while her accountant handles the outstanding tax registration. Tax registrations and effective dates require confirmation. The owner completed an isolated Stripe sandbox payment on 12 December; paid invoice, five original PDFs, recovery in another cookie context and full-refund revocation passed 31 checks with local commerce code. This does not establish live tax compliance, inbox receipt or automatic webhook delivery to the deployed Worker. See docs/sandbox-check.md. Private administration, live-offer control and reporting have now been implemented; deployment is verified separately. Paid teaching programmes remain in preparation. See `docs/commerce-activation.md` for current evidence.
 
 ## Book previews and photography
 

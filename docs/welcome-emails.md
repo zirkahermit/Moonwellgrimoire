@@ -1,5 +1,8 @@
 # Moonwell Grimoire · Welcome emails
 
+Brand direction confirmed 12 December 2026: retain this draft for the independent international Moonwell audience. It is not a replacement for either existing Zirka welcome workflow and must not enrol those subscribers automatically. The private postal lines were removed from all five saved messages; the workflow remains OFF until the form, sender contact and signup checks in docs/email-setup.md are complete.
+
+
 Draft created in MailerLite on 11 December 2026. Automation: https://dashboard.mailerlite.com/automations/206553375807898772. It is OFF. The five test messages were queued only to the verified account owner; delivery to the inbox and the actual delayed sequence have not been verified. No existing audience has been imported or sent a campaign.
 
 The trigger is a confirmed future signup to the dedicated Moonwell newsletter group. Designing and testing the double-opt-in form remains necessary before enabling the sequence. Open tracking and automatic analytics tags are disabled in this draft. Sender identity is verified in the connected account; a brand-domain sender can be configured after separate domain verification.

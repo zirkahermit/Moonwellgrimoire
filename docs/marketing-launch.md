@@ -1,5 +1,10 @@
 # Moonwell Grimoire · Piano operativo di acquisizione e lancio
 
+## Decisione di posizionamento: 12 dicembre 2026
+
+Moonwell è un marchio internazionale indipendente, interamente in inglese. Il percorso editoriale e commerciale qui descritto riguarda i canali Moonwell e i suoi futuri iscritti confermati. Il sito, le newsletter e le comunità esistenti di Zirka restano separati. Zirka rimane la fondatrice, autrice e insegnante che il pubblico incontra su Moonwell. Il calendario resta un piano operativo, non una serie di campagne già programmate o inviate.
+
+
 Versione dell’11 dicembre 2026. Il sito e i cinque PDF sono pubblicati. Questo documento definisce il percorso commerciale e prepara i contenuti; non programma post o campagne e non attiva pubblicità a pagamento.
 
 ## Posizione e promessa concreta

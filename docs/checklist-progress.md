@@ -15,6 +15,12 @@ Questa checklist distingue la consegna di una struttura o di un contenuto dall�
 | Pre-launch Testing | 0 | 8 | 0 |
 | **Totale: 55** | **34** | **20** | **1** |
 
+## Direzione confermata il 12 dicembre 2026
+
+Moonwell Grimoire è un sito e marchio autonomo, rivolto al pubblico internazionale e interamente in inglese. Zirka Hermit mantiene il proprio sito e le newsletter esistenti. Su Moonwell, Zirka compare come fondatrice, autrice e insegnante. Le risorse newsletter Moonwell già preparate restano dedicate ai futuri iscritti confermati di Moonwell; nessun contatto Zirka viene trasferito o iscritto automaticamente. La proposta intermedia di unificare i percorsi di iscrizione non è stata applicata.
+
+Questa scelta di architettura del marchio non cambia i conteggi di completamento sotto riportati e non attiva moduli, invii o programmi ancora in preparazione.
+
 ## Brand Identity
 
 | Attività | Stato | Riscontro e parte residua |

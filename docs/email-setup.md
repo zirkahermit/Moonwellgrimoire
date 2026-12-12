@@ -2,6 +2,12 @@
 
 Updated 12 December 2026. These are dedicated resources in the existing MailerLite account. Existing Zirka lists and automations were left intact.
 
+## Confirmed audience boundary
+
+As of 12 December 2026, Moonwell is an independent English-language brand for international customers. Its dedicated signup and welcome resources are retained for new, confirmed Moonwell subscribers. The proposal to consolidate its subscription journey into Zirka's existing English list was not applied.
+
+Existing Zirka subscribers, workflows, forms and messages remain separate. Sharing the MailerLite account does not merge the audiences. A purchase does not add a buyer to either newsletter. The Moonwell draft remains OFF until its existing activation checklist is complete.
+
 ## Actual state
 
 - Newsletter group: 206520214937928753.
