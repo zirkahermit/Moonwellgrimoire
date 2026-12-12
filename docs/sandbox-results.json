@@ -1,0 +1,154 @@
+{
+  "checkedAt": "2026-12-12T14:21:29.386Z",
+  "completedAt": "2026-12-12T14:22:20.732Z",
+  "sandboxOnly": true,
+  "runtime": "unchanged Worker commerce code in Node with local SQLite and local original PDFs",
+  "result": {
+    "passed": 31,
+    "failed": 0,
+    "automaticLocalWebhookDeliveryObserved": false,
+    "localEventReplay": true
+  },
+  "checks": [
+    {
+      "name": "authoritative_paid_sandbox_session",
+      "passed": true,
+      "total": 6997,
+      "currency": "eur"
+    },
+    {
+      "name": "agreed_five_book_total",
+      "passed": true
+    },
+    {
+      "name": "paid_invoice_generated",
+      "passed": true
+    },
+    {
+      "name": "sandbox_seller_details_only",
+      "passed": true
+    },
+    {
+      "name": "private_recovery_link_on_invoice",
+      "passed": true
+    },
+    {
+      "name": "authentic_stripe_event_replayed_locally",
+      "passed": true,
+      "httpStatus": 200
+    },
+    {
+      "name": "replayed_event_fulfilled_order",
+      "passed": true
+    },
+    {
+      "name": "all_five_purchased_books_authorised",
+      "passed": true
+    },
+    {
+      "name": "invoice_destinations_exposed_safely",
+      "passed": true
+    },
+    {
+      "name": "private_invoice_seller_details_absent_from_order_response",
+      "passed": true
+    },
+    {
+      "name": "original_pdf_science",
+      "passed": true,
+      "bytes": 1254583
+    },
+    {
+      "name": "uncached_pdf_science",
+      "passed": true
+    },
+    {
+      "name": "original_pdf_candles",
+      "passed": true,
+      "bytes": 1974704
+    },
+    {
+      "name": "uncached_pdf_candles",
+      "passed": true
+    },
+    {
+      "name": "original_pdf_kitchen",
+      "passed": true,
+      "bytes": 37514310
+    },
+    {
+      "name": "uncached_pdf_kitchen",
+      "passed": true
+    },
+    {
+      "name": "original_pdf_beauty",
+      "passed": true,
+      "bytes": 1248570
+    },
+    {
+      "name": "uncached_pdf_beauty",
+      "passed": true
+    },
+    {
+      "name": "original_pdf_seven",
+      "passed": true,
+      "bytes": 2515304
+    },
+    {
+      "name": "uncached_pdf_seven",
+      "passed": true
+    },
+    {
+      "name": "copied_download_without_cookie_denied",
+      "passed": true
+    },
+    {
+      "name": "invoice_link_restores_fresh_cookie_context",
+      "passed": true
+    },
+    {
+      "name": "all_five_books_recovered_in_new_context",
+      "passed": true
+    },
+    {
+      "name": "recovered_download_works",
+      "passed": true
+    },
+    {
+      "name": "original_cookie_cannot_use_other_context_download",
+      "passed": true
+    },
+    {
+      "name": "stripe_invoice_pdf_is_downloadable",
+      "passed": true,
+      "bytes": 26809
+    },
+    {
+      "name": "sandbox_refund_succeeded",
+      "passed": true,
+      "status": "succeeded",
+      "amount": 6997
+    },
+    {
+      "name": "existing_download_revoked_after_refund",
+      "passed": true
+    },
+    {
+      "name": "recovered_context_revoked_after_refund",
+      "passed": true
+    },
+    {
+      "name": "invoice_recovery_cannot_reopen_refunded_order",
+      "passed": true
+    },
+    {
+      "name": "local_order_records_full_refund",
+      "passed": true
+    }
+  ],
+  "limits": [
+    "Actual webhook delivery to the deployed Cloudflare Worker is not verified.",
+    "Recovery was checked using separate cookie contexts, not physical devices.",
+    "This isolated sandbox does not verify live merchant tax settings or inbox delivery."
+  ]
+}

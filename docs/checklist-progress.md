@@ -72,10 +72,10 @@ Questa checklist distingue la consegna di una struttura o di un contenuto dall�
 | --- | --- | --- |
 | Dominio e Cloudflare | Realizzato | Worker, archivio privato, D1 e pubblicazione automatica. |
 | Sito responsive | Realizzato | Layout responsive; campioni controllati a 320/390/768/1440 px. |
-| Stripe | Realizzato | Checkout, prezzi, fatture e webhook collegati. La prova completa e la verifica fiscale rimangono distinte. |
+| Stripe | Realizzato | Checkout, prezzi, fatture e webhook collegati. Pagamento, fattura e rimborso verificati in sandbox con il codice locale; prova sul Worker pubblicato e verifica fiscale ancora distinte. |
 | Carrello | Realizzato | Selezione persistente e totali. |
 | Bundle e codici | Realizzato | LIVE10/30/50 alternativi ai bundle, scadenza server, controllo privato e chiusura checkout non pagati. |
-| Consegna protetta PDF | Realizzato | Archiviazione privata, verifica del pagamento e accessi temporanei. Collaudo reale ancora aperto. |
+| Consegna protetta PDF | Realizzato | Archiviazione privata, verifica del pagamento e accessi temporanei. Cinque PDF originali e recupero in nuova sessione verificati con pagamento Stripe in sandbox e codice locale; collaudo del Worker pubblicato ancora aperto. |
 | Email transazionali | Parziale | Configurazione Stripe presente; ricezione effettiva da pagamento completo da verificare. |
 | Dashboard amministrativa | Parziale | Accesso protetto, controllo live e report attivi. Gestione completa di caricamenti, prodotti e clienti resta fuori dal pannello attuale. |
 | Statistiche vendita | Realizzato | Ordini, totali dopo rimborsi registrati e risultati per live. Commissioni non sottratte. |
@@ -89,7 +89,7 @@ Questa checklist distingue la consegna di una struttura o di un contenuto dall�
 | Cookie e consenso | Parziale | Informazioni pubblicate; censimento e verifica completa ancora aperti. |
 | Terms & Conditions | Parziale | Condizioni presenti; verifica complessiva degli obblighi informativi ancora aperta. |
 | Digital Products Licence | Realizzato | Uso personale, lettura, stampa e limiti di redistribuzione descritti. |
-| Refund Policy e recesso | Parziale | Consenso digitale e revoca dopo rimborso completo implementati; prova effettiva e verifica della procedura da chiudere. |
+| Refund Policy e recesso | Parziale | Consenso digitale implementato; rimborso Stripe in sandbox e revoca locale dei download verificati. Collaudo del Worker pubblicato e verifica complessiva della procedura ancora aperti. |
 | IVA e fiscalità internazionale | Parziale | Verifica esterna di registrazioni e decorrenze ancora necessaria. Il checkout abilitato non attesta conformità fiscale. |
 
 ## Pre-launch Testing
@@ -97,17 +97,17 @@ Questa checklist distingue la consegna di una struttura o di un contenuto dall�
 | Attività | Stato | Riscontro e parte residua |
 | --- | --- | --- |
 | Desktop, tablet e mobile | Parziale | Campioni headless controllati; dispositivi fisici e più browser ancora da collaudare. |
-| Pagamenti | Parziale | Test simulati passati e checkout abilitato. Pagamento completo in sandbox non concluso. |
+| Pagamenti | Parziale | Pagamento carta Stripe in sandbox completato e rimborsato; 31 controlli di integrazione con il codice locale passati. Percorso sul Worker pubblicato ancora da collaudare. |
 | Combinazioni di sconto | Parziale | 31 selezioni per tre codici, scadenze e race condition coperti con Stripe simulato; verifica Stripe completa ancora aperta. |
-| Consegna libri | Parziale | Test di protezione e recupero passati. Prova dopo pagamento Stripe concluso da completare. |
-| Email automatiche | Parziale | Cinque prove owner-only accodate; ricezione, fattura e signup completo non confermati. |
+| Consegna libri | Parziale | Cinque download confrontati con gli originali dopo pagamento Stripe in sandbox; recupero e revoca dopo rimborso passati nel codice locale. Prova sul Worker pubblicato ancora aperta. |
+| Email automatiche | Parziale | Cinque prove owner-only accodate; fattura PDF generata e scaricata in sandbox. Ricezione in inbox, configurazione del mittente e signup completo non confermati. |
 | Sicurezza | Parziale | Autenticazione, origini, firme, revoca e protezione file testati; non è un audit completo. |
 | Accessibilità e performance | Parziale | Axe e controlli geometrici eseguiti su campioni; correzioni ARIA e verifiche residue documentate. |
 | Verifica finale | Parziale | Pubblicazioni controllate tramite CI; chiusura integrale subordinata ai punti residui. |
 
 ## Punti che richiedono la prossima verifica
 
-1. Concludere il pagamento Stripe in sandbox, verificare la fattura e l’accesso da un nuovo browser, poi il rimborso. Il 12 dicembre sono stati creati catalogo e checkout isolati, con dati fittizi, e sono passati 38 test locali. Il checkout dei cinque libri mostra €69,97 ed è ancora non pagato. Il clic finale richiede il passaggio al proprietario dopo il blocco della revisione automatica. Dettagli in docs/sandbox-check.md.
+1. Il pagamento Stripe in sandbox da €69,97 è stato completato dal proprietario. Fattura, cinque PDF, recupero in una nuova sessione e rimborso con revoca verificati con il codice locale: 31 controlli passati. Restano la consegna automatica del webhook al Worker pubblicato, il percorso del browser su quel Worker e la ricezione delle email. Il replay locale di un evento autentico Stripe è documentato separatamente dalla consegna automatica in docs/sandbox-check.md.
 2. Completare i moduli MailerLite e il percorso di conferma. L’indirizzo privato è stato rimosso dai cinque messaggi; resta da soddisfare il requisito postale del fornitore rispettando la riservatezza del proprietario. La nuova automazione resta OFF.
 3. Chiudere le verifiche fiscali e legali esterne, i controlli manuali di accessibilità e il collaudo su dispositivi reali.
 4. Concludere ricerca marchi e prenotazione degli altri canali. Le copertine sono pronte; l’upload ai profili non è stato eseguito.

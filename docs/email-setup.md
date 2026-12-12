@@ -88,7 +88,7 @@ Provider requirement: https://www.mailerlite.com/help/drag-and-drop-editor. Sign
 
 ## Transactional and post-purchase email
 
-Stripe invoice and access-link configuration exists. A completed Stripe sandbox payment, received invoice, PDF delivery on another device and full-refund revocation still need an end-to-end test.
+The owner completed an isolated Stripe sandbox Checkout payment on 12 December. A paid invoice PDF was generated and downloaded; all five original books, invoice-link recovery in a fresh cookie context and full-refund revocation passed with the unchanged local commerce code. Actual inbox receipt, live merchant template settings, physical devices and deployed-Worker webhook delivery remain unverified. A locally replayed authentic Stripe event is documented separately in docs/sandbox-check.md.
 
 The Worker stores pseudonymous buyer access, not raw customer email addresses. It has no MailerLite API credential. A future purchase-driven integration needs an explicit service-email route and a separate record of any marketing consent. Do not add all purchasers to the newsletter merely because they paid.
 

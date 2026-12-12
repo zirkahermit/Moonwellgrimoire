@@ -19,7 +19,7 @@ Updated 12 December 2026.
 
 - Automated accessibility checks are a partial audit. Gradient text contrast produced manual-review items. Real keyboard interaction, screen-reader checks, physical devices and cross-browser testing remain open.
 - The timing values from headless page loads are measurements of those runs only, not Lighthouse scores or Core Web Vitals certification.
-- A full Stripe sandbox payment, invoice receipt, protected download on another device and refund test remains unfinished. The local workspace became available on 12 December. An isolated Stripe sandbox and a five-book Checkout Session were prepared; the final test-payment click was blocked by automatic review and requires owner handoff. No completed payment or received email is claimed. See docs/sandbox-check.md.
+- The owner completed the isolated Stripe sandbox payment on 12 December. The API confirmed complete/paid with livemode false and a paid invoice. The local commerce integration passed 31 checks, including all five original PDFs, invoice-link recovery in another cookie context and a successful full test refund with access revocation. Physical-device, deployed-Worker webhook delivery and inbox receipt remain unverified. See docs/sandbox-check.md.
 - The owner-only MailerLite test queue returned success for five draft messages. Inbox receipt has not been confirmed.
 - New MailerLite welcome automation remains OFF. On 12 December the private address was removed from all five drafts and the saved messages were verified. The provider postal-address requirement and signup tests remain unresolved; the private address must not be restored or sent to subscribers.
 - The three new forms remain empty/inactive; the browser sign-in for editing them was not completed. The 21 programme groups exist and are empty.
@@ -39,7 +39,11 @@ Deploying the owner dashboard does not activate a promotion. Live offers begin o
 
 ## Local follow-up on 12 December
 
-- The existing production build completed locally. All 38 tests outside the Cloudflare runtime test passed.
+- The current production build completed locally. All 38 tests outside the Cloudflare runtime test passed.
 - A full local test run and a Miniflare QA server were stopped by automatic review because of an unexpected workers.cloudflare.com connection with an unverified payload. They were not retried through another wrapper.
-- A safer test harness uses the unchanged commerce Worker code in Node, a local SQLite adapter, local original PDFs and a real isolated Stripe sandbox. It loads no Cloudflare client or runtime. This does not replace a Cloudflare deployment test.
-- The sandbox Checkout page visibly states that no real payments are processed, lists the five books and shows the agreed €69.97 bundle total. It contains only fictional buyer data and Stripe's documented test card. The session remains open/unpaid pending the owner click.
+- A safer integration harness used the unchanged commerce Worker code in Node, local SQLite, local original PDFs and an isolated Stripe sandbox. It loaded no Cloudflare client or runtime.
+- The owner manually completed the five-book Checkout payment. Stripe confirmed EUR 69.97 paid, with no live funds moved.
+- All 31 integration checks passed. The generated one-page invoice PDF was downloaded, text-checked and visually reviewed; all five book names, the agreed total and the private recovery instructions were readable.
+- No automatic completion webhook reached the local listener. An authentic checkout.session.completed event was retrieved through Stripe's API, signed with a local test secret and replayed into the local handler. The handler re-read authoritative Stripe state before fulfilling the order. This replay is not evidence of actual HTTP delivery to the deployed Worker.
+- Full sandbox refund succeeded and both the existing download and invoice-link recovery were denied afterward. No production customer, payment, bucket or database was changed.
+- The result does not verify live merchant invoice branding, tax registrations, automatic email delivery, physical devices or the complete browser journey on Cloudflare.
