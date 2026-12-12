@@ -4,7 +4,7 @@ import {activePromotion,publicPromotion,promotionQuote,validPromotion,rows} from
 export const APP_ID = 'moonwell_grimoire';
 export const CATALOG_VERSION = '2026-12-12';
 export const DOWNLOAD_LIFETIME = 15 * 60;
-export const TERMS_VERSION = '2026-12-10';
+export const TERMS_VERSION = '2026-12-12';
 const INTEGRATION_IDENTIFIER = 'moonwell_grimoire_qmjnzvtr';
 const BUYER_COOKIE = '__Host-mw_buyer';
 const BUYER_LIFETIME = 30 * 24 * 60 * 60;
