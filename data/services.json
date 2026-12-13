@@ -1,0 +1,93 @@
+[
+  {
+    "id": "tarot", "title": "Tarot Reading", "group": "readings", "bookingValue": "Tarot Reading",
+    "imageAlt": "Illustrative tarot reading with three cards laid out on a dark workbench",
+    "description": "Bring the question you keep turning over. We’ll read the cards together, look at the patterns in your situation and explore the choices in front of you, with time to ask about what comes up.",
+    "preparation": "Bring a question or an area of your life you want to explore."
+  },
+  {
+    "id": "oracle", "title": "Oracle Card Reading", "group": "readings", "bookingValue": "Oracle Card Reading",
+    "imageAlt": "Illustrative botanical oracle cards with a fern and amethyst on black linen",
+    "description": "Choose a subject, or arrive ready to see what the cards bring into focus. We’ll work with their images and messages, connecting the reading to your own experiences and the questions that matter to you.",
+    "preparation": "Choose a theme, or begin with an open reading."
+  },
+  {
+    "id": "akashic", "title": "Akashic Records Reading", "group": "readings", "bookingValue": "Akashic Records Reading",
+    "imageAlt": "Illustrative open book, brass key and quartz in soft window light",
+    "description": "Explore a question through the spiritual framework of the Akashic Records. We’ll reflect on recurring themes, relationships and your sense of direction, with space to discuss the meanings that emerge for you.",
+    "preparation": "Bring one or two questions about your present path."
+  },
+  {
+    "id": "past-lives", "title": "Past-Life Exploration", "group": "readings", "bookingValue": "Past-Life Exploration",
+    "imageAlt": "Illustrative antique mirror, journal and key evoking memory and reflection",
+    "description": "A spiritual exploration of the stories, images and themes you associate with past lives. We’ll consider their symbolic meaning and how they relate to your life today. Your own interpretation stays at the centre of the conversation.",
+    "preparation": "Bring a recurring theme, image or question you would like to explore."
+  },
+  {
+    "id": "birth-chart", "title": "Birth Chart Reading", "group": "readings", "bookingValue": "Birth Chart Reading",
+    "imageAlt": "Illustrative astrology chart and brass astrolabe on a dark desk",
+    "description": "Get to know the planets, houses and aspects in your birth chart. We’ll use astrology as a symbolic language to explore your character, relationships and recurring themes, concentrating on the areas you want to understand.",
+    "preparation": "Share your birth date, time if known, and birth town and country. An unknown birth time limits the houses and Ascendant we can discuss."
+  },
+  {
+    "id": "destiny-matrix", "title": "Matrix of Destiny", "group": "readings", "bookingValue": "Matrix of Destiny",
+    "imageAlt": "Illustrative notebook diagram with archetypal cards and a pencil",
+    "description": "Explore a symbolic map drawn from your birth date and the 22 tarot archetypes. We’ll discuss the qualities, tensions and repeating themes in your Matrix, and relate them to the experiences you bring to the session.",
+    "preparation": "Share your full date of birth when you book."
+  },
+  {
+    "id": "numerology", "title": "Numerology Reading", "group": "readings", "bookingValue": "Numerology Reading",
+    "imageAlt": "Illustrative hands working through handwritten numbers in a personal notebook",
+    "description": "Discover the numbers associated with your name and birth date. We’ll look at their traditional symbolic meanings, explore the themes they suggest and connect the reading to your questions about your life and direction.",
+    "preparation": "Share your date of birth and full birth name."
+  },
+  {
+    "id": "reiki", "title": "Reiki", "group": "wellbeing", "bookingValue": "Reiki",
+    "imageAlt": "Illustrative remote Reiki setting with relaxed hands and a soft blanket",
+    "description": "Settle into a comfortable place at home for a remote Reiki session. We’ll begin with a short conversation, make room for quiet rest within this spiritual practice, and leave time to talk about your experience afterwards.",
+    "preparation": "Have a comfortable place to sit or lie down, with a blanket nearby."
+  },
+  {
+    "id": "thetahealing", "title": "ThetaHealing", "group": "wellbeing", "bookingValue": "ThetaHealing",
+    "imageAlt": "Illustrative hands resting over a journal during quiet spiritual reflection",
+    "description": "Bring a belief or familiar inner story you want to examine. Through conversation and guided spiritual visualisation, we’ll explore what that belief means to you and the intentions you want to bring into your everyday life.",
+    "preparation": "Choose a belief, recurring thought or personal intention to explore."
+  },
+  {
+    "id": "meditation", "title": "Guided Meditation", "group": "wellbeing", "bookingValue": "Guided Meditation",
+    "imageAlt": "Illustrative seated meditation beside a softly lit window",
+    "description": "Take an hour to slow down and practise with guidance. We’ll choose a focus together, such as grounding, breath awareness or visualisation, then move through a meditation with room to settle in and reflect afterwards.",
+    "preparation": "Find a quiet space and a supported, comfortable sitting position."
+  },
+  {
+    "id": "somatic", "title": "Somatic Healing", "group": "wellbeing", "bookingValue": "Somatic Healing",
+    "imageAlt": "Illustrative gentle seated body-awareness movement in natural light",
+    "description": "Explore gentle body awareness through small movements, contact with the chair or floor, and noticing physical sensations. You choose your pace and range of movement as we practise bringing attention to the body in the present moment.",
+    "preparation": "Wear comfortable clothes and allow a little room around your chair."
+  },
+  {
+    "id": "chakras", "title": "Seven-Chakra Balancing", "group": "wellbeing", "bookingValue": "Seven-Chakra Balancing",
+    "imageAlt": "Illustrative seven coloured stones beside a brass bowl on black linen",
+    "description": "Work through the seven chakras as a spiritual map for reflection and meditation. We’ll explore the themes of each centre, from grounding to expression, using guided attention and visualisation within the chakra tradition.",
+    "preparation": "Settle somewhere quiet where you can sit or lie down comfortably."
+  },
+  {
+    "id": "breathwork", "title": "Breathwork", "group": "wellbeing", "bookingValue": "Breathwork",
+    "imageAlt": "Illustrative relaxed hands resting around the ribs during gentle breathing",
+    "description": "Spend time with your breath through gentle, unforced exercises. We’ll notice your natural rhythm and practise comfortable breathing together, with pauses whenever you need them and time to reflect on the practice afterwards.",
+    "preparation": "Choose a comfortable seat and clothes that allow easy breathing."
+  },
+  {
+    "id": "rituals", "title": "Ritual Work", "group": "rituals",
+    "imageAlt": "Illustrative ritual tray with a candle, water, salt and rosemary",
+    "description": "Bring an intention you want to work with. We’ll discuss your situation, prepare a focused spiritual working and carry out the chosen ritual together online. For a negativity and blockage reading, the hour centres on divination and reflection.",
+    "preparation": "Choose one focus below. We’ll agree any simple materials in advance; an open flame is optional.",
+    "options": [
+      {"title": "Protection", "bookingValue": "Protection Ritual", "description": "A ritual focused on personal boundaries and spiritual protection."},
+      {"title": "Banishing", "bookingValue": "Banishing Ritual", "description": "A working centred on release, closure and what you intend to leave behind."},
+      {"title": "Attraction", "bookingValue": "Attraction Ritual", "description": "A ritual for an intention you want to welcome and the actions you can take towards it."},
+      {"title": "Purification", "bookingValue": "Purification Ritual", "description": "A spiritual cleansing working for a fresh beginning in your personal practice."},
+      {"title": "Negativity & Blockage Reading", "bookingValue": "Negativity & Blockage Reading", "description": "A divinatory exploration of what feels heavy or stuck, interpreted within a spiritual framework."}
+    ]
+  }
+]

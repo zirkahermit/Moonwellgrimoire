@@ -1,0 +1,14 @@
+{
+  "title": "Moonwell Grimoire · Private Session",
+  "bookingUrl": "https://cal.com/zirka-hermit/moonwell-private-session",
+  "eventTypeId": 8270854,
+  "durationMinutes": 60,
+  "priceCents": 4900,
+  "currency": "EUR",
+  "language": "English",
+  "location": "Google Meet",
+  "serviceField": "service",
+  "minimumNoticeDays": 18,
+  "afterBufferMinutes": 90,
+  "maximumBookingsPerDay": 3
+}
