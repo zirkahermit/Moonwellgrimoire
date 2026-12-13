@@ -48,7 +48,7 @@ test('the compiled Worker checks a payment and serves a private PDF in the Cloud
             id: 'cs_test_cloudflareruntime', object: 'checkout.session', mode: 'payment', currency: 'eur', livemode: false,
             status: 'open', payment_status: 'unpaid', amount_total: 1997, amount_subtotal: 1997,
             client_reference_id: params.get('client_reference_id'),
-            invoice_creation: {enabled: true},
+            invoice_creation: {enabled: true},customer_details:{email:'runtime-buyer@example.invalid'},
             metadata: Object.fromEntries(['app', 'order_id', 'catalog_version'].map(key => [key, params.get(`metadata[${key}]`)])),
             url: 'https://checkout.stripe.com/c/pay/cs_test_cloudflareruntime',
             line_items: {has_more: false, data: [{quantity: 1, price: {id: 'price_science', currency: 'eur', unit_amount: 1997}}]},
@@ -61,13 +61,14 @@ test('the compiled Worker checks a payment and serves a private PDF in the Cloud
   });
   t.after(() => mf.dispose());
   const db = await mf.getD1Database('DB');
-  for(const name of ['0001_orders.sql','0002_order_access.sql'])await db.exec(readFileSync(`migrations/${name}`, 'utf8').replaceAll('\n', ' '));
+  for(const name of ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql','0004_session_gifts.sql','0005_welcome_gifts.sql'])await db.exec(readFileSync(`migrations/${name}`, 'utf8').replace(/--[^\n]*/g,'').replaceAll('\n', ' '));
   const bucket = await mf.getR2Bucket('BOOK_FILES');
   await bucket.put('books/science.pdf', '%PDF-1.7\nPrivate runtime test book');
+  await bucket.put('gifts/Moonwell-Grimoire-Magical-Calendar-2027.pdf','%PDF-1.7\nPrivate runtime welcome gift');
   const config = await mf.dispatchFetch(`${origin}/api/shop-config`);
-  assert.deepEqual(await config.json(), {checkoutEnabled: true, livePromotion: null, termsVersion:'2026-12-13'});
+  assert.deepEqual(await config.json(), {checkoutEnabled: true, livePromotion: null, termsVersion:'2026-12-13.2'});
   const cookie = config.headers.get('Set-Cookie').split(';')[0];
-  const checkout = await mf.dispatchFetch(`${origin}/api/checkout`, {method: 'POST', headers: {Cookie: cookie, Origin: origin, 'Content-Type': 'application/json'}, body: JSON.stringify({books: ['science'], requestId: crypto.randomUUID(),digitalConsent:true,termsVersion:'2026-12-13'})});
+  const checkout = await mf.dispatchFetch(`${origin}/api/checkout`, {method: 'POST', headers: {Cookie: cookie, Origin: origin, 'Content-Type': 'application/json'}, body: JSON.stringify({books: ['science'], requestId: crypto.randomUUID(),digitalConsent:true,termsVersion:'2026-12-13.2'})});
   assert.equal(checkout.status, 200); assert.equal((await checkout.json()).url, session.url);
   session.status = 'complete'; session.payment_status = 'paid';
   session.payment_intent.status = 'succeeded';
@@ -79,6 +80,9 @@ test('the compiled Worker checks a payment and serves a private PDF in the Cloud
   assert.equal(webhook.status, 200);
   const status = await mf.dispatchFetch(`${origin}/api/orders?session_id=${session.id}`, {headers: {Cookie: cookie}});
   assert.equal(status.status, 200); const order = await status.json(); assert.equal(order.state, 'paid');
+  assert.equal(order.giftStatus,'first_purchase');assert.equal(order.gifts.length,3);
+  const gift=await mf.dispatchFetch(`${origin}${order.gifts[0].url}`,{headers:{Cookie:cookie}});
+  assert.equal(gift.status,200);assert.equal(await gift.text(),'%PDF-1.7\nPrivate runtime welcome gift');
   const download = await mf.dispatchFetch(`${origin}${order.books[0].url}`, {headers: {Cookie: cookie}});
   assert.equal(download.status, 200); assert.equal(await download.text(), '%PDF-1.7\nPrivate runtime test book');
   assert.equal(download.headers.get('Cache-Control'), 'private, no-store');
@@ -90,6 +94,7 @@ test('the compiled Worker checks a payment and serves a private PDF in the Cloud
   const restoredOrder=await mf.dispatchFetch(`${origin}/api/orders?session_id=${session.id}`,{headers:{Cookie:restoredCookie}});
   assert.equal(restoredOrder.status,200);assert.equal((await restoredOrder.json()).books.length,1);
   session.payment_intent.latest_charge.refunded = true;
+  assert.equal((await mf.dispatchFetch(`${origin}${order.gifts[0].url}`, {headers: {Cookie: cookie}})).status,403);
   assert.equal((await mf.dispatchFetch(`${origin}${order.books[0].url}`, {headers: {Cookie: cookie}})).status, 403);
   assert.equal((await db.prepare('SELECT state FROM orders').first()).state, 'refunded');
   assert.ok(calls >= 5);

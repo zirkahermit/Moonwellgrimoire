@@ -1,11 +1,12 @@
 import {BOOK_IDS, priceSelection, singlePrice} from '../dist/assets/pricing.mjs';
 import {activePromotion,publicPromotion,promotionQuote,validPromotion,rows} from './promotions.mjs';
 import GIFTS from '../data/gifts.json' with {type: 'json'};
+import {giftCustomerKey,reserveWelcomeGift,welcomeAccess,giftEvent,sessionGiftPayment,paymentTime} from './gift-ledger.mjs';
 
 export const APP_ID = 'moonwell_grimoire';
 export const CATALOG_VERSION = '2026-12-12';
 export const DOWNLOAD_LIFETIME = 15 * 60;
-export const TERMS_VERSION = '2026-12-13';
+export const TERMS_VERSION = '2026-12-13.2';
 const INTEGRATION_IDENTIFIER = 'moonwell_grimoire_qmjnzvtr';
 const BUYER_COOKIE = '__Host-mw_buyer';
 const BUYER_LIFETIME = 30 * 24 * 60 * 60;
@@ -181,7 +182,7 @@ export async function beginCheckout(request, env, stripe, now) {
       {name: 'Organisation number', value: env.INVOICE_ORGANISATION_NUMBER},
     ]} : {}),
     metadata: {...params.metadata},
-    footer: `Access your purchased books on any device: ${accessUrl}\nIncluded at no extra cost on the same order page: Magical Calendar 2027, Seven Chakra Workbook and Grimoire Reference Sheets. Keep this private link with your invoice. You requested immediate digital delivery and acknowledged that your withdrawal right ends when delivery begins. Terms: ${env.PUBLIC_ORIGIN}/terms/ (version ${TERMS_VERSION}). Seller address: ${env.INVOICE_SELLER_ADDRESS}. Telephone: ${env.INVOICE_SELLER_PHONE}. Support: ${env.INVOICE_CONTACT_EMAIL || 'contact@zirkahermit.com'}`,
+    footer: `Access your purchased books on any device: ${accessUrl}\nYour first Moonwell purchase includes the Magical Calendar 2027, Seven Chakra Workbook and Grimoire Reference Sheets at no extra cost, once per customer across all purchase types. Returning customers keep access to their existing welcome pack. Use the same payment email. Keep this private link with your invoice. You requested immediate digital delivery and acknowledged that your withdrawal right ends when delivery begins. Terms: ${env.PUBLIC_ORIGIN}/terms/ (version ${TERMS_VERSION}). Seller address: ${env.INVOICE_SELLER_ADDRESS}. Telephone: ${env.INVOICE_SELLER_PHONE}. Support: ${env.INVOICE_CONTACT_EMAIL || 'contact@zirkahermit.com'}`,
     rendering_options: {amount_tax_display: 'include_inclusive_tax'},
     ...(taxIds.length ? {account_tax_ids: taxIds} : {}),
   }};
@@ -258,7 +259,16 @@ export async function reconcileOrder(order, env, stripe, now, eventId = null) {
   if(env.COMMERCE_PORTAL_ENABLED==='true')statements.push(env.DB.prepare('UPDATE orders SET refunded_cents=MAX(refunded_cents,?) WHERE id=?').bind(refunded?order.expected_cents:Math.min(order.expected_cents,Math.max(0,Number(charge?.amount_refunded)||0)),order.id));
   if (eventId) statements.push(env.DB.prepare('INSERT INTO stripe_events (id, order_id, processed_at) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING').bind(eventId, order.id, now));
   await env.DB.batch(statements);
-  const saved = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(order.id).first();
+  let saved = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(order.id).first();
+  if(saved.state==='paid'){
+    const customerHash=saved.gift_customer_hash||await giftCustomerKey(session.customer_details?.email||session.invoice?.customer_email,env);
+    if(customerHash){
+      await env.DB.prepare('UPDATE orders SET gift_customer_hash=COALESCE(gift_customer_hash,?) WHERE id=?').bind(customerHash,order.id).run();
+      const award=await reserveWelcomeGift(env,{customerHash,kind:'order',reference:order.id,paymentIntent,paidAt:paymentTime(charge?.created,now)},now);
+      if(award)await welcomeAccess(env,customerHash,saved.buyer_hash,now);
+      saved={...saved,gift_customer_hash:customerHash};
+    }
+  }
   return {...saved, invoiceUrl: invoiceLink(session.invoice?.hosted_invoice_url), invoicePdfUrl: invoiceLink(session.invoice?.invoice_pdf)};
 }
 
@@ -341,15 +351,24 @@ export async function orderStatus(request, env, stripe, now) {
   if (!await authorizedOrder(order, customer, env)) throw new HttpError(404, 'order_not_found');
   order = await reconcileOrder(order, env, stripe, now);
   const books = [];
+  let giftStatus=null,gifts=[];
   if (order.state === 'paid') {
     const c = catalog(env);
     for (const book of JSON.parse(order.book_ids)) {
       const token = await signToken({kind: 'download', order: order.id, buyer: customer.hash, book, exp: now + DOWNLOAD_LIFETIME}, env.DOWNLOAD_SIGNING_SECRET);
       books.push({id: book, title: c[book].title, url: `/api/download/${book}?token=${token}`});
     }
+    if(order.gift_customer_hash){
+      const award=await env.DB.prepare('SELECT * FROM welcome_gift_awards WHERE customer_hash=?').bind(order.gift_customer_hash).first();
+      if(award){
+        await welcomeAccess(env,order.gift_customer_hash,customer.hash,now);
+        giftStatus=award.qualifying_kind==='order'&&award.qualifying_reference===order.id?'first_purchase':'already_unlocked';
+        if(giftStatus==='first_purchase')gifts=await giftLinks('welcome',order.gift_customer_hash,customer.hash,env,now);
+      }else giftStatus='pending_details';
+    }else giftStatus='pending_details';
   }
   return json({state: order.state, total: order.expected_cents, books,
-    gifts: order.state === 'paid' ? await giftLinks('order',order.id,customer.hash,env,now) : [],
+    gifts,giftStatus,
     ...(order.state === 'paid' ? {invoiceUrl: order.invoiceUrl, invoicePdfUrl: order.invoicePdfUrl, accessUrl: await orderAccessUrl(order.id, env)} : {})});
 }
 
@@ -371,7 +390,7 @@ export async function customerLibrary(request,env,stripe,now) {
     const response=await orderStatus(new Request(`${env.PUBLIC_ORIGIN}/api/orders?session_id=${encodeURIComponent(order.stripe_session_id)}`,{headers:request.headers}),env,stripe,now);
     orders.push({id:order.id,createdAt:order.created_at,...await response.json()});
   }
-  return json({orders,nextCursor:list.length===10?`${list.at(-1).created_at}.${list.at(-1).id}`:null});
+  return json({orders,welcomeGifts:await browserWelcomeGifts(customer.hash,env,stripe,now),nextCursor:list.length===10?`${list.at(-1).created_at}.${list.at(-1).id}`:null});
 }
 
 export async function downloadBook(request, env, stripe, now) {
@@ -402,7 +421,7 @@ export async function downloadBook(request, env, stripe, now) {
 export async function giftLinks(source,reference,buyerHash,env,now) {
   return Promise.all(GIFTS.map(async gift=>{
     const token=await signToken({kind:'gift',source,reference,buyer:buyerHash,gift:gift.id,exp:now+DOWNLOAD_LIFETIME},env.DOWNLOAD_SIGNING_SECRET);
-    return {id:gift.id,title:gift.title,pages:gift.pages,url:`/api/${source==='order'?'gifts':'session-gift'}/${gift.id}?token=${token}`};
+    return {id:gift.id,title:gift.title,pages:gift.pages,url:`/api/gifts/${gift.id}?token=${token}`};
   }));
 }
 
@@ -420,14 +439,41 @@ export async function giftFile(request,env,giftId) {
 
 export async function downloadGift(request,env,stripe,now) {
   if(!configured(env))throw new HttpError(503,'shop_unavailable');
-  const url=new URL(request.url),gift=url.pathname.slice('/api/gifts/'.length);
+  const url=new URL(request.url),gift=url.pathname.match(/^\/api\/(?:gifts|session-gift)\/([a-z0-9-]+)$/)?.[1];
   if(!GIFTS.some(g=>g.id===gift))throw new HttpError(404,'gift_not_found');
   const customer=await buyer(request,env,now);
   const token=await verifyToken(url.searchParams.get('token'),env.DOWNLOAD_SIGNING_SECRET,now);
-  if(token.kind!=='gift'||token.source!=='order'||token.gift!==gift||token.buyer!==customer.hash)throw new HttpError(403,'invalid_access');
-  let order=await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(token.reference).first();
-  if(!await authorizedOrder(order,customer,env)||order.state!=='paid')throw new HttpError(403,'download_unavailable');
-  order=await reconcileOrder(order,env,stripe,now);
-  if(order.state!=='paid')throw new HttpError(403,'download_unavailable');
+  if(token.kind!=='gift'||token.source!=='welcome'||token.gift!==gift||token.buyer!==customer.hash)throw new HttpError(403,'invalid_access');
+  const access=await env.DB.prepare('SELECT customer_hash FROM welcome_gift_access WHERE customer_hash=? AND buyer_hash=?').bind(token.reference,customer.hash).first();
+  if(!access||!await paidWelcomeAward(token.reference,env,stripe,now))throw new HttpError(403,'download_unavailable');
   return giftFile(request,env,gift);
+}
+
+export async function paidWelcomeAward(customerHash,env,stripe,now){
+  const award=await env.DB.prepare('SELECT * FROM welcome_gift_awards WHERE customer_hash=?').bind(customerHash).first();
+  if(!award)return null;
+  if(award.qualifying_kind==='order'){
+    let order=await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(award.qualifying_reference).first();
+    if(!order||order.gift_customer_hash!==customerHash)return null;
+    order=await reconcileOrder(order,env,stripe,now);
+    return order.state==='paid'?award:null;
+  }
+  const row=await env.DB.prepare('SELECT * FROM session_gifts WHERE uid_hash=?').bind(award.qualifying_reference).first();
+  const event=giftEvent(row?.event_type_id);
+  if(!row||row.customer_hash!==customerHash||row.state!=='paid'||event?.kind!==award.qualifying_kind)return null;
+  const checked=await sessionGiftPayment(stripe,row.payment_intent_id,env,event);
+  if(checked.state==='refunded')await env.DB.prepare("UPDATE session_gifts SET state='refunded',verified_at=? WHERE uid_hash=?").bind(now,row.uid_hash).run();
+  return checked.state==='paid'?award:null;
+}
+
+async function browserWelcomeGifts(buyerHash,env,stripe,now){
+  const awards=await rows(env.DB.prepare('SELECT a.customer_hash FROM welcome_gift_awards a JOIN welcome_gift_access x ON x.customer_hash=a.customer_hash WHERE x.buyer_hash=? ORDER BY a.paid_at LIMIT 10').bind(buyerHash));
+  for(const award of awards)if(await paidWelcomeAward(award.customer_hash,env,stripe,now))return giftLinks('welcome',award.customer_hash,buyerHash,env,now);
+  return [];
+}
+
+export async function customerGifts(request,env,stripe,now){
+  if(!configured(env))throw new HttpError(503,'shop_unavailable');
+  let customer;try{customer=await buyer(request,env,now);}catch{return json({gifts:[]});}
+  return json({gifts:await browserWelcomeGifts(customer.hash,env,stripe,now)});
 }

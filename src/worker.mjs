@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import {HttpError, beginCheckout, configured, downloadBook, downloadGift, exchangeOrderAccess, json, orderStatus, shopConfig, webhook,customerLibrary} from './commerce.mjs';
+import {HttpError, beginCheckout, configured, downloadBook, downloadGift, exchangeOrderAccess, json, orderStatus, shopConfig, webhook,customerLibrary,customerGifts} from './commerce.mjs';
 import {calGiftWebhook,sessionGiftAccess,downloadSessionGift} from './session-gifts.mjs';
 import {requireAdmin,dashboard} from './admin.mjs';
 import {promotionAdmin,expireDuePromotions} from './promotions.mjs';
@@ -23,6 +23,7 @@ export function createWorker(dependencies = {}) {
         if(url.pathname==='/api/admin/dashboard'&&request.method==='GET')return await dashboard(request,env,now);
         if(url.pathname==='/api/admin/promotions'&&request.method==='POST')return await promotionAdmin(request,env,stripe,now);
         if(url.pathname==='/api/my-library'&&request.method==='GET')return await customerLibrary(request,env,stripe,now);
+        if(url.pathname==='/api/my-gifts'&&request.method==='GET')return await customerGifts(request,env,stripe,now);
         if (url.pathname === '/api/checkout' && request.method === 'POST') return await beginCheckout(request, env, stripe, now);
         if (url.pathname === '/api/order-access' && request.method === 'POST') return await exchangeOrderAccess(request, env, stripe, now);
         if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await webhook(request, env, stripe, now, Stripe.createSubtleCryptoProvider());

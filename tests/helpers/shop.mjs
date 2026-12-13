@@ -7,7 +7,7 @@ import {TERMS_VERSION} from '../../src/commerce.mjs';
 import {BOOK_IDS, priceSelection, singlePrice} from '../../dist/assets/pricing.mjs';
 
 const ORIGIN = 'https://moonwellgrimoire.com';
-const schema = ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql','0004_session_gifts.sql'].map(name=>readFileSync(new URL(`../../migrations/${name}`, import.meta.url), 'utf8')).join('\n');
+const schema = ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql','0004_session_gifts.sql','0005_welcome_gifts.sql'].map(name=>readFileSync(new URL(`../../migrations/${name}`, import.meta.url), 'utf8')).join('\n');
 
 // Execute the actual migration and production SQL against SQLite, with D1's binding interface.
 function database() {
@@ -86,6 +86,7 @@ export function setup() {
           id, mode: 'payment', status: 'open', payment_status: 'unpaid', livemode: false, currency: 'eur',
           client_reference_id: params.client_reference_id, metadata: {...params.metadata},
           invoice_creation: {enabled: params.invoice_creation.enabled},
+          customer_details: {email: `customer${counter}@example.invalid`},
           amount_subtotal: subtotal, amount_total: subtotal - discount,
           url: `https://checkout.stripe.com/c/pay/${id}`,
           line_items: {has_more: false, data: params.line_items.map(item => ({quantity: item.quantity, price: {id: item.price, currency: 'eur', unit_amount: singlePrice(item.price.slice(6))}}))},
@@ -129,7 +130,7 @@ export function setup() {
   function pay(session) {
     session.status = 'complete'; session.payment_status = 'paid'; session.url = null;
     session.payment_intent.status = 'succeeded';
-    session.payment_intent.latest_charge = {id: 'ch_mock', amount: session.amount_total, amount_refunded: 0, refunded: false};
+    session.payment_intent.latest_charge = {id: 'ch_mock', amount: session.amount_total, amount_refunded: 0, refunded: false, created: Math.floor(clock/1000)};
   }
   async function event(session, type = 'checkout.session.completed', id = `evt_${crypto.randomUUID()}`, object = session) {
     const payload = JSON.stringify({id, object: 'event', livemode: false, type, data: {object}});

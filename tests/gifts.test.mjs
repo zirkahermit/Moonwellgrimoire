@@ -15,7 +15,7 @@ function calEvent(overrides={}){return {triggerEvent:'BOOKING_PAID',createdAt:ne
 async function calWebhook(h,event,signature){const body=JSON.stringify(event);return h.call('/api/cal/webhook',{method:'POST',body:event,headers:{'X-Cal-Signature-256':signature||createHmac('sha256',h.env.CAL_WEBHOOK_SECRET).update(body).digest('hex')}});}
 function access(h,uid=UID,cookie){return h.call('/api/session-gifts',{method:'POST',cookie,body:{uid}});}
 
-test('every paid collection selection receives the same three gifts without changing its invoice total',async t=>{
+test('each new customer receives the same three first-purchase gifts without changing its invoice total',async t=>{
   const h=setup();t.after(()=>h.DB.sql.close());
   for(const ids of [['science'],['hecate'],['hecate','selene','artemis'],['science','candles','seven'],['science','hecate']]){
     const p=await h.checkout(ids),amount=p.session.amount_total;h.pay(p.session);

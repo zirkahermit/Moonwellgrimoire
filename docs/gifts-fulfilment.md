@@ -1,7 +1,8 @@
 # Complimentary English resources · 13 December 2026
 
-Every paid book selection receives the same three resources, with no added Stripe line item or change to the agreed gross price. Estimated standalone values are labelled as publisher estimates, rather than previous selling prices. The customer sees the three items on the order page and in the browser’s recovered order library. The stable private invoice link restores that particular paid order and its gifts.
+The first confirmed paid Moonwell purchase unlocks one welcome pack per customer. The customer is matched across book Checkout and dedicated paid Cal.com events with a purpose-specific HMAC of the normalised payment/booking email. Raw email addresses are discarded after matching. Neither the browser cookie nor the Stripe Customer ID defines first-purchase eligibility: a different browser or another Stripe Customer object cannot issue a second pack for the same email. Paid-book access remains order-specific and never expands from an email match.
 
+The existing book and session prices, bundle rules and live-code scope are unchanged. Gift values remain declared publisher estimates, not former prices. Already awarded resources can be downloaded again. A full refund of the qualifying purchase revokes further gift downloads without deleting the once-only award history.
 | Resource | Pages | Estimated value | Private R2 object |
 | --- | --- | --- | --- |
 | Magical Calendar 2027 | 16 | €9.97 | gifts/Moonwell-Grimoire-Magical-Calendar-2027.pdf |
@@ -10,29 +11,29 @@ Every paid book selection receives the same three resources, with no added Strip
 
 The public repository contains only gift metadata and cover previews. The complete files are private R2 objects and separate Library deliverables. The calendar is adapted from Zirka’s original English 2027 calendar, with astronomical dates checked against the US Naval Observatory and converted to Europe/Rome. It includes no promises of Moonwell community events. The workbook expands the original observation sheet into seven reflection pages and a review. The reference pack contains one source sheet per category, including a lined writing sheet. Original illustration credits and the two Creative Commons photo licences are retained in the PDF. No portraits supplied as reference are used in these files.
 
-## Private book fulfilment
+## Award and access rules
 
-`/api/orders` and `/api/my-library` mint 15-minute gift tokens after the existing authoritative Stripe check. `/api/gifts/{id}` requires the signed buyer cookie, matching paid order ownership, matching gift token and a fresh payment/refund check. A copied URL, a different browser, expired token, unpaid order or full refund cannot download the resource. Paid book routes retain their separate book-membership checks.
+`migrations/0005_welcome_gifts.sql` adds the unique customer award ledger and browser grants. The customer-hash primary key enforces one award atomically across purchase types. The qualifying purchase follows the earliest authoritative payment time even if its webhook arrives out of order. Before this migration the live database had no paid book orders and no paid-session gift records, so no historic paid-customer backfill was required.
 
-## Dedicated Cal.com session integration
+A verified Checkout completion records the email hash and reserves the pack before the customer returns. First-order receipts show the three downloads. Later receipts point to the existing welcome pack in My books & orders. That page displays the pack once rather than repeating it under every order. Invoice recovery can reopen gift access while preserving access only to the particular purchased books covered by that invoice.
 
-Server integration is prepared and tested. External event configuration remains pending until browser access is available. Public delivery information includes an email fulfilment fallback for session bookings while this external connection is pending.
+`/api/gifts/{id}` requires a matching signed browser cookie, short-lived welcome token, stored browser grant and a fresh check of the qualifying Stripe payment. Copied URLs, raw emails, unpaid payments and full refunds cannot unlock a file. `/api/my-gifts` returns the already-unlocked pack in an authorised browser.
 
-Configure only event **8270854**, Moonwell Grimoire Private Session, `https://cal.com/zirka-hermit/moonwell-private-session`. Preserve its 60-minute duration, €49 price, payment requirement, form questions, notice and buffers. Do not alter other Zirka events or global schedules.
+## Cal.com fulfilment
 
-1. In this event’s Webhooks tab, create an active webhook to `https://moonwellgrimoire.com/api/cal/webhook`, subscribed only to `BOOKING_PAID`.
-2. Use the dedicated `CAL_WEBHOOK_SECRET` already stored as a secret binding in the Moonwell Worker. Never commit the value to GitHub or add it to a public page.
-3. In the same event’s Confirmation tab, set Redirect on booking to `https://moonwellgrimoire.com/session-gifts/`, forwarding the default query parameters so the random `uid` reaches the page.
-4. Keep the secret out of the confirmation URL. Add a brief mention of the three included English PDF gifts to the event description.
-5. Verify the saved webhook’s event scope and confirmation URL. Do not create a real appointment or charge to test the setup without separate authorisation.
+The dedicated Moonwell event is **8270854**, `https://cal.com/zirka-hermit/moonwell-private-session`. The connection is scoped to this event and `BOOKING_PAID`. Preserve its 60-minute duration, €49 price, existing form fields, notice and buffers. Other Zirka events and global availability are outside scope.
 
-The webhook verifies the raw-body HMAC, event ID, organiser, amount and currency, then retrieves the PaymentIntent from Stripe. Only a successful €49 EUR payment in the configured live/test mode with a paid, unrefunded charge creates an entitlement. The database stores only a UID hash, payment reference, payment state, timestamps and browser-access hashes. Attendee email, names, birth details and preparation answers are discarded.
+The signed receiver is `https://moonwellgrimoire.com/api/cal/webhook`. Cal.com’s confirmation redirects to `https://moonwellgrimoire.com/welcome-gifts/` with the default forwarded UID. The page removes all personal query fields immediately and retains only the private booking reference in tab session storage. The legacy `/session-gifts/` page remains a private alias. The shared secret exists only in Cal.com and the Worker secret binding; never add it to GitHub.
 
-The success page removes forwarded parameters immediately and keeps only the random booking reference in tab session storage. The UID authorises complimentary resources after a verified paid webhook; it never authorises purchased books. Gift downloads remain browser-bound and expire after 15 minutes. Full refunds revoke further downloads based on current Stripe state.
+The receiver checks the raw-body HMAC, configured event, organiser, signed attendee email, payment metadata where present and current Stripe PaymentIntent. A successful €49 EUR payment in the configured mode with an unrefunded paid charge reserves the same welcome award used by book purchases. A Cal booking UID never authorises paid books. First-session customers receive their welcome files; returning customers reopen the existing pack.
+
+`data/gift-events.json` explicitly lists eligible paid booking links and their verified amounts. The ledger supports a workshop purchase category for future launch; no workshop is currently purchasable and no unknown or existing Zirka booking link qualifies automatically. When a workshop is ready, its genuine event, price, paid trigger and delivery must be configured before opening sales.
 
 ## Validation
 
-Production build and static link/content checks pass. The Node suite passes 55 tests, including eight gift-specific tests using the actual SQL migration and mocked Stripe payments. Coverage includes unpaid payments, signature tampering, wrong event, organiser, amount and mode, duplicate events, browser binding, expired links, invoice recovery and full-refund revocation. No real charge, booking or email was created. The existing CI runtime check runs as part of the normal deployment workflow. A fresh responsive visual review could not be completed in the local environment because the installed Chromium launcher has no browser binary; existing responsive breakpoints and automated content checks are preserved.
+The local Node suite covers the first-purchase rule in both directions (book then session and session then book), repeated purchases from new browsers, case/whitespace normalisation, distinct customer emails, concurrent award reservations including the future workshop adapter, late earlier-payment events, invoice recovery, wrong event/organiser/amount/mode/email, signatures, expiry and full-refund revocation. Raw emails and booking preparation answers stay out of fulfilment storage. The existing CI runtime check also exercises the compiled Worker and private gift download. No real charge, appointment or customer email was created for these checks.
+
+Cal.com’s signed Ping test returned HTTP 200 for the dedicated receiver. The safe activation sequence is to verify the first-purchase Worker release, then enable the event-only Booking Paid webhook and save the welcome-download redirect. The public booking description states the once-per-customer welcome offer.
 
 Primary references:
 
