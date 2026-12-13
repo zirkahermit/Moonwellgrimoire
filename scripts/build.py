@@ -3,7 +3,7 @@ from html import escape as h
 import argparse, json, re
 from seo import schema_script, PRIVATE_PATHS
 from learning import programme_path, programme_page, academy_page, workshops_page
-from sessions import sessions_page, sessions_teaser
+from sessions import sessions_page, sessions_teaser, booking_page
 from sales import gift_note, gifts_section, start_guide, recommended, book_sales, related_books, free_start, gifts_page, session_gifts_page
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,7 +66,7 @@ def layout(title, description, content, current='', path='/', image='/assets/bra
     robots = 'noindex,nofollow' if path in NOINDEX_PATHS else ROBOTS
     structured = schema_script(title, description, path, ORIGIN, BOOKS, CONFIG.get('checkoutEnabled', False))
     body=nav(current)+f'<main id="main">{content}</main>'+footer()+modals()
-    application_script = '<script src="/assets/app.mjs" type="module"></script>' if path not in {'/access/','/session-gifts/','/welcome-gifts/'} else ''
+    application_script = '<script src="/assets/app.mjs" type="module"></script>' if path not in {'/access/','/session-gifts/','/welcome-gifts/','/book-session/'} else ''
     body=re.sub(r'<button(?=[^>]*(?:data-add|data-preview|data-filter|data-action="(?:bag|search|bundle|complete)"))([^>]*)>',r'<button disabled\1>',body)
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#110c1c"><meta name="robots" content="{robots}"><title>{h(title)} | Moonwell Grimoire</title><meta name="description" content="{h(description,quote=True)}"><link rel="canonical" href="{ORIGIN}{path}"><meta property="og:title" content="{h(title,quote=True)} | Moonwell Grimoire"><meta property="og:description" content="{h(description,quote=True)}"><meta property="og:type" content="website"><meta property="og:image" content="{ORIGIN}{image}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/brand.css"><link rel="stylesheet" href="/assets/commerce.css"><link rel="stylesheet" href="/assets/portal.css"><link rel="stylesheet" href="/assets/learning.css"><link rel="stylesheet" href="/assets/sessions.css"><link rel="stylesheet" href="/assets/sales.css"><meta property="og:url" content="{ORIGIN}{path}"><meta property="og:site_name" content="Moonwell Grimoire"><meta name="twitter:card" content="summary_large_image">{structured}{application_script}</head><body>{body}</body></html>'''
 
@@ -108,7 +108,7 @@ def newsletter():
 FAQ=[
     ('Where should I start?', 'If you want a foundation for your practice, begin with The Science of Magic. For a craft project, choose The Witch’s Candle Craft. For devotional study, choose a deity you want to know. Every book page has a full contents list and three reading pages so you can check your choice.'),
     ('Which gifts come with my first purchase?', 'Your first paid Moonwell purchase unlocks three English PDFs: the 16-page Magical Calendar 2027, the 11-page Seven Chakra Workbook and the 15-page Grimoire Reference Sheets pack with 13 selected sheets, one per category. One welcome pack is assigned per customer across books, sessions and workshops, using the same payment email. Gifts cost €0 extra, including on discounted first purchases. The displayed gift values are publisher estimates, not previous selling prices.'),
-    ('How do I receive and return to my welcome gifts?', 'After your first paid book order, the gifts appear beside your books. For a first paid Moonwell session, Cal.com opens the welcome-download page after booking. Your welcome pack remains available in My books & orders for later visits. Use the same payment email across purchase types. Keep the private invoice or booking link to restore access on another device. A newsletter subscription is optional.'),
+    ('How do I receive and return to my welcome gifts?', 'After your first paid book order, the gifts appear beside your books. For a first paid session booked through Moonwell, the welcome-download page opens after payment is verified. For a direct Cal.com booking, use the private booking link to recover the pack. Your welcome pack remains available in My books & orders for later visits. Use the same payment email across purchase types. Keep the private invoice or booking link to restore access on another device. A newsletter subscription is optional.'),
     ('What format are the books?', 'The library contains fifteen complete PDF books in English: five practical guides and ten volumes in Returning to the Gods. Read them on a computer, tablet or phone with a PDF reader. Each purchase is a single payment, and you can keep your downloaded PDFs.'),
     ('How do the Returning to the Gods bundles work?', 'Choose any three distinct volumes from the ten-book collection for €26.66, saving 20% on the individual total of €33.33. A single volume is €11.11. The discount applies automatically to each group of three: six volumes are €53.32, and nine are €79.98. Suggested combinations can be changed before adding them to your bag.'),
     ('What are the practical-guide prices?', 'Each of the five practical guides is €19.97. Choose any three for €47.97 or all five for €69.97. The two collections have their own bundle prices; your bag calculates both when you order them together.'),
@@ -201,6 +201,7 @@ for b in BOOKS:
     save('/books/'+b['slug']+'/',b['title'],b['description'],product(b),'library','/assets/'+b['cover'])
 save('/academy/','The Academy','Masterclasses and complete courses with Zirka Hermit. Subtle anatomy, meditation, shadow work, magic, tarot and the Wheel of the Year.',academy(),'academy')
 save('/workshops/','Practical Workshops','Planned workshops on candles, incense, spell jars, grimoires, ink, ritual oils, amulets and beauty.',workshops(),'workshops')
+save('/book-session/','Book your private session','Choose a time for a 60-minute English private session with Zirka Hermit. €49, Google Meet.',booking_page(),'sessions')
 save('/sessions/','Private Readings & Spiritual Sessions','Book a private online hour with Zirka Hermit. Tarot, astrology, Reiki, meditation, ritual work and more. Choose one service: 60 minutes, €49, in English.',sessions_page(SERVICES, SESSION_CONFIG, EMAIL),'sessions','/assets/sessions/tarot.webp')
 save('/live/','Live with Zirka','Join Zirka Hermit on TikTok @moonwellgrimoire for English live sessions. Selected broadcasts include a live-only digital book offer.',live_section()+faq(),'live')
 save('/about/','Meet Zirka Hermit','Meet Zirka Hermit, eclectic witch, author, teacher and founder of Moonwell Grimoire.',about()+philosophy_section(),'about')
@@ -219,8 +220,9 @@ save('/admin/','Private shop dashboard','Private Moonwell Grimoire shop administ
 save('/order/','Your order','Check your payment and download your purchased English PDF books.',order())
 save('/access/','Your private books','Restore access to your purchased books using your private invoice link.',access())
 (DIST/'catalog.json').write_text(json.dumps([{**{k:v for k,v in b.items() if k not in ['source','source_id','preview_pages','contents_pages']},'contentsCount':len(b['contents_pages'])} for b in BOOKS],ensure_ascii=False),encoding='utf-8')
+(DIST/'assets/booking-config.json').write_text(json.dumps({**SESSION_CONFIG,'services':[s['bookingValue'] for s in SERVICES if 'bookingValue' in s]+[o['bookingValue'] for s in SERVICES for o in s.get('options',[])]},ensure_ascii=False),encoding='utf-8')
 (DIST/'favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#110c1c"/><path d="M39 9a23 23 0 1 0 16 32A24 24 0 0 1 39 9Z" fill="#dbc089"/></svg>')
 (DIST/'404.html').write_text(layout('Page not found','Return to the Moonwell Grimoire library.','<section class="container page-heading"><p class="eyebrow">THE LIBRARY</p><h1>Let’s find your way back.</h1><p>Explore the books or return to the homepage.</p><a class="button" href="/library/">Explore the library</a></section>',path='/404/'))
-(DIST/'robots.txt').write_text('User-agent: *\n'+('Allow: /\nDisallow: /order/\nDisallow: /access/\nDisallow: /my-library/\nDisallow: /admin/\nDisallow: /session-gifts/\nDisallow: /welcome-gifts/\nSitemap: '+ORIGIN+'/sitemap.xml\n' if PRODUCTION else 'Disallow: /\n'))
+(DIST/'robots.txt').write_text('User-agent: *\n'+('Allow: /\nDisallow: /order/\nDisallow: /access/\nDisallow: /my-library/\nDisallow: /admin/\nDisallow: /session-gifts/\nDisallow: /welcome-gifts/\nDisallow: /book-session/\nSitemap: '+ORIGIN+'/sitemap.xml\n' if PRODUCTION else 'Disallow: /\n'))
 (DIST/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+ORIGIN+path+'</loc></url>' for path in ROUTES if path not in NOINDEX_PATHS)+'</urlset>')
 print(f'Built {len(ROUTES)} pages, complete contents, sitemap and a custom 404 page.')

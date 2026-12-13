@@ -1,6 +1,7 @@
 import {showGifts} from './gift-links.mjs';
 const query=new URLSearchParams(location.search);
-let uid=query.get('uid')||'';
+const fragment=new URLSearchParams(location.hash.slice(1));
+let uid=query.get('uid')||fragment.get('uid')||'';
 // Discard every forwarded personal field before any request; retain only the private UID.
 if(location.search||location.hash||location.pathname!=='/welcome-gifts/')history.replaceState(null,'','/welcome-gifts/');
 const valid=value=>/^[A-Za-z0-9_-]{16,80}$/.test(value||'');
