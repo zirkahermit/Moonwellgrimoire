@@ -4,4 +4,5 @@ Disallow: /order/
 Disallow: /access/
 Disallow: /my-library/
 Disallow: /admin/
+Disallow: /session-gifts/
 Sitemap: https://moonwellgrimoire.com/sitemap.xml

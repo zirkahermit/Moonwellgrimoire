@@ -1,6 +1,8 @@
+import {showGifts} from './gift-links.mjs';
 const status = document.querySelector('#order-status');
 const downloads = document.querySelector('#order-downloads');
 const refresh = document.querySelector('#order-refresh');
+const giftSection=document.querySelector('#order-gifts'),giftDownloads=document.querySelector('#order-gift-downloads');
 const documents = document.querySelector('#order-documents');
 let sessionId = new URLSearchParams(window.location.search).get('session_id');
 let attempts = 0;
@@ -16,6 +18,7 @@ async function checkOrder() {
   refresh.disabled = true;
   downloads.replaceChildren();
   documents.replaceChildren();
+  giftSection.hidden=true;giftDownloads.replaceChildren();
   if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId || '')) {
     status.textContent = 'Your order opens here after checkout. For help with a purchase, contact Moonwell Grimoire.';
     refresh.hidden = true;
@@ -33,6 +36,7 @@ async function checkOrder() {
     if (order.state === 'paid') {
       status.textContent = 'Your payment is confirmed. Download your English PDF books below. Each link is valid for 15 minutes; use “Refresh download links” to renew it.';
       refresh.textContent = 'Refresh download links';
+      showGifts(giftDownloads,order.gifts);giftSection.hidden=!giftDownloads.children.length;
       for (const book of order.books) {
         const url = new URL(book.url, window.location.origin);
         if (url.origin !== window.location.origin || !url.pathname.startsWith('/api/download/')) continue;

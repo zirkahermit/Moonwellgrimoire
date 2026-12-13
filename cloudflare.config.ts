@@ -33,6 +33,7 @@ export default defineConfig({
       BOOK_FILES: bindings.r2({ name: commerce.pdfBucket }),
       BUYER_SIGNING_SECRET: bindings.secret(),
       DOWNLOAD_SIGNING_SECRET: bindings.secret(),
+      CAL_WEBHOOK_SECRET: bindings.secret(),
       INVOICE_SELLER_ADDRESS: bindings.secret(),
       INVOICE_SELLER_PHONE: bindings.secret(),
       ...(commerce.configured ? {

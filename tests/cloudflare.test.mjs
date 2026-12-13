@@ -65,9 +65,9 @@ test('the compiled Worker checks a payment and serves a private PDF in the Cloud
   const bucket = await mf.getR2Bucket('BOOK_FILES');
   await bucket.put('books/science.pdf', '%PDF-1.7\nPrivate runtime test book');
   const config = await mf.dispatchFetch(`${origin}/api/shop-config`);
-  assert.deepEqual(await config.json(), {checkoutEnabled: true, livePromotion: null, termsVersion:'2026-12-12'});
+  assert.deepEqual(await config.json(), {checkoutEnabled: true, livePromotion: null, termsVersion:'2026-12-13'});
   const cookie = config.headers.get('Set-Cookie').split(';')[0];
-  const checkout = await mf.dispatchFetch(`${origin}/api/checkout`, {method: 'POST', headers: {Cookie: cookie, Origin: origin, 'Content-Type': 'application/json'}, body: JSON.stringify({books: ['science'], requestId: crypto.randomUUID(),digitalConsent:true,termsVersion:'2026-12-12'})});
+  const checkout = await mf.dispatchFetch(`${origin}/api/checkout`, {method: 'POST', headers: {Cookie: cookie, Origin: origin, 'Content-Type': 'application/json'}, body: JSON.stringify({books: ['science'], requestId: crypto.randomUUID(),digitalConsent:true,termsVersion:'2026-12-13'})});
   assert.equal(checkout.status, 200); assert.equal((await checkout.json()).url, session.url);
   session.status = 'complete'; session.payment_status = 'paid';
   session.payment_intent.status = 'succeeded';

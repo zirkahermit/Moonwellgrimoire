@@ -1,5 +1,6 @@
 import Stripe from 'stripe';
-import {HttpError, beginCheckout, configured, downloadBook, exchangeOrderAccess, json, orderStatus, shopConfig, webhook,customerLibrary} from './commerce.mjs';
+import {HttpError, beginCheckout, configured, downloadBook, downloadGift, exchangeOrderAccess, json, orderStatus, shopConfig, webhook,customerLibrary} from './commerce.mjs';
+import {calGiftWebhook,sessionGiftAccess,downloadSessionGift} from './session-gifts.mjs';
 import {requireAdmin,dashboard} from './admin.mjs';
 import {promotionAdmin,expireDuePromotions} from './promotions.mjs';
 
@@ -26,6 +27,10 @@ export function createWorker(dependencies = {}) {
         if (url.pathname === '/api/order-access' && request.method === 'POST') return await exchangeOrderAccess(request, env, stripe, now);
         if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await webhook(request, env, stripe, now, Stripe.createSubtleCryptoProvider());
         if (url.pathname === '/api/orders' && request.method === 'GET') return await orderStatus(request, env, stripe, now);
+        if(url.pathname==='/api/cal/webhook'&&request.method==='POST')return await calGiftWebhook(request,env,stripe,now);
+        if(url.pathname==='/api/session-gifts'&&request.method==='POST')return await sessionGiftAccess(request,env,stripe,now);
+        if(url.pathname.startsWith('/api/session-gift/')&&['GET','HEAD'].includes(request.method))return await downloadSessionGift(request,env,stripe,now);
+        if(url.pathname.startsWith('/api/gifts/')&&['GET','HEAD'].includes(request.method))return await downloadGift(request,env,stripe,now);
         if (url.pathname.startsWith('/api/download/') && ['GET', 'HEAD'].includes(request.method)) return await downloadBook(request, env, stripe, now);
         return json({error: 'not_found'}, 404);
       } catch (error) {

@@ -7,7 +7,7 @@ import {TERMS_VERSION} from '../../src/commerce.mjs';
 import {BOOK_IDS, priceSelection, singlePrice} from '../../dist/assets/pricing.mjs';
 
 const ORIGIN = 'https://moonwellgrimoire.com';
-const schema = ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql'].map(name=>readFileSync(new URL(`../../migrations/${name}`, import.meta.url), 'utf8')).join('\n');
+const schema = ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql','0004_session_gifts.sql'].map(name=>readFileSync(new URL(`../../migrations/${name}`, import.meta.url), 'utf8')).join('\n');
 
 // Execute the actual migration and production SQL against SQLite, with D1's binding interface.
 function database() {
@@ -40,6 +40,7 @@ export function setup() {
     BOOK_FILES: {async get(key) { return {body: `%PDF-1.7\nPrivate test file: ${key}`, size: 64}; }},
     STRIPE_SECRET_KEY: 'sk_test_mock_only',
     STRIPE_WEBHOOK_SECRET: 'whsec_mock_only',
+    CAL_WEBHOOK_SECRET: 'cal-webhook-secret-for-local-tests-only-123456789',
     BUYER_SIGNING_SECRET: 'buyer-signing-key-for-local-tests-only-123456789',
     DOWNLOAD_SIGNING_SECRET: 'download-key-for-local-tests-only-987654321',
     PUBLIC_ORIGIN: ORIGIN,
@@ -60,6 +61,7 @@ export function setup() {
   let clock = Date.now();
   let counter = 0;
   const sessions = new Map();
+  const sessionIntents=new Map();
   const byKey = new Map();
   const createCalls = [];
   const real = new Stripe('sk_test_mock_only');
@@ -102,7 +104,7 @@ export function setup() {
       },
       async listLineItems(id,params) { assert.equal(params.limit,100);return structuredClone(sessions.get(id).line_items); },
     }},
-    paymentIntents: {async retrieve(id) { return structuredClone([...sessions.values()].find(s => s.payment_intent.id === id).payment_intent); }},
+    paymentIntents: {async retrieve(id) { return structuredClone(sessionIntents.get(id)||[...sessions.values()].find(s => s.payment_intent.id === id).payment_intent); }},
   };
   const worker = createWorker({stripe, now: () => clock});
   async function call(path, {method = 'GET', body, cookie, origin = ORIGIN, headers = {}} = {}) {
@@ -134,6 +136,6 @@ export function setup() {
     const signature = real.webhooks.generateTestHeaderString({payload, secret: env.STRIPE_WEBHOOK_SECRET});
     return worker.fetch(new Request(`${ORIGIN}/api/stripe/webhook`, {method: 'POST', headers: {'Stripe-Signature': signature}, body: payload}), env);
   }
-  return {env, DB, sessions, stripe, createCalls, call, newBuyer, checkout, pay, event, advance(seconds) { clock += seconds * 1000; }};
+  return {env, DB, sessions, sessionIntents, stripe, createCalls, call, newBuyer, checkout, pay, event, advance(seconds) { clock += seconds * 1000; }};
 }
 

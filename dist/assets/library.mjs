@@ -3,7 +3,7 @@ const status=document.querySelector('#library-status'),list=document.querySelect
 let cursor=null;
 function safeLink(value,label,kind){
   try{const u=new URL(value,location.origin);const local=u.origin===location.origin;
-    if(u.protocol!=='https:'|| (kind==='invoice'?!['invoice.stripe.com','pay.stripe.com'].includes(u.hostname):!local||!u.pathname.startsWith('/api/download/')))return null;
+    if(u.protocol!=='https:'|| (kind==='invoice'?!['invoice.stripe.com','pay.stripe.com'].includes(u.hostname):!local||!/^\/api\/(download|gifts)\//.test(u.pathname)))return null;
     const a=document.createElement('a');a.href=u.href;a.textContent=label;a.className='button secondary small';
     if(!local){a.target='_blank';a.rel='noopener noreferrer';}return a;
   }catch{return null;}
@@ -19,6 +19,7 @@ async function load(reset=false){
       const p=document.createElement('p');p.textContent=new Date(order.createdAt*1000).toLocaleDateString('en-GB')+' · '+money(order.total)+' · '+order.state;
       article.append(heading,p);
       if(order.state==='paid')for(const b of order.books){const a=safeLink(b.url,'Download '+b.title,'book');if(a)article.append(a);}
+      if(order.state==='paid'&&order.gifts?.length){const title=document.createElement('h3');title.className='gift-order-heading';title.textContent='Your included PDF gifts';article.append(title);for(const g of order.gifts){const a=safeLink(g.url,'Download '+g.title,'gift');if(a)article.append(a);}}
       if(order.invoiceUrl){const a=safeLink(order.invoiceUrl,'View invoice','invoice');if(a)article.append(a);}
       list.append(article);
     }

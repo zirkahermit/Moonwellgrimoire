@@ -1,10 +1,11 @@
 import {BOOK_IDS, priceSelection, singlePrice} from '../dist/assets/pricing.mjs';
 import {activePromotion,publicPromotion,promotionQuote,validPromotion,rows} from './promotions.mjs';
+import GIFTS from '../data/gifts.json' with {type: 'json'};
 
 export const APP_ID = 'moonwell_grimoire';
 export const CATALOG_VERSION = '2026-12-12';
 export const DOWNLOAD_LIFETIME = 15 * 60;
-export const TERMS_VERSION = '2026-12-12';
+export const TERMS_VERSION = '2026-12-13';
 const INTEGRATION_IDENTIFIER = 'moonwell_grimoire_qmjnzvtr';
 const BUYER_COOKIE = '__Host-mw_buyer';
 const BUYER_LIFETIME = 30 * 24 * 60 * 60;
@@ -39,7 +40,7 @@ function equal(a, b) {
   for (let i = 0; i < a.length; i++) different |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return different === 0;
 }
-async function digest(value) { return encode(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(value)))); }
+export async function digest(value) { return encode(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(value)))); }
 
 export async function signToken(payload, secret) {
   const value = encode(encoder.encode(JSON.stringify(payload)));
@@ -90,7 +91,7 @@ export function quoteBooks(value) {
   return priceSelection(BOOK_IDS.filter(id => value.includes(id)));
 }
 
-async function readBody(request, maximum) {
+export async function readBody(request, maximum) {
   let length = 0;
   const chunks = [];
   const reader = request.body?.getReader();
@@ -114,7 +115,7 @@ export async function readJson(request) {
   try { return JSON.parse(raw); } catch { throw new HttpError(400, 'invalid_json'); }
 }
 
-function assertOrigin(request, env) {
+export function assertOrigin(request, env) {
   if (request.headers.get('Origin') !== env.PUBLIC_ORIGIN) throw new HttpError(403, 'origin_not_allowed');
 }
 
@@ -180,7 +181,7 @@ export async function beginCheckout(request, env, stripe, now) {
       {name: 'Organisation number', value: env.INVOICE_ORGANISATION_NUMBER},
     ]} : {}),
     metadata: {...params.metadata},
-    footer: `Access your purchased books on any device: ${accessUrl}\nKeep this private link with your invoice. You requested immediate digital delivery and acknowledged that your withdrawal right ends when delivery begins. Terms: ${env.PUBLIC_ORIGIN}/terms/ (version ${TERMS_VERSION}). Seller address: ${env.INVOICE_SELLER_ADDRESS}. Telephone: ${env.INVOICE_SELLER_PHONE}. Support: ${env.INVOICE_CONTACT_EMAIL || 'contact@zirkahermit.com'}`,
+    footer: `Access your purchased books on any device: ${accessUrl}\nIncluded at no extra cost on the same order page: Magical Calendar 2027, Seven Chakra Workbook and Grimoire Reference Sheets. Keep this private link with your invoice. You requested immediate digital delivery and acknowledged that your withdrawal right ends when delivery begins. Terms: ${env.PUBLIC_ORIGIN}/terms/ (version ${TERMS_VERSION}). Seller address: ${env.INVOICE_SELLER_ADDRESS}. Telephone: ${env.INVOICE_SELLER_PHONE}. Support: ${env.INVOICE_CONTACT_EMAIL || 'contact@zirkahermit.com'}`,
     rendering_options: {amount_tax_display: 'include_inclusive_tax'},
     ...(taxIds.length ? {account_tax_ids: taxIds} : {}),
   }};
@@ -348,6 +349,7 @@ export async function orderStatus(request, env, stripe, now) {
     }
   }
   return json({state: order.state, total: order.expected_cents, books,
+    gifts: order.state === 'paid' ? await giftLinks('order',order.id,customer.hash,env,now) : [],
     ...(order.state === 'paid' ? {invoiceUrl: order.invoiceUrl, invoicePdfUrl: order.invoicePdfUrl, accessUrl: await orderAccessUrl(order.id, env)} : {})});
 }
 
@@ -395,4 +397,37 @@ export async function downloadBook(request, env, stripe, now) {
     'X-Content-Type-Options': 'nosniff',
     'Content-Security-Policy': "default-src 'none'; sandbox",
   }});
+}
+
+export async function giftLinks(source,reference,buyerHash,env,now) {
+  return Promise.all(GIFTS.map(async gift=>{
+    const token=await signToken({kind:'gift',source,reference,buyer:buyerHash,gift:gift.id,exp:now+DOWNLOAD_LIFETIME},env.DOWNLOAD_SIGNING_SECRET);
+    return {id:gift.id,title:gift.title,pages:gift.pages,url:`/api/${source==='order'?'gifts':'session-gift'}/${gift.id}?token=${token}`};
+  }));
+}
+
+export async function giftFile(request,env,giftId) {
+  const gift=GIFTS.find(g=>g.id===giftId);
+  if(!gift)throw new HttpError(404,'gift_not_found');
+  const file=await env.BOOK_FILES.get(`gifts/${gift.file}`);
+  if(!file)throw new HttpError(503,'file_temporarily_unavailable');
+  return new Response(request.method==='HEAD'?null:file.body,{headers:{
+    'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="${gift.file}"`,
+    'Content-Length':String(file.size),'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer',
+    'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",
+  }});
+}
+
+export async function downloadGift(request,env,stripe,now) {
+  if(!configured(env))throw new HttpError(503,'shop_unavailable');
+  const url=new URL(request.url),gift=url.pathname.slice('/api/gifts/'.length);
+  if(!GIFTS.some(g=>g.id===gift))throw new HttpError(404,'gift_not_found');
+  const customer=await buyer(request,env,now);
+  const token=await verifyToken(url.searchParams.get('token'),env.DOWNLOAD_SIGNING_SECRET,now);
+  if(token.kind!=='gift'||token.source!=='order'||token.gift!==gift||token.buyer!==customer.hash)throw new HttpError(403,'invalid_access');
+  let order=await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(token.reference).first();
+  if(!await authorizedOrder(order,customer,env)||order.state!=='paid')throw new HttpError(403,'download_unavailable');
+  order=await reconcileOrder(order,env,stripe,now);
+  if(order.state!=='paid')throw new HttpError(403,'download_unavailable');
+  return giftFile(request,env,gift);
 }

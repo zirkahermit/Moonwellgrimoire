@@ -5,7 +5,7 @@
 Moonwell è un marchio internazionale indipendente, interamente in inglese. Il percorso editoriale e commerciale qui descritto riguarda i canali Moonwell e i suoi futuri iscritti confermati. Il sito, le newsletter e le comunità esistenti di Zirka restano separati. Zirka rimane la fondatrice, autrice e insegnante che il pubblico incontra su Moonwell. Il calendario resta un piano operativo, non una serie di campagne già programmate o inviate.
 
 
-Versione dell’11 dicembre 2026. Il sito e i cinque PDF sono pubblicati. Questo documento definisce il percorso commerciale e prepara i contenuti; non programma post o campagne e non attiva pubblicità a pagamento.
+Versione del 13 dicembre 2026. Il catalogo comprende quindici PDF inglesi e sessioni private di 60 minuti a €49. Questo documento definisce il percorso commerciale e prepara i contenuti; non programma post o campagne e non attiva pubblicità a pagamento.
 
 ## Posizione e promessa concreta
 
@@ -13,7 +13,17 @@ Moonwell riunisce i libri in inglese di Zirka Hermit e la formazione che nascer�
 
 La persona a cui parlare vuole comprendere il motivo delle scelte e trovare istruzioni che possa consultare mentre lavora. Le prove disponibili sono il contenuto dei libri, gli indici completi, le pagine interne, le dimostrazioni e le spiegazioni di Zirka. Usare queste prove. Presentare i risultati di apprendimento come obiettivi; evitare promesse di guarigione, ricchezza o effetti spirituali garantiti.
 
-Le categorie Library, Academy e Workshops restano distinte e riconoscibili. Le vendite attuali riguardano cinque PDF in inglese. La formazione è in preparazione.
+Le categorie Library, Academy e Workshops restano distinte e riconoscibili. Le vendite attuali riguardano quindici PDF in inglese e le sessioni private. La formazione è in preparazione.
+
+## Revisione del 13 dicembre: percorso applicato al sito
+
+La homepage propone The Science of Magic come punto di partenza consigliato dalla fondatrice, senza dichiarazioni di bestseller o numeri di clienti. Seguono tre scelte: fondamenta, lavoro manuale, studio devozionale. Le pagine di tutti i quindici libri spiegano a chi si rivolgono, quali argomenti il lettore studierà e come iniziare usando il libro. Gli indici completi e le tre pagine reali restano le prove del contenuto. Le proposte correlate si possono modificare nel selettore prima dell’acquisto.
+
+Ogni acquisto comprende tre PDF inglesi: Magical Calendar 2027 (16 pagine), Seven Chakra Workbook (11 pagine), Grimoire Reference Sheets (13 schede più copertina e indice, 15 pagine). Valori autonomi stimati dall’editore: €9,97, €7,97, €12,97, totale €30,91. Il sito li mostra barrati e affiancati a €0, spiegando che sono stime e non precedenti prezzi di vendita. I prezzi dei libri, delle sessioni, dei bundle e le regole LIVE rimangono quelli concordati.
+
+I regali si trovano nel carrello, nelle schede libro, nella homepage e nella pagina sessioni. Gli ordini PDF pagati li ricevono nella pagina ordine e nell’area libri. La consegna automatica per Cal.com è predisposta separatamente e richiede il collegamento dell’evento dedicato; fino a quel collegamento il sito indica anche la richiesta dei file tramite riferimento di prenotazione. Nessun regalo richiede iscrizione a una newsletter. I sei moduli di pratica gratuiti restano utilizzabili prima di acquistare, con approfondimenti editoriali sul solo Substack Moonwell.
+
+Riferimenti di metodo consultati: StoryBrand Messaging Framework (chiarezza, passo successivo e percorso del lettore); April Dunford, Quickstart Guide to Positioning (contesto d’uso e differenze utili); Jay Abraham Frameworks (valore dell’offerta e acquisti successivi pertinenti). Sono fonti pubblicate, non consulenze personali. Il copy rimane originale e specifico ai contenuti disponibili.
 
 ## Percorso del lettore
 
