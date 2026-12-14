@@ -8,6 +8,7 @@ def schema_script(title, description, path, origin, books, checkout_enabled):
         return ''
     organisation = {'@type': 'Organization', '@id': origin+'/#organization',
                     'name': 'Moonwell Grimoire', 'url': origin+'/',
+                    'logo': origin+'/assets/brand/moonwell-logo-engraved.png',
                     'email': 'contact@zirkahermit.com',
                     'sameAs': ['https://www.tiktok.com/@moonwellgrimoire',
                                'https://substack.com/@moonwellgrimoire',

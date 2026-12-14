@@ -68,14 +68,14 @@ if config['substackUrl']!='https://substack.com/@moonwellgrimoire':errors.append
 if config['youtubeUrl']!='https://www.youtube.com/@MoonwellGrimoire':errors.append('YouTube must use the user-confirmed channel')
 import zipfile
 asset_root=DIST/'assets/brand'
-expected_pngs={"moonwell-social-card.png":[1200,630],"moonwell-youtube-banner.png":[2560,1440],"moonwell-avatar.png":[1080,1080],"moonwell-wordmark-gold.png":[960,260]}
+expected_pngs={"moonwell-logo-engraved.png":[1254,1254],"moonwell-icon-engraved.png":[1254,1254]}
 for name,dimensions in expected_pngs.items():
     pix=fitz.Pixmap(asset_root/name)
     if [pix.width,pix.height]!=dimensions:errors.append(f'Wrong brand export dimensions: {name}')
 if (asset_root/'moonwell-youtube-banner.png').stat().st_size>6_000_000:errors.append('YouTube banner exceeds 6 MB')
 with zipfile.ZipFile(asset_root/'Moonwell-Grimoire-Brand-Kit.zip') as archive:
     if archive.testzip() is not None:errors.append('Corrupt brand archive')
-    if len(archive.namelist())!=12:errors.append('Unexpected brand archive contents')
+    if set(archive.namelist())!={'README.txt','moonwell-logo-engraved.png','moonwell-logo-engraved.webp','moonwell-icon-engraved.png','moonwell-icon-engraved.webp'}:errors.append('Unexpected brand archive contents')
     for name in archive.namelist():
         if '/' in name or '..' in name:errors.append('Unsafe archive path')
         elif name!='README.txt' and archive.read(name)!=(asset_root/name).read_bytes():errors.append(f'Brand archive differs from asset: {name}')
