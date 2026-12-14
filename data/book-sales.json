@@ -1,17 +1,242 @@
 {
- "science":{"headline":"Give your practice a foundation you can return to.","reader":"For the curious beginner who wants to understand a working before gathering the tools, and for the practising witch who wants a reference beside their grimoire.","outcomes":["Connect elements, correspondences and preparation with the choices you make in a ritual.","Work through attention, breath, meditation and keeping a practice journal.","Look up herbs, stones, incense, colours and other reference material in one 310-page volume."],"firstStep":"Read the chapters on training the mind and preparing your space. Choose one manageable practice and record what you notice.","related":["candles","seven"]},
- "candles":{"headline":"Make the candle. Prepare the working.","reader":"For the witch who wants to work with wax by hand, from choosing a wick to preparing a candle for a particular intention.","outcomes":["Compare waxes, wicks, tools and temperatures before your first pour.","Explore moulding, dipping, beeswax sheets, carving and troubleshooting.","Use the colour and botanical tables, eighteen candle spells and workshop record sheets to plan and document your work."],"firstStep":"Begin with the materials and working-space chapters. Choose one making method, then use the workshop record sheet to keep track of your choices.","related":["science","seven"]},
- "kitchen":{"headline":"Set a festival table with a story behind every dish.","reader":"For the reader who wants to celebrate through food, learn the histories behind an offering and prepare a seasonal meal at home.","outcomes":["Follow ten seasonal chapters from the new year to the closing of the pantry.","Prepare festival breads, grain dishes, honeyed foods and drinks with the associated stories beside the recipes.","Distinguish historical accounts from present-day adaptations and plan a festival table for your own practice."],"firstStep":"Choose the chapter closest to your season. Read its background, select one recipe and use the festival-table section to plan your celebration.","related":["science","seven"]},
- "beauty":{"headline":"Get to know the ingredients in your own beauty preparations.","reader":"For the hands-on reader who wants to explore homemade cosmetic preparations alongside the folklore, colours and rituals of beauty.","outcomes":["Study ingredients, equipment, measures and preparation methods before choosing a recipe.","Explore masks, oils, balms, hair preparations, ritual baths and perfumes.","Keep recipe and storage notes, then look up preparations by need, moon, day or deity."],"firstStep":"Read the guidance before the recipes and the chapters on ingredients and tools. Choose a simple preparation suited to you and follow its precautions.","related":["candles","kitchen"]},
- "seven":{"headline":"Choose one working for the day ahead.","reader":"For the witch who likes a clear starting point: a day, a purpose, a short materials list and words to speak.","outcomes":["Find forty-nine workings arranged as seven practices for each day of the week.","Choose a practice by the request you bring, then check its waxing or waning Moon timing.","Work with familiar materials such as water, bread, bay leaves, threads and stones, and keep a record of your own practice."],"firstStep":"Use the index to find a working that matches your intention. Read its materials and timing before you begin, then write a few notes in your grimoire.","related":["science","candles"]},
- "hecate":{"headline":"Follow Hecate from the myths to your own offering.","reader":"For the reader drawn to thresholds, crossroads and devotional work who wants stories and source notes alongside a practical dedication.","outcomes":["Meet Hecate through Asteria, Demeter, Persephone, Medea and the key of Lagina.","Prepare one of seven contemporary rituals with its materials, words and practical follow-up.","Return to the guided meditation, original prayers and family references as you continue studying."],"firstStep":"Read a myth and its source notes, then look at one dedication. Choose the materials with care and write down the purpose of your offering.","related":["selene","artemis"]},
- "selene":{"headline":"Make room for a weekly lunar dedication.","reader":"For the reader who wants to get to know Selene and Luna through their stories and build a considered devotional practice.","outcomes":["Follow the moon chariot, Endymion, the divine family and Roman worship.","Choose among seven Monday rituals with materials and words to speak.","Keep a guided meditation, original prayers and correspondences beside your reading notes."],"firstStep":"Begin with the stories of the moon chariot and Endymion. Choose one Monday dedication and record what you prepared and observed.","related":["hecate","helios"]},
- "ares":{"headline":"Bring courage and commitment into your devotional work.","reader":"For the reader drawn to Ares and Mars who wants to understand their Greek and Roman stories and work thoughtfully with boundaries and responsibility.","outcomes":["Read the battlefield and family stories alongside the Roman god who guards fields and city.","Choose from seven Tuesday rituals centred on courage, protection and commitments.","Study the source notes, prayers and correspondences before making the practice your own."],"firstStep":"Read how the book presents Ares and Mars, then choose a Tuesday working linked to a boundary or commitment you can put into words.","related":["athena","zeus"]},
- "hermes":{"headline":"Study the god of messages, journeys and exchange.","reader":"For the reader who wants to know Hermes and Mercury through their stories and bring careful attention to conversations, choices and new paths.","outcomes":["Follow Apollo’s cattle, the traveller’s road and the messages between worlds.","Choose from seven Wednesday rituals with a practical step after the dedication.","Use the prayers, meditation, relationships and correspondences to continue your study."],"firstStep":"Read the story that interests you, then choose a Wednesday ritual. Put the conversation, exchange or next step you are considering into one clear sentence.","related":["athena","zeus"]},
- "zeus":{"headline":"Get to know the ruler of Olympus and the Jupiter of Rome.","reader":"For the reader who wants a compact introduction to Zeus and Jupiter, their family stories and a considered first devotional practice.","outcomes":["Follow the child hidden on Crete into the stories of Olympus and Roman worship.","Use the family reference table to keep track of mothers, partners and children.","Explore three contemporary devotional practices, two original prayers and a hymn."],"firstStep":"Begin with the Cretan childhood and the family references. Read one of the three devotional practices in full before preparing it.","related":["ares","athena"]},
- "aphrodite":{"headline":"Read the stories. Give affection a thoughtful place in your practice.","reader":"For the reader drawn to Aphrodite and Venus who wants to explore love, hospitality, creativity and gratitude through myth and devotion.","outcomes":["Meet Dione, Ares, Anchises, Adonis and Psyche in illustrated retellings with source notes.","Explore seven Friday rituals with clear preparation and a practical follow-up.","Return to the guided meditation, original prayers and correspondences for further study."],"firstStep":"Choose a story, then read one Friday ritual connected with affection, conversation or giving thanks. Write down what the dedication means to you.","related":["selene","hecate"]},
- "cronus":{"headline":"Study endings, patient work and the Golden Age.","reader":"For the reader who wants to follow Cronus and Saturn through their changing stories and prepare devotional work around time, home and responsibility.","outcomes":["Follow the struggle for the throne, exile, the Golden Age and the Saturnalia.","Choose from seven Saturday rituals for marking an ending or sustaining work that takes time.","Keep the prayers, meditation and source notes as references for your own study."],"firstStep":"Read the story of the new shore or the Golden Age, then choose a Saturday practice. Name the ending or responsibility you want to reflect on.","related":["zeus","helios"]},
- "helios":{"headline":"Follow the Sun through the stories and into a Sunday dedication.","reader":"For the reader drawn to Helios and Sol who wants to explore attention, responsibility and new beginnings through devotional practice.","outcomes":["Read the stories of Demeter’s search, Phaethon, Circe, the sacred herds and Rhodes.","Prepare one of seven Sunday rituals with a clear question or practical next step.","Use the meditation, original prayers and correspondences to build on your reading."],"firstStep":"Begin with one story and its sources, then choose a Sunday dedication. Put the question or responsibility you bring into plain words.","related":["selene","cronus"]},
- "athena":{"headline":"Bring patient study and skilled work to your devotional practice.","reader":"For the reader who wants to know Athena and Minerva through myths of judgement, craft and care for what we make.","outcomes":["Read Metis, the olive tree of Athens, Arachne, Perseus and Odysseus with source notes.","Explore seven contemporary rituals linked to study, decisions and work done with care.","Keep the guided meditation, original prayers and family references close as you study."],"firstStep":"Read the olive-tree story and its notes. Choose a dedication connected with a real piece of study or work, and decide what care that work needs.","related":["hermes","ares"]},
- "artemis":{"headline":"Take time with the goddess of the woodland and the threshold.","reader":"For the reader drawn to Artemis and Diana who wants to explore their stories alongside devotional practices for boundaries, journeys and transitions.","outcomes":["Follow Leto, Delos, Actaeon, Orion, Iphigenia and the lake at Nemi.","Choose from seven contemporary rituals with preparation, words and a practical follow-up.","Return to the meditation, original prayers, relationships and source notes as your study grows."],"firstStep":"Begin with a woodland story, then read one dedication in full. Choose a boundary, journey or transition you want to reflect on before preparing the working.","related":["hecate","selene"]}
+  "science": {
+    "headline": "Understand the choices behind your first ritual.",
+    "reader": "For the curious beginner who wants to understand a working before gathering the tools, and for the practising witch who wants a reference beside their grimoire.",
+    "outcomes": [
+      "Connect elements, correspondences and preparation with the choices you make in a ritual.",
+      "Work through attention, breath, meditation and keeping a practice journal.",
+      "Look up herbs, stones, incense, colours and other reference material in one 310-page volume."
+    ],
+    "firstStep": "Read the chapters on training the mind and preparing your space. Choose one manageable practice and record what you notice.",
+    "related": [
+      "candles",
+      "seven"
+    ],
+    "scene": "You open your grimoire, choose a purpose and start gathering materials. Give each choice a reason, from the element you work with to the notes you keep afterwards.",
+    "proof": "34 chapters · Preparation, correspondences and practical work"
+  },
+  "candles": {
+    "headline": "Choose your wax. Match the wick. Make your ritual candle.",
+    "reader": "For the witch who wants to work with wax by hand, from choosing a wick to preparing a candle for a particular intention.",
+    "outcomes": [
+      "Compare waxes, wicks, tools and temperatures before your first pour.",
+      "Explore moulding, dipping, beeswax sheets, carving and troubleshooting.",
+      "Use the colour and botanical tables, eighteen candle spells and workshop record sheets to plan and document your work."
+    ],
+    "firstStep": "Begin with the materials and working-space chapters. Choose one making method, then use the workshop record sheet to keep track of your choices.",
+    "related": [
+      "science",
+      "seven"
+    ],
+    "scene": "Set the wax and wick on your table and decide how you want to make the candle. Follow the materials, methods and troubleshooting chapters from the first preparation to the finished working.",
+    "proof": "Wax and wicks · Making methods · Eighteen candle spells"
+  },
+  "kitchen": {
+    "headline": "Bring the festival to your kitchen table.",
+    "reader": "For the reader who wants to celebrate through food, learn the histories behind an offering and prepare a seasonal meal at home.",
+    "outcomes": [
+      "Follow ten seasonal chapters from the new year to the closing of the pantry.",
+      "Prepare festival breads, grain dishes, honeyed foods and drinks with the associated stories beside the recipes.",
+      "Distinguish historical accounts from present-day adaptations and plan a festival table for your own practice."
+    ],
+    "firstStep": "Choose the chapter closest to your season. Read its background, select one recipe and use the festival-table section to plan your celebration.",
+    "related": [
+      "science",
+      "seven"
+    ],
+    "scene": "Choose a seasonal chapter, read the story behind the food and set out the ingredients for a dish you want to share. Keep the source and the recipe beside each other as you prepare your table.",
+    "proof": "Ten seasonal chapters · Festival recipes and their stories"
+  },
+  "beauty": {
+    "headline": "Prepare the oils, balms and baths you want to make.",
+    "reader": "For the hands-on reader who wants to explore homemade cosmetic preparations alongside the folklore, colours and rituals of beauty.",
+    "outcomes": [
+      "Study ingredients, equipment, measures and preparation methods before choosing a recipe.",
+      "Explore masks, oils, balms, hair preparations, ritual baths and perfumes.",
+      "Keep recipe and storage notes, then look up preparations by need, moon, day or deity."
+    ],
+    "firstStep": "Read the guidance before the recipes and the chapters on ingredients and tools. Choose a simple preparation suited to you and follow its precautions.",
+    "related": [
+      "candles",
+      "kitchen"
+    ],
+    "scene": "Set out the ingredients, read the method and write a label for your preparation. Explore the practical choices and the traditions behind beauty recipes for your face, body and hair.",
+    "proof": "Ingredients and methods · Face, body and hair preparations"
+  },
+  "seven": {
+    "headline": "Find the ritual for the day and intention you bring.",
+    "reader": "For the witch who likes a clear starting point: a day, a purpose, a short materials list and words to speak.",
+    "outcomes": [
+      "Find forty-nine workings arranged as seven practices for each day of the week.",
+      "Choose a practice by the request you bring, then check its waxing or waning Moon timing.",
+      "Work with familiar materials such as water, bread, bay leaves, threads and stones, and keep a record of your own practice."
+    ],
+    "firstStep": "Use the index to find a working that matches your intention. Read its materials and timing before you begin, then write a few notes in your grimoire.",
+    "related": [
+      "science",
+      "candles"
+    ],
+    "scene": "Open the index with one intention in mind. Choose a working, check the day and Moon timing and lay out the materials before you begin.",
+    "proof": "49 workings · Seven days · Materials, timing and words"
+  },
+  "hecate": {
+    "headline": "Meet Hecate in the stories. Prepare your own dedication.",
+    "reader": "For the reader drawn to thresholds, crossroads and devotional work who wants stories and source notes alongside a practical dedication.",
+    "outcomes": [
+      "Meet Hecate through Asteria, Demeter, Persephone, Medea and the key of Lagina.",
+      "Prepare one of seven contemporary rituals with its materials, words and practical follow-up.",
+      "Return to the guided meditation, original prayers and family references as you continue studying."
+    ],
+    "firstStep": "Read a myth and its source notes, then look at one dedication. Choose the materials with care and write down the purpose of your offering.",
+    "related": [
+      "selene",
+      "artemis"
+    ],
+    "scene": "A key, a torch, a crossroads. Read the stories behind her symbols, then choose a dedication and prepare its materials with the words beside you.",
+    "proof": "Seven contemporary rituals · A meditation · Prayers and source notes"
+  },
+  "selene": {
+    "headline": "Give your Monday dedication a place in the week.",
+    "reader": "For the reader who wants to get to know Selene and Luna through their stories and build a considered devotional practice.",
+    "outcomes": [
+      "Follow the moon chariot, Endymion, the divine family and Roman worship.",
+      "Choose among seven Monday rituals with materials and words to speak.",
+      "Keep a guided meditation, original prayers and correspondences beside your reading notes."
+    ],
+    "firstStep": "Begin with the stories of the moon chariot and Endymion. Choose one Monday dedication and record what you prepared and observed.",
+    "related": [
+      "hecate",
+      "helios"
+    ],
+    "scene": "Read the moon chariot and Endymion stories, then choose the Monday ritual that speaks to the question you bring. Keep your materials, words and reading notes together.",
+    "proof": "Seven Monday rituals · Moon myths · Meditation and prayers"
+  },
+  "ares": {
+    "headline": "Prepare a dedication around courage and commitment.",
+    "reader": "For the reader drawn to Ares and Mars who wants to understand their Greek and Roman stories and work thoughtfully with boundaries and responsibility.",
+    "outcomes": [
+      "Read the battlefield and family stories alongside the Roman god who guards fields and city.",
+      "Choose from seven Tuesday rituals centred on courage, protection and commitments.",
+      "Study the source notes, prayers and correspondences before making the practice your own."
+    ],
+    "firstStep": "Read how the book presents Ares and Mars, then choose a Tuesday working linked to a boundary or commitment you can put into words.",
+    "related": [
+      "athena",
+      "zeus"
+    ],
+    "scene": "Put a boundary or a commitment into words. Read Ares and Mars in their Greek and Roman settings, then choose a Tuesday dedication connected with the responsibility you want to reflect on.",
+    "proof": "Seven Tuesday rituals · Greek and Roman stories · Prayers"
+  },
+  "hermes": {
+    "headline": "Bring a clear question to the god of roads and messages.",
+    "reader": "For the reader who wants to know Hermes and Mercury through their stories and bring careful attention to conversations, choices and new paths.",
+    "outcomes": [
+      "Follow Apollo’s cattle, the traveller’s road and the messages between worlds.",
+      "Choose from seven Wednesday rituals with a practical step after the dedication.",
+      "Use the prayers, meditation, relationships and correspondences to continue your study."
+    ],
+    "firstStep": "Read the story that interests you, then choose a Wednesday ritual. Put the conversation, exchange or next step you are considering into one clear sentence.",
+    "related": [
+      "athena",
+      "zeus"
+    ],
+    "scene": "Write down the conversation, journey or exchange on your mind. Follow Hermes and Mercury through their stories, then prepare a Wednesday dedication around your next step.",
+    "proof": "Seven Wednesday rituals · Journeys and exchange · Meditation"
+  },
+  "zeus": {
+    "headline": "Follow Zeus from Crete to Olympus and the Jupiter of Rome.",
+    "reader": "For the reader who wants a compact introduction to Zeus and Jupiter, their family stories and a considered first devotional practice.",
+    "outcomes": [
+      "Follow the child hidden on Crete into the stories of Olympus and Roman worship.",
+      "Use the family reference table to keep track of mothers, partners and children.",
+      "Explore three contemporary devotional practices, two original prayers and a hymn."
+    ],
+    "firstStep": "Begin with the Cretan childhood and the family references. Read one of the three devotional practices in full before preparing it.",
+    "related": [
+      "ares",
+      "athena"
+    ],
+    "scene": "Begin with the child hidden on Crete and keep the family table beside the stories. Then read a devotional practice in full and choose what you want to prepare.",
+    "proof": "Three devotional practices · Family references · Prayers and hymn"
+  },
+  "aphrodite": {
+    "headline": "Make a dedication around affection, creativity or gratitude.",
+    "reader": "For the reader drawn to Aphrodite and Venus who wants to explore love, hospitality, creativity and gratitude through myth and devotion.",
+    "outcomes": [
+      "Meet Dione, Ares, Anchises, Adonis and Psyche in illustrated retellings with source notes.",
+      "Explore seven Friday rituals with clear preparation and a practical follow-up.",
+      "Return to the guided meditation, original prayers and correspondences for further study."
+    ],
+    "firstStep": "Choose a story, then read one Friday ritual connected with affection, conversation or giving thanks. Write down what the dedication means to you.",
+    "related": [
+      "selene",
+      "hecate"
+    ],
+    "scene": "Choose a story of Aphrodite and Venus, then prepare one Friday ritual around a relationship, a conversation or something you want to give thanks for.",
+    "proof": "Seven Friday rituals · Myths and source notes · Meditation"
+  },
+  "cronus": {
+    "headline": "Mark an ending. Make room for patient work.",
+    "reader": "For the reader who wants to follow Cronus and Saturn through their changing stories and prepare devotional work around time, home and responsibility.",
+    "outcomes": [
+      "Follow the struggle for the throne, exile, the Golden Age and the Saturnalia.",
+      "Choose from seven Saturday rituals for marking an ending or sustaining work that takes time.",
+      "Keep the prayers, meditation and source notes as references for your own study."
+    ],
+    "firstStep": "Read the story of the new shore or the Golden Age, then choose a Saturday practice. Name the ending or responsibility you want to reflect on.",
+    "related": [
+      "zeus",
+      "helios"
+    ],
+    "scene": "Put a responsibility or an ending into words. Follow Cronus and Saturn through the struggle for the throne, the Golden Age and Saturnalia, then choose a Saturday dedication.",
+    "proof": "Seven Saturday rituals · Time and responsibility · Prayers"
+  },
+  "helios": {
+    "headline": "Begin a Sunday dedication with a question to consider.",
+    "reader": "For the reader drawn to Helios and Sol who wants to explore attention, responsibility and new beginnings through devotional practice.",
+    "outcomes": [
+      "Read the stories of Demeter’s search, Phaethon, Circe, the sacred herds and Rhodes.",
+      "Prepare one of seven Sunday rituals with a clear question or practical next step.",
+      "Use the meditation, original prayers and correspondences to build on your reading."
+    ],
+    "firstStep": "Begin with one story and its sources, then choose a Sunday dedication. Put the question or responsibility you bring into plain words.",
+    "related": [
+      "selene",
+      "cronus"
+    ],
+    "scene": "Read a story of Helios and Sol with its source notes. Then choose the Sunday ritual that helps you put attention, responsibility or a new beginning into a practical record.",
+    "proof": "Seven Sunday rituals · Sun myths · Meditation and prayers"
+  },
+  "athena": {
+    "headline": "Give your study and skilled work a dedication of their own.",
+    "reader": "For the reader who wants to know Athena and Minerva through myths of judgement, craft and care for what we make.",
+    "outcomes": [
+      "Read Metis, the olive tree of Athens, Arachne, Perseus and Odysseus with source notes.",
+      "Explore seven contemporary rituals linked to study, decisions and work done with care.",
+      "Keep the guided meditation, original prayers and family references close as you study."
+    ],
+    "firstStep": "Read the olive-tree story and its notes. Choose a dedication connected with a real piece of study or work, and decide what care that work needs.",
+    "related": [
+      "hermes",
+      "ares"
+    ],
+    "scene": "Choose a piece of study, a decision or something you are making. Read the stories of Athena and Minerva, then prepare a dedication around the care that work requires.",
+    "proof": "Seven contemporary rituals · Judgement and craft · Source notes"
+  },
+  "artemis": {
+    "headline": "Prepare a dedication for a boundary, journey or transition.",
+    "reader": "For the reader drawn to Artemis and Diana who wants to explore their stories alongside devotional practices for boundaries, journeys and transitions.",
+    "outcomes": [
+      "Follow Leto, Delos, Actaeon, Orion, Iphigenia and the lake at Nemi.",
+      "Choose from seven contemporary rituals with preparation, words and a practical follow-up.",
+      "Return to the meditation, original prayers, relationships and source notes as your study grows."
+    ],
+    "firstStep": "Begin with a woodland story, then read one dedication in full. Choose a boundary, journey or transition you want to reflect on before preparing the working.",
+    "related": [
+      "hecate",
+      "selene"
+    ],
+    "scene": "Begin with a woodland story of Artemis and Diana. Read a ritual in full, name the boundary or change you want to reflect on and choose its materials with care.",
+    "proof": "Seven contemporary rituals · Woodland myths · Meditation"
+  }
 }

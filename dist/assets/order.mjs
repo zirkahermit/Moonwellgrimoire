@@ -1,3 +1,4 @@
+import {showReadingStart} from './reading-next.mjs';
 import {showGifts} from './gift-links.mjs';
 const status = document.querySelector('#order-status');
 const downloads = document.querySelector('#order-downloads');
@@ -8,6 +9,7 @@ const documents = document.querySelector('#order-documents');
 let sessionId = new URLSearchParams(window.location.search).get('session_id');
 let attempts = 0;
 let timer;
+let readingGeneration=0;
 try {
   if (sessionId) sessionStorage.setItem('moonwell-current-order', sessionId);
   else sessionId = sessionStorage.getItem('moonwell-current-order');
@@ -15,10 +17,12 @@ try {
 if (window.location.search) history.replaceState(null, '', '/order/');
 
 async function checkOrder() {
+  const generation=++readingGeneration;
   clearTimeout(timer);
   refresh.disabled = true;
   downloads.replaceChildren();
   documents.replaceChildren();
+  const next=document.querySelector('#order-reading');if(next)next.hidden=true;
   giftSection.hidden=true;giftDownloads.replaceChildren();giftMessage.hidden=true;giftMessage.replaceChildren();
   if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId || '')) {
     status.textContent = 'Your order opens here after checkout. For help with a purchase, contact Moonwell Grimoire.';
@@ -35,6 +39,7 @@ async function checkOrder() {
       return;
     }
     if (order.state === 'paid') {
+      showReadingStart(document.querySelector('#order-reading'),order.books.map(b=>b.id),()=>generation===readingGeneration);
       status.textContent = 'Your payment is confirmed. Download your English PDF books below. Each link is valid for 15 minutes; use “Refresh download links” to renew it.';
       refresh.textContent = 'Refresh download links';
       showGifts(giftDownloads,order.gifts);giftSection.hidden=!giftDownloads.children.length;

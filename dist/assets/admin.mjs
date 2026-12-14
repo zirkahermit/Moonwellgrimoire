@@ -17,6 +17,9 @@ async function load(){
     document.querySelector('#current-promotion').innerHTML=open?`<h3>${esc(open.name)}</h3><p><strong>${esc(open.code)} · ${open.percent}%</strong> · ${esc(open.state)}</p><p>Ends ${esc(date(open.ends_at))}</p><button class="button secondary" data-close-promotion="${esc(open.id)}">${open.state==='closing'?'Retry closing pending checkouts':'End offer and close unpaid checkouts'}</button>`:'<p>No live offer is active. Book bundle prices apply.</p>';
     document.querySelector('#promotion-history').innerHTML=d.promotions.length?d.promotions.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.code)}</td><td>${esc(date(p.starts_at))}</td><td>${esc(p.state)}</td><td>${p.paid_orders}</td><td>${money(p.paid_cents)}</td></tr>`).join(''):'<tr><td colspan="6">Your live sessions will appear here.</td></tr>';
     document.querySelector('#recent-orders').innerHTML=d.recent.length?d.recent.map(o=>`<tr><td>${esc(o.id.slice(0,8))}</td><td>${esc(date(o.createdAt))}</td><td>${esc(o.books.join(', '))}</td><td>${esc(o.state)}</td><td>${money(o.total)}</td><td>${esc(o.offerCode||'Bundle / retail')}</td></tr>`).join(''):'<tr><td colspan="6">No orders yet.</td></tr>';
+    document.querySelector('#measurement-basis').textContent=d.measurement?.basis||'Optional statistics begin after a visitor allows measurement.';
+    const activity=d.measurement?.rows||[];
+    document.querySelector('#measurement-rows').innerHTML=activity.length?activity.map(x=>`<tr><td>${esc(x.event)}</td><td>${esc(x.page)}</td><td>${esc(x.source)}</td><td>${esc(x.device)}</td><td>${Number(x.total)}</td></tr>`).join(''):'<tr><td colspan="5">No voluntary activity recorded in this period.</td></tr>';
     out.hidden=false;status.textContent='Updated. Times are shown in Oslo time. Amounts include applicable tax; payment fees are not deducted.';
   }catch{status.textContent='Your private shop data could not be loaded. Refresh this page to sign in again or try shortly.';}
 }

@@ -1,3 +1,4 @@
+import {measurementSummary} from './measurement.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 import {HttpError,json} from './commerce.mjs';
 import {rows} from './promotions.mjs';
@@ -29,6 +30,6 @@ export async function dashboard(request,env,now) {
   const paid=totals.find(x=>x.state==='paid')||{orders:0,cents:0};
   const refunded=totals.find(x=>x.state==='refunded')||{orders:0,cents:0};
   const net=paid.cents-(paid.refunds||0);
-  return json({days,currency:'eur',paidOrders:paid.orders,paidCents:net,refundedOrders:refunded.orders,refundedCents:totals.reduce((n,x)=>n+x.refunds,0),averageOrderCents:paid.orders?Math.round(net/paid.orders):0,
+  return json({days,measurement:await measurementSummary(env,since),currency:'eur',paidOrders:paid.orders,paidCents:net,refundedOrders:refunded.orders,refundedCents:totals.reduce((n,x)=>n+x.refunds,0),averageOrderCents:paid.orders?Math.round(net/paid.orders):0,
     recent:recent.map(o=>({id:o.id,books:JSON.parse(o.book_ids),total:o.expected_cents,state:o.state,createdAt:o.created_at,promotionId:o.promotion_id,offerCode:o.offer_code})),promotions});
 }

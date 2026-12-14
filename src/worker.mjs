@@ -1,3 +1,4 @@
+import {recordMeasurement,expireMeasurement} from './measurement.mjs';
 import Stripe from 'stripe';
 import {HttpError, beginCheckout, configured, downloadBook, downloadGift, exchangeOrderAccess, json, orderStatus, shopConfig, webhook,customerLibrary,customerGifts} from './commerce.mjs';
 import {calGiftWebhook,sessionGiftAccess,downloadSessionGift} from './session-gifts.mjs';
@@ -19,6 +20,7 @@ export function createWorker(dependencies = {}) {
         }
         if (url.pathname === '/api/shop-config' && request.method === 'GET') return await shopConfig(request, env, now);
         if (url.pathname === '/api/health' && request.method === 'GET') return json({ready: configured(env), checkoutEnabled: env.CHECKOUT_ENABLED === 'true' && configured(env)});
+        if(url.pathname==='/api/measurement'&&request.method==='POST')return await recordMeasurement(request,env,now);
         const stripe = dependencies.stripe || (env.STRIPE_SECRET_KEY && new Stripe(env.STRIPE_SECRET_KEY, {httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 2}));
         if(url.pathname==='/api/admin/dashboard'&&request.method==='GET')return await dashboard(request,env,now);
         if(url.pathname==='/api/admin/promotions'&&request.method==='POST')return await promotionAdmin(request,env,stripe,now);
@@ -43,6 +45,7 @@ export function createWorker(dependencies = {}) {
     async scheduled(controller,env,ctx){
       const stripe=new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2});
       ctx.waitUntil(expireDuePromotions(env,stripe,Math.floor(controller.scheduledTime/1000)));
+      const now=Math.floor(controller.scheduledTime/1000);if(Math.floor(now/60)%1440===7)ctx.waitUntil(expireMeasurement(env,now));
     },
   };
 }
