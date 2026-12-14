@@ -174,7 +174,6 @@ def order():
 
 def legal_page(filename):
     values = {
-        'LEGAL_NAME': MERCHANT['legalName'], 'ORGANISATION_NUMBER': MERCHANT['organisationNumber'],
         'EMAIL': MERCHANT['email'], 'TERMS_VERSION': MERCHANT['termsVersion'],
     }
     content = (ROOT / 'content' / filename).read_text()

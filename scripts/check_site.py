@@ -1,11 +1,19 @@
 from pathlib import Path
 from html.parser import HTMLParser
+from html import unescape
 from urllib.parse import urlparse, unquote
 import json
 
 ROOT=Path(__file__).resolve().parents[1]
 DIST=ROOT/'dist'
 errors=[]
+merchant=json.loads((ROOT/'data/merchant.json').read_text())
+private_seller_fields=[merchant['legalName'],merchant['legalName'].split(' - ')[0],merchant['organisationNumber']]
+for asset in DIST.rglob('*'):
+    if asset.is_file() and asset.suffix in {'.html','.json','.js','.mjs','.xml','.txt','.svg','.css'}:
+        text=unescape(asset.read_text()).casefold()
+        if any(value and value.casefold() in text for value in private_seller_fields):
+            errors.append(f'{asset}: private seller identity in public assets')
 class Links(HTMLParser):
     def __init__(self,path):
         super().__init__(); self.path=path
