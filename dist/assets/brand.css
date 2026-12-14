@@ -1,6 +1,9 @@
 .brand-emblem{display:block;width:64px;height:64px;flex:none;object-fit:contain;border-radius:50%}
 .brand.brand-full{display:block;width:220px;min-width:0;max-width:100%;margin-bottom:20px}
 .brand-full img{display:block;width:100%;height:auto;border-radius:6px}
+.site-header .brand.brand-full{width:132px;margin-bottom:0;flex:none}
+.site-header .header-inner{height:148px}
+@media(max-width:650px){.site-header .brand.brand-full{width:110px}.site-header .header-inner{height:126px}}
 @media(max-width:650px){.brand-emblem{width:50px;height:50px}.brand.brand-full{width:210px}}
 .hero h1.brand-hero-name{font-size:clamp(3.2rem,6.2vw,5.4rem);line-height:1.04;max-width:10ch;margin-bottom:20px;letter-spacing:-.025em}
 .hero .brand-positioning{font-size:clamp(1.5rem,2.2vw,2rem);line-height:1.35;color:var(--gold-bright);margin-bottom:14px;letter-spacing:0}

@@ -34,9 +34,10 @@ SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5
 BAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1 14H4L5 7Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>'
 MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>'
 
-def brand(full=False):
+def brand(full=False, eager=False):
     if full:
-        return '<a class="brand brand-full" href="/" aria-label="Moonwell Grimoire home"><img src="/assets/brand/moonwell-logo-engraved.webp" alt="Moonwell Grimoire" width="1254" height="1254" loading="lazy"></a>'
+        loading = 'loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
+        return f'<a class="brand brand-full" href="/" aria-label="Moonwell Grimoire home"><img src="/assets/brand/moonwell-logo-engraved.webp" alt="Moonwell Grimoire" width="1254" height="1254" {loading}></a>'
     return '<a class="brand" href="/" aria-label="Moonwell Grimoire home"><img class="brand-emblem" src="/assets/brand/moonwell-icon-engraved.webp" alt="" width="64" height="64"><div class="brand-name">Moonwell<span>GRIMOIRE</span></div></a>'
 
 def nav(current):
@@ -44,7 +45,7 @@ def nav(current):
     items=''.join(f'<a href="/{slug}/"'+(' aria-current="page"' if current==slug else '')+f'>{label}'+('<span class="nav-status">Soon</span>' if slug in {'academy','workshops'} else '')+'</a>' for slug,label in links)
     return f'''<a href="#main" class="skip">Skip to content</a>
     <div class="announcement">{h(BRAND['positioning'])} · {h(BRAND['founderLabel'])}</div>
-    <header class="site-header"><div class="container header-inner">{brand()}
+    <header class="site-header"><div class="container header-inner">{brand(full=True, eager=True)}
     <nav class="nav" id="main-nav" aria-label="Main navigation">{items}</nav>
     <div class="header-actions"><button class="icon-button search-toggle" data-action="search" aria-label="Search the library">{SEARCH}</button>
     <button class="icon-button" data-action="bag" aria-label="Open book bag"><span class="bag-count" data-bag-count hidden>0</span>{BAG}</button>
