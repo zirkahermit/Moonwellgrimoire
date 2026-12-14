@@ -27,6 +27,8 @@ The protected owner report labels these as voluntary, repeatable event counts, r
 
 Local production build, static-site checks and the 74 Node tests outside the Cloudflare runtime passed. Coverage includes every agreed bundle combination, payment and refund states, private access, cross-type once-only gifts, aggregate validation and consent behaviour. The unchanged main-branch workflow supplies the compiled Cloudflare runtime test and deployment checks. No local Miniflare runtime is started and no real payment, booking or customer email is created for this revision.
 
+The initial conversion release, commit `3e7707bf2db6f93b1094a8bab239af162d1f4551`, passed all 75 CI tests, build and dry-run deployment: https://github.com/zirkahermit/Moonwellgrimoire/actions/runs/49191912218. Production Worker version `cf528117-bc88-477a-84c7-0e5eea62c61d` was verified after deployment. Browser checks confirmed the five-book EUR 69.97 total, closed live-code entry, sample-to-bag flow, three-volume selector and swap instructions, sticky purchase bar and final priced offer. The optional-statistics notice was declined for these checks. A final layout refinement moves the opening CTA before its supporting paragraph and tightens the brand block while preserving the approved identity.
+
 ## Published principles consulted
 
 The copy is original and grounded in the available books and services. These published materials inform clarity, concrete benefits, useful product proof and an obvious next action. They are references, not personal consultations or endorsements.
