@@ -87,7 +87,7 @@ test('gift presentation uses declared estimates and every book retains genuine c
   const page=readFileSync('dist/gifts/index.html','utf8');assert.match(page,/publisher estimates/);assert.match(page,/<del>€30.91<\/del>/);
   for(const g of GIFTS){assert.ok(page.includes(g.title));assert.ok(page.includes(`<del>€${(g.valueCents/100).toFixed(2)}</del>`));}
   const books=JSON.parse(readFileSync('data/books.json','utf8'));
-  for(const b of books){const html=readFileSync(`dist/books/${b.slug}/index.html`,'utf8');assert.match(html,/IS THIS YOUR NEXT BOOK/);assert.match(html,/Your first step/);assert.ok(html.includes(`/assets/previews/${b.id}/sample.pdf`));assert.ok(html.includes(`/assets/contents/${b.id}/contents.pdf`));}
+  for(const b of books){const html=readFileSync(`dist/books/${b.slug}/index.html`,'utf8');assert.match(html,/<section class="section book-sales-section">/);assert.match(html,/<aside class="first-practice">/);assert.ok(html.includes(`/assets/previews/${b.id}/sample.pdf`));assert.ok(html.includes(`/assets/contents/${b.id}/contents.pdf`));}
   const html=readFileSync('dist/session-gifts/index.html','utf8');assert.match(html,/noindex,nofollow/);assert.ok(!html.includes('application/ld+json'));assert.ok(!html.includes('src="/assets/app.mjs"'));
   assert.ok(!readFileSync('dist/sitemap.xml','utf8').includes('/session-gifts/'));
 });

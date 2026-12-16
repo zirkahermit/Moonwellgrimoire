@@ -1,7 +1,7 @@
 {
   "science": {
-    "headline": "Understand the choices behind your first ritual.",
-    "reader": "For the curious beginner who wants to understand a working before gathering the tools, and for the practising witch who wants a reference beside their grimoire.",
+    "headline": "Choose your materials with a reason for each one.",
+    "reader": "Begin with the preparation chapters if you are new to witchcraft. If you already practise, use the tables and practical sections as a reference for the work you are planning.",
     "outcomes": [
       "Connect elements, correspondences and preparation with the choices you make in a ritual.",
       "Work through attention, breath, meditation and keeping a practice journal.",
@@ -12,12 +12,13 @@
       "candles",
       "seven"
     ],
-    "scene": "You open your grimoire, choose a purpose and start gathering materials. Give each choice a reason, from the element you work with to the notes you keep afterwards.",
-    "proof": "34 chapters · Preparation, correspondences and practical work"
+    "scene": "You open your grimoire with a purpose in mind. Now choose the element, the herb and the tools, and prepare the space for the working. Keep the reference tables beside you as you make each choice.",
+    "proof": "34 chapters · Preparation, correspondences and practical work",
+    "closeHeadline": "Prepare the next working with the book beside you."
   },
   "candles": {
-    "headline": "Choose your wax. Match the wick. Make your ritual candle.",
-    "reader": "For the witch who wants to work with wax by hand, from choosing a wick to preparing a candle for a particular intention.",
+    "headline": "Make the candle you want on your altar.",
+    "reader": "For the witch who wants to make ritual candles by hand and understand the wax, wick and method behind the result.",
     "outcomes": [
       "Compare waxes, wicks, tools and temperatures before your first pour.",
       "Explore moulding, dipping, beeswax sheets, carving and troubleshooting.",
@@ -28,12 +29,13 @@
       "science",
       "seven"
     ],
-    "scene": "Set the wax and wick on your table and decide how you want to make the candle. Follow the materials, methods and troubleshooting chapters from the first preparation to the finished working.",
-    "proof": "Wax and wicks · Making methods · Eighteen candle spells"
+    "scene": "Set out your wax and wick. Choose a colour, a form and a making method, then follow the preparation through to the finished candle. Keep a record of the materials and purpose you chose.",
+    "proof": "Wax and wicks · Making methods · Eighteen candle spells",
+    "closeHeadline": "Set out your wax. Begin your first candle."
   },
   "kitchen": {
-    "headline": "Bring the festival to your kitchen table.",
-    "reader": "For the reader who wants to celebrate through food, learn the histories behind an offering and prepare a seasonal meal at home.",
+    "headline": "Cook the celebration you want to share.",
+    "reader": "For the reader who wants seasonal recipes, the histories behind festival foods and practical ideas for a celebration at home.",
     "outcomes": [
       "Follow ten seasonal chapters from the new year to the closing of the pantry.",
       "Prepare festival breads, grain dishes, honeyed foods and drinks with the associated stories beside the recipes.",
@@ -44,12 +46,13 @@
       "science",
       "seven"
     ],
-    "scene": "Choose a seasonal chapter, read the story behind the food and set out the ingredients for a dish you want to share. Keep the source and the recipe beside each other as you prepare your table.",
-    "proof": "Ten seasonal chapters · Festival recipes and their stories"
+    "scene": "Choose a dish for the season, read the story behind it and set the ingredients on your kitchen table. Prepare the meal and the offering with the recipe and festival notes beside you.",
+    "proof": "Ten seasonal chapters · Festival recipes and their stories",
+    "closeHeadline": "Choose a recipe for your next celebration."
   },
   "beauty": {
-    "headline": "Prepare the oils, balms and baths you want to make.",
-    "reader": "For the hands-on reader who wants to explore homemade cosmetic preparations alongside the folklore, colours and rituals of beauty.",
+    "headline": "Make a preparation of your own, from the ingredients to the label.",
+    "reader": "For the hands-on reader who wants to understand the ingredients and methods of homemade cosmetics, alongside their folklore and ritual use.",
     "outcomes": [
       "Study ingredients, equipment, measures and preparation methods before choosing a recipe.",
       "Explore masks, oils, balms, hair preparations, ritual baths and perfumes.",
@@ -60,12 +63,13 @@
       "candles",
       "kitchen"
     ],
-    "scene": "Set out the ingredients, read the method and write a label for your preparation. Explore the practical choices and the traditions behind beauty recipes for your face, body and hair.",
-    "proof": "Ingredients and methods · Face, body and hair preparations"
+    "scene": "Choose a mask, oil, balm or bath preparation. Read the method, measure the ingredients and label what you make. Keep the recipe notes so you can return to the preparation.",
+    "proof": "Ingredients and methods · Face, body and hair preparations",
+    "closeHeadline": "Bring the ingredients and method to your dressing table."
   },
   "seven": {
-    "headline": "Find the ritual for the day and intention you bring.",
-    "reader": "For the witch who likes a clear starting point: a day, a purpose, a short materials list and words to speak.",
+    "headline": "Give the intention you bring a working to begin with.",
+    "reader": "For the witch who wants a choice of workings with a purpose, a materials list, timing and words to speak, arranged across the seven days.",
     "outcomes": [
       "Find forty-nine workings arranged as seven practices for each day of the week.",
       "Choose a practice by the request you bring, then check its waxing or waning Moon timing.",
@@ -76,11 +80,12 @@
       "science",
       "candles"
     ],
-    "scene": "Open the index with one intention in mind. Choose a working, check the day and Moon timing and lay out the materials before you begin.",
-    "proof": "49 workings · Seven days · Materials, timing and words"
+    "scene": "Open the index with one purpose in mind: home, work, a relationship or a new beginning. Choose a working, check its day and Moon timing, then set out the materials and words.",
+    "proof": "49 workings · Seven days · Materials, timing and words",
+    "closeHeadline": "Choose a working for the day and purpose you bring."
   },
   "hecate": {
-    "headline": "Meet Hecate in the stories. Prepare your own dedication.",
+    "headline": "Read Hecate's stories. Prepare a dedication with purpose.",
     "reader": "For the reader drawn to thresholds, crossroads and devotional work who wants stories and source notes alongside a practical dedication.",
     "outcomes": [
       "Meet Hecate through Asteria, Demeter, Persephone, Medea and the key of Lagina.",
@@ -93,10 +98,11 @@
       "artemis"
     ],
     "scene": "A key, a torch, a crossroads. Read the stories behind her symbols, then choose a dedication and prepare its materials with the words beside you.",
-    "proof": "Seven contemporary rituals · A meditation · Prayers and source notes"
+    "proof": "Seven contemporary rituals · A meditation · Prayers and source notes",
+    "closeHeadline": "Choose the words and materials for your Hecate dedication."
   },
   "selene": {
-    "headline": "Give your Monday dedication a place in the week.",
+    "headline": "Make your Monday dedication part of the week.",
     "reader": "For the reader who wants to get to know Selene and Luna through their stories and build a considered devotional practice.",
     "outcomes": [
       "Follow the moon chariot, Endymion, the divine family and Roman worship.",
@@ -109,10 +115,11 @@
       "helios"
     ],
     "scene": "Read the moon chariot and Endymion stories, then choose the Monday ritual that speaks to the question you bring. Keep your materials, words and reading notes together.",
-    "proof": "Seven Monday rituals · Moon myths · Meditation and prayers"
+    "proof": "Seven Monday rituals · Moon myths · Meditation and prayers",
+    "closeHeadline": "Give your next Monday a place for Selene and Luna."
   },
   "ares": {
-    "headline": "Prepare a dedication around courage and commitment.",
+    "headline": "Give your dedication a focus: courage, boundaries or protection.",
     "reader": "For the reader drawn to Ares and Mars who wants to understand their Greek and Roman stories and work thoughtfully with boundaries and responsibility.",
     "outcomes": [
       "Read the battlefield and family stories alongside the Roman god who guards fields and city.",
@@ -125,10 +132,11 @@
       "zeus"
     ],
     "scene": "Put a boundary or a commitment into words. Read Ares and Mars in their Greek and Roman settings, then choose a Tuesday dedication connected with the responsibility you want to reflect on.",
-    "proof": "Seven Tuesday rituals · Greek and Roman stories · Prayers"
+    "proof": "Seven Tuesday rituals · Greek and Roman stories · Prayers",
+    "closeHeadline": "Prepare your Tuesday dedication to Ares and Mars."
   },
   "hermes": {
-    "headline": "Bring a clear question to the god of roads and messages.",
+    "headline": "Connect the stories with the conversation or path before you.",
     "reader": "For the reader who wants to know Hermes and Mercury through their stories and bring careful attention to conversations, choices and new paths.",
     "outcomes": [
       "Follow Apollo’s cattle, the traveller’s road and the messages between worlds.",
@@ -141,10 +149,11 @@
       "zeus"
     ],
     "scene": "Write down the conversation, journey or exchange on your mind. Follow Hermes and Mercury through their stories, then prepare a Wednesday dedication around your next step.",
-    "proof": "Seven Wednesday rituals · Journeys and exchange · Meditation"
+    "proof": "Seven Wednesday rituals · Journeys and exchange · Meditation",
+    "closeHeadline": "Choose a Wednesday working with Hermes and Mercury."
   },
   "zeus": {
-    "headline": "Follow Zeus from Crete to Olympus and the Jupiter of Rome.",
+    "headline": "Know the stories and relationships behind your dedication.",
     "reader": "For the reader who wants a compact introduction to Zeus and Jupiter, their family stories and a considered first devotional practice.",
     "outcomes": [
       "Follow the child hidden on Crete into the stories of Olympus and Roman worship.",
@@ -157,10 +166,11 @@
       "athena"
     ],
     "scene": "Begin with the child hidden on Crete and keep the family table beside the stories. Then read a devotional practice in full and choose what you want to prepare.",
-    "proof": "Three devotional practices · Family references · Prayers and hymn"
+    "proof": "Three devotional practices · Family references · Prayers and hymn",
+    "closeHeadline": "Begin your own dedication to Zeus and Jupiter."
   },
   "aphrodite": {
-    "headline": "Make a dedication around affection, creativity or gratitude.",
+    "headline": "Bring affection, conversation and gratitude into your dedication.",
     "reader": "For the reader drawn to Aphrodite and Venus who wants to explore love, hospitality, creativity and gratitude through myth and devotion.",
     "outcomes": [
       "Meet Dione, Ares, Anchises, Adonis and Psyche in illustrated retellings with source notes.",
@@ -173,10 +183,11 @@
       "hecate"
     ],
     "scene": "Choose a story of Aphrodite and Venus, then prepare one Friday ritual around a relationship, a conversation or something you want to give thanks for.",
-    "proof": "Seven Friday rituals · Myths and source notes · Meditation"
+    "proof": "Seven Friday rituals · Myths and source notes · Meditation",
+    "closeHeadline": "Prepare a Friday dedication to Aphrodite and Venus."
   },
   "cronus": {
-    "headline": "Mark an ending. Make room for patient work.",
+    "headline": "Mark what is ending and the work you choose to sustain.",
     "reader": "For the reader who wants to follow Cronus and Saturn through their changing stories and prepare devotional work around time, home and responsibility.",
     "outcomes": [
       "Follow the struggle for the throne, exile, the Golden Age and the Saturnalia.",
@@ -189,10 +200,11 @@
       "helios"
     ],
     "scene": "Put a responsibility or an ending into words. Follow Cronus and Saturn through the struggle for the throne, the Golden Age and Saturnalia, then choose a Saturday dedication.",
-    "proof": "Seven Saturday rituals · Time and responsibility · Prayers"
+    "proof": "Seven Saturday rituals · Time and responsibility · Prayers",
+    "closeHeadline": "Make a place for your Saturday dedication."
   },
   "helios": {
-    "headline": "Begin a Sunday dedication with a question to consider.",
+    "headline": "Prepare a Sunday dedication for the beginning you want to mark.",
     "reader": "For the reader drawn to Helios and Sol who wants to explore attention, responsibility and new beginnings through devotional practice.",
     "outcomes": [
       "Read the stories of Demeter’s search, Phaethon, Circe, the sacred herds and Rhodes.",
@@ -205,10 +217,11 @@
       "cronus"
     ],
     "scene": "Read a story of Helios and Sol with its source notes. Then choose the Sunday ritual that helps you put attention, responsibility or a new beginning into a practical record.",
-    "proof": "Seven Sunday rituals · Sun myths · Meditation and prayers"
+    "proof": "Seven Sunday rituals · Sun myths · Meditation and prayers",
+    "closeHeadline": "Begin with the stories. Prepare your dedication to Helios and Sol."
   },
   "athena": {
-    "headline": "Give your study and skilled work a dedication of their own.",
+    "headline": "Bring the work of your hands and mind into your devotion.",
     "reader": "For the reader who wants to know Athena and Minerva through myths of judgement, craft and care for what we make.",
     "outcomes": [
       "Read Metis, the olive tree of Athens, Arachne, Perseus and Odysseus with source notes.",
@@ -221,10 +234,11 @@
       "ares"
     ],
     "scene": "Choose a piece of study, a decision or something you are making. Read the stories of Athena and Minerva, then prepare a dedication around the care that work requires.",
-    "proof": "Seven contemporary rituals · Judgement and craft · Source notes"
+    "proof": "Seven contemporary rituals · Judgement and craft · Source notes",
+    "closeHeadline": "Choose a dedication to Athena and Minerva for your practice."
   },
   "artemis": {
-    "headline": "Prepare a dedication for a boundary, journey or transition.",
+    "headline": "Give boundaries, journeys and transitions a place in your devotion.",
     "reader": "For the reader drawn to Artemis and Diana who wants to explore their stories alongside devotional practices for boundaries, journeys and transitions.",
     "outcomes": [
       "Follow Leto, Delos, Actaeon, Orion, Iphigenia and the lake at Nemi.",
@@ -237,6 +251,7 @@
       "selene"
     ],
     "scene": "Begin with a woodland story of Artemis and Diana. Read a ritual in full, name the boundary or change you want to reflect on and choose its materials with care.",
-    "proof": "Seven contemporary rituals · Woodland myths · Meditation"
+    "proof": "Seven contemporary rituals · Woodland myths · Meditation",
+    "closeHeadline": "Prepare your dedication to Artemis and Diana."
   }
 }
