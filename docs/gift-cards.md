@@ -18,13 +18,13 @@ This branch is a guarded implementation draft, not an activated gift-card shop. 
 - Authoritative paid-session checks, one-time issuance and encrypted recipient/code storage.
 - PDF generated with the approved logo using pdf-lib. The sample certificate has no spendable value.
 - Separate monetary ledger with atomic balance reservation, explicit release, idempotent debit and freeze on funding refunds.
-- Email outbox, provider request timeout, stable provider idempotency key, retry leases and review holds for ambiguous/failed delivery.
+- Email outbox, provider request timeout, send leases, retries only for explicit rate rejections, and review holds for ambiguous/failed delivery.
 - Balance lookup with same-origin checks, no-store responses and hashed rate-limit buckets.
 - The first-purchase PDF welcome pack is not awarded for gift-card funding. It should be assigned on qualifying redemption.
 
 ## Blocking work before activation
 
-1. Connect a verified Brevo sender and a dedicated transactional API credential to the Worker. The connected sender-list operation failed twice. Browser fallback reaches the Brevo sign-in page. No credentials were entered and no real email was sent.
+1. Use the user’s existing MailerLite setup. Its official documentation directs transactional emails to MailerSend, which supports PDF attachments and SSO with MailerLite. The MailerLite connector confirms a verified Gmail sender; it cannot confirm a MailerSend account or sending domain. Verify that account and domain before connecting a narrowly scoped MailerSend token to the Worker. Do not create a paid subscription or add gift recipients to a marketing list. The earlier Brevo login was stopped after the user corrected the service. No real email was sent.
 2. Configure the gift-card funding product in Stripe as a multi-purpose voucher. Confirm its treatment and use an appropriate supported product configuration. No live product or payment was created in this task.
 3. Complete and verify post-tax monetary redemption in the actual Stripe account. Gift credit must be a payment, not a tax-reducing coupon. The intended invoice/PaymentRecord route needs account capabilities and narrowly scoped invoice/payment-record write permissions that the existing Checkout-only Worker key does not have. The reserve/debit primitives are implemented, but no customer checkout currently calls them.
 4. Complete the paid-session redemption path with Cal.com. The current event collects €49 independently, so it must not be reused as a prepaid link. The Cal connector only supports ordinary bookings, not the necessary event/payment configuration. Do not offer a public reusable free event as a shortcut. Determine and test the authorized prepaid integration before enabling gift-card funding.
@@ -40,7 +40,7 @@ Do not merge this draft just to expose a non-functional checkout. Once complete,
 
 ## Verification at this checkpoint
 
-90 tests passed locally, including 15 new gift-card tests. Real SQLite migrations and the Cloudflare runtime integration test were included. Test cases cover precise amounts, UTC calendar expiry and leap years, encrypted data, activation gate, origin/email/terms validation, exact retry parameters, unpaid redirects, repeated signed events, mismatched payments, competing reservations, idempotent spend, expiry, funding refunds, recipient-only PDF email, private status and lookup limits.
+92 tests passed locally, including 17 new gift-card tests. Real SQLite migrations and the Cloudflare runtime integration test were included. Test cases cover precise amounts, UTC calendar expiry and leap years, encrypted data, activation gate, origin/email/terms validation, exact retry parameters, unpaid redirects, repeated signed events, mismatched payments, competing reservations, idempotent spend, expiry, funding refunds, recipient-only PDF email, private status and lookup limits.
 
 These tests verify the implementation listed above. They do not prove live delivery, actual Stripe invoice redemption or prepaid Cal booking, which remain blocked and unimplemented as described.
 
@@ -48,7 +48,10 @@ These tests verify the implementation listed above. They do not prove live deliv
 
 - Stripe Payment Records: https://docs.stripe.com/payments/payment-records
 - Stripe invoice payment attachment: https://docs.stripe.com/api/invoices/attach_payment
-- Brevo transactional idempotency: https://developers.brevo.com/docs/heterogenous-versions-batch-emails
+- MailerLite transactional email guidance: https://www.mailerlite.com/features/transactional-emails
+- MailerSend Email API and PDF attachments: https://developers.mailersend.com/api/v1/email
+
+MailerSend does not document an idempotency key for this endpoint. The outbox therefore blocks ambiguous sends and crashed send leases for manual provider-log review; it does not automatically retry them.
 - Cal.com private links: https://cal.com/features/private-links
 - Cal API private links: https://cal.com/docs/api-reference/v2/event-types-private-links/create-a-private-link-for-an-event-type
 - Norwegian gift-card validity guidance: https://www.ung.no/forbruker/3204_Gavekort_og_bytterett_%E2%80%93_dette_b%C3%B8r_du_vite.html

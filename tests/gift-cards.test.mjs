@@ -7,7 +7,7 @@ import {GIFT_CARD_TERMS,reconcileGiftCard,sendGiftCardMail,giftCardEnabled} from
 import {giftCardPdf} from '../src/gift-card-pdf.mjs';
 
 function giftShop(){
-  const shop=setup();Object.assign(shop.env,{GIFT_CARD_SECRET:'gift-card-test-secret-only-at-least-32-characters',GIFT_CARD_PRODUCT_ID:'prod_giftcardmock',BREVO_API_KEY:'brevo-mock-only',GIFT_CARD_SENDER:'gifts@example.invalid',GIFT_CARDS_ENABLED:'true',GIFT_CARD_REDEMPTION_VERIFIED:'true'});
+  const shop=setup();Object.assign(shop.env,{GIFT_CARD_SECRET:'gift-card-test-secret-only-at-least-32-characters',GIFT_CARD_PRODUCT_ID:'prod_giftcardmock',MAILERSEND_API_TOKEN:'mailersend-mock-only',GIFT_CARD_SENDER:'gifts@example.invalid',GIFT_CARDS_ENABLED:'true',GIFT_CARD_REDEMPTION_VERIFIED:'true'});
   let n=0;const byKey=new Map();shop.stripe.checkout.sessions.create=async(params,options)=>{
     if(byKey.has(options.idempotencyKey)){const saved=byKey.get(options.idempotencyKey);assert.deepEqual(params,saved.params);return structuredClone(shop.sessions.get(saved.id));}
     shop.createCalls.push({params:structuredClone(params),options});const id=`cs_test_gift${++n}`;const price=params.line_items[0].price_data;
@@ -61,7 +61,7 @@ test('funding refunds freeze value and block pending delivery, even for stale co
   const s=await paidShop();s.session.payment_intent.latest_charge.amount_refunded=s.session.amount_total;s.session.payment_intent.latest_charge.refunded=true;assert.equal((await s.event(s.session,'charge.refunded',undefined,{payment_intent:s.session.payment_intent.id})).status,200);assert.equal((await s.DB.prepare('SELECT state FROM gift_cards').first()).state,'frozen');assert.equal((await s.DB.prepare('SELECT state FROM gift_card_mail').first()).state,'blocked');await assert.rejects(()=>findCard(s.code,s.env,Math.floor(Date.now()/1000)));assert.equal((await s.event(s.session)).status,200);assert.equal((await s.DB.prepare('SELECT state FROM gift_cards').first()).state,'frozen');
 });
 test('email contains the gift PDF and recipient only; repeated scheduler calls do not resend',async()=>{
-  const s=await paidShop();const calls=[];const fetcher=async(url,opts)=>{calls.push({url,opts,body:JSON.parse(opts.body)});return new Response(JSON.stringify({messageId:'mock-message-id'}),{status:201});};const now=Math.floor(Date.now()/1000);assert.equal((await sendGiftCardMail(s.env,now,{fetcher})).sent,1);assert.equal((await sendGiftCardMail(s.env,now+60,{fetcher})).sent,0);assert.equal(calls.length,1);assert.deepEqual(calls[0].body.to,[{email:'recipient@example.invalid'}]);const text=JSON.stringify(calls[0].body);assert.ok(!text.includes(s.env.INVOICE_SELLER_ADDRESS));assert.ok(!text.includes(s.env.INVOICE_SELLER_NAME));const bytes=Buffer.from(calls[0].body.attachment[0].content,'base64');assert.equal((await PDFDocument.load(bytes)).getPageCount(),1);assert.equal(calls[0].body.headers.idempotencyKey,`moonwell-gift-${s.card.id}`);
+  const s=await paidShop();const calls=[];const fetcher=async(url,opts)=>{calls.push({url,opts,body:JSON.parse(opts.body)});return new Response(null,{status:202,headers:{'x-message-id':'mock-message-id'}});};const now=Math.floor(Date.now()/1000);assert.equal((await sendGiftCardMail(s.env,now,{fetcher})).sent,1);assert.equal((await sendGiftCardMail(s.env,now+60,{fetcher})).sent,0);assert.equal(calls.length,1);assert.deepEqual(calls[0].body.to,[{email:'recipient@example.invalid'}]);const text=JSON.stringify(calls[0].body);assert.ok(!text.includes(s.env.INVOICE_SELLER_ADDRESS));assert.ok(!text.includes(s.env.INVOICE_SELLER_NAME));const bytes=Buffer.from(calls[0].body.attachments[0].content,'base64');assert.equal((await PDFDocument.load(bytes)).getPageCount(),1);assert.equal(calls[0].url,'https://api.mailersend.com/v1/email');assert.equal(calls[0].opts.headers.Authorization,'Bearer mailersend-mock-only');assert.equal(calls[0].body.attachments[0].disposition,'attachment');assert.equal(calls[0].body.settings.track_clicks,false);assert.ok(calls[0].body.tags.includes(`mw-gift-${s.card.id}`));
 });
 test('purchaser status cannot disclose the gift code or another purchaser order',async()=>{
   const s=await paidShop();const response=await s.call('/api/gift-card/order',{method:'POST',cookie:s.cookie,body:{sessionId:s.session.id}});assert.equal(response.status,200);assert.ok(!(await response.text()).includes(s.code));const other=await s.newBuyer();assert.equal((await s.call('/api/gift-card/order',{method:'POST',cookie:other,body:{sessionId:s.session.id}})).status,404);
@@ -71,4 +71,16 @@ test('repeated failed code checks are rate limited without storing raw IP addres
 });
 test('sample certificate is a real single-page PDF without spendable credit',async()=>{
   const bytes=await giftCardPdf({amountCents:5000,code:'MW-SAMPLE-NOT-VALID',issuedAt:1797552000,expiresAt:sixMonthsFrom(1797552000),sample:true});assert.equal((await PDFDocument.load(bytes)).getPageCount(),1);
+});
+
+test('ambiguous MailerSend failures are held for review instead of resending money-bearing PDFs',async()=>{
+  for(const failure of ['timeout','server','missing-id']){
+    const s=await paidShop();let calls=0;const now=Math.floor(Date.now()/1000);
+    const fetcher=async()=>{calls++;if(failure==='timeout')throw new Error('Network timeout');return new Response(null,{status:failure==='server'?503:202});};
+    await sendGiftCardMail(s.env,now,{fetcher});await sendGiftCardMail(s.env,now+300,{fetcher});assert.equal(calls,1);assert.equal((await s.DB.prepare('SELECT state FROM gift_card_mail').first()).state,'blocked');
+  }
+});
+test('explicit MailerSend rate rejection is retried without creating another gift card',async()=>{
+  const s=await paidShop();let calls=0;const now=Math.floor(Date.now()/1000);const fetcher=async()=>{calls++;return new Response(null,calls===1?{status:429}:{status:202,headers:{'x-message-id':'accepted'}});};
+  await sendGiftCardMail(s.env,now,{fetcher});await sendGiftCardMail(s.env,now+61,{fetcher});assert.equal(calls,2);assert.equal((await s.DB.prepare('SELECT count(*) AS n FROM gift_cards').first()).n,1);assert.equal((await s.DB.prepare('SELECT state FROM gift_card_mail').first()).state,'sent');
 });

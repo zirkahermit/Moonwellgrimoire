@@ -28,7 +28,7 @@ export default defineConfig({
       GIFT_CARD_REDEMPTION_VERIFIED: bindings.text(giftCards.redemptionVerified ? "true":"false"),
       ...(giftCards.stripeProductId ? {
         GIFT_CARD_SECRET: bindings.secret(),
-        BREVO_API_KEY: bindings.secret(),
+        MAILERSEND_API_TOKEN: bindings.secret(),
         GIFT_CARD_SENDER: bindings.text(giftCards.senderEmail),
         GIFT_CARD_PRODUCT_ID: bindings.text(giftCards.stripeProductId),
       } : {}),

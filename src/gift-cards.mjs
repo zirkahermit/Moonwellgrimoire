@@ -10,7 +10,7 @@ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const base64=bytes=>{let result='';for(let p=0;p<bytes.length;p+=8192)result+=String.fromCharCode(...bytes.subarray(p,p+8192));return btoa(result);};
 
 export function giftCardConfigured(env){
-  return configured(env)&&env.GIFT_CARD_SECRET?.length>=32&&env.BREVO_API_KEY&&email(env.GIFT_CARD_SENDER)&&/^prod_[A-Za-z0-9]+$/.test(env.GIFT_CARD_PRODUCT_ID||'');
+  return configured(env)&&env.GIFT_CARD_SECRET?.length>=32&&env.MAILERSEND_API_TOKEN&&email(env.GIFT_CARD_SENDER)&&/^prod_[A-Za-z0-9]+$/.test(env.GIFT_CARD_PRODUCT_ID||'');
 }
 export function giftCardEnabled(env){
   // The funding sale must stay closed until both email delivery and shop-wide
@@ -145,14 +145,14 @@ export async function giftCardBalance(request,env,now){
 
 export async function sendGiftCardMail(env,now,{fetcher=fetch}={}){
   if(!giftCardConfigured(env))return {sent:0};
-  const pending=await rows(env.DB.prepare(`SELECT m.*,c.state AS card_state,c.code_cipher,c.original_cents,c.issued_at,c.expires_at,p.recipient_cipher FROM gift_card_mail m JOIN gift_cards c ON c.id=m.card_id JOIN gift_card_purchases p ON p.id=c.id WHERE ((m.state='pending' AND m.retry_at<=?) OR (m.state='sending' AND m.lease_until<=?)) AND c.state='active' ORDER BY m.retry_at LIMIT 3`).bind(now,now));
+  const pending=await rows(env.DB.prepare(`SELECT m.*,c.state AS card_state,c.code_cipher,c.original_cents,c.issued_at,c.expires_at,p.recipient_cipher FROM gift_card_mail m JOIN gift_cards c ON c.id=m.card_id JOIN gift_card_purchases p ON p.id=c.id WHERE m.state='pending' AND m.retry_at<=? AND c.state='active' ORDER BY m.retry_at LIMIT 3`).bind(now));
+  // MailerSend does not document a server idempotency key. A crashed or
+  // ambiguous send is held for provider-log review, never automatically resent.
+  await env.DB.prepare("UPDATE gift_card_mail SET state='blocked' WHERE state='sending' AND lease_until<=?").bind(now).run();
   let sent=0;
   for(const message of pending){
-    // Brevo's idempotency window is finite. Uncertain delivery is held for review
-    // after ten minutes rather than risking duplicates beyond the documented
-    // 15/30-minute provider window. Ambiguous results need provider-log review.
-    if(message.attempt>=8||(message.first_attempt_at&&now-message.first_attempt_at>=600)||message.expires_at<=now){await env.DB.prepare("UPDATE gift_card_mail SET state='blocked' WHERE card_id=?").bind(message.card_id).run();continue;}
-    const leased=await env.DB.prepare(`UPDATE gift_card_mail SET state='sending',lease_until=?,first_attempt_at=COALESCE(first_attempt_at,?),attempt=attempt+1 WHERE card_id=? AND ((state='pending' AND retry_at<=?) OR (state='sending' AND lease_until<=?)) RETURNING card_id`).bind(now+120,now,message.card_id,now,now).first();
+    if(message.attempt>=8||message.expires_at<=now){await env.DB.prepare("UPDATE gift_card_mail SET state='blocked' WHERE card_id=?").bind(message.card_id).run();continue;}
+    const leased=await env.DB.prepare(`UPDATE gift_card_mail SET state='sending',lease_until=?,first_attempt_at=COALESCE(first_attempt_at,?),attempt=attempt+1 WHERE card_id=? AND state='pending' AND retry_at<=? RETURNING card_id`).bind(now+120,now,message.card_id,now).first();
     if(!leased)continue;
     const recipient=await unseal(message.recipient_cipher,env.GIFT_CARD_SECRET);const code=await unseal(message.code_cipher,env.GIFT_CARD_SECRET);
     const pdf=await giftCardPdf({amountCents:message.original_cents,code,issuedAt:message.issued_at,expiresAt:message.expires_at});
@@ -161,13 +161,17 @@ export async function sendGiftCardMail(env,now,{fetcher=fetch}={}){
     const value=`€${(message.original_cents/100).toFixed(2)}`;
     const html=`<h1>A Moonwell gift, chosen for you.</h1><p>${recipient.from?`${escape(recipient.from)} has sent you`:'You have received'} a <strong>${value} Moonwell Grimoire gift card</strong>.</p>${recipient.message?`<p>${escape(recipient.message).replaceAll('\n','<br>')}</p>`:''}<p>Your PDF is attached. It contains your personal code, value and expiry date. Choose a book to study or a reading or guided session from the available catalogue. Any unspent credit stays on your card until expiry.</p><p><a href="${url}">Open your gift card</a></p><p>Valid for six calendar months from purchase, until ${new Date(message.expires_at*1000).toISOString()}. Keep the PDF, code and private link safe.</p><p>With warmth,<br>Zirka Hermit<br>Moonwell Grimoire</p><p>Questions? <a href="mailto:${escape(env.INVOICE_CONTACT_EMAIL)}">${escape(env.INVOICE_CONTACT_EMAIL)}</a></p>`;
     try{
-      const response=await fetcher('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'Content-Type':'application/json','api-key':env.BREVO_API_KEY},signal:AbortSignal.timeout(20000),body:JSON.stringify({sender:{name:'Moonwell Grimoire',email:env.GIFT_CARD_SENDER},to:[{email:recipient.email}],subject:`Your ${value} Moonwell Grimoire gift card`,htmlContent:html,attachment:[{name:'Moonwell-Grimoire-Gift-Card.pdf',content:base64(pdf)}],headers:{idempotencyKey:`moonwell-gift-${message.card_id}`},tags:['moonwell-gift-card']})});
-      if(response.ok){const data=await response.json();await env.DB.prepare("UPDATE gift_card_mail SET state='sent',provider_id=?,sent_at=?,lease_until=NULL WHERE card_id=?").bind(data.messageId||null,now,message.card_id).run();sent++;}
-      else if(response.status===429||response.status>=500)await env.DB.prepare("UPDATE gift_card_mail SET state='pending',retry_at=?,lease_until=NULL WHERE card_id=?").bind(now+Math.min(3600,60*2**message.attempt),message.card_id).run();
-      else await env.DB.prepare("UPDATE gift_card_mail SET state='blocked',lease_until=NULL WHERE card_id=?").bind(message.card_id).run();
+      const response=await fetcher('https://api.mailersend.com/v1/email',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${env.MAILERSEND_API_TOKEN}`},signal:AbortSignal.timeout(20000),body:JSON.stringify({from:{name:'Moonwell Grimoire',email:env.GIFT_CARD_SENDER},to:[{email:recipient.email}],subject:`Your ${value} Moonwell Grimoire gift card`,html,attachments:[{filename:'Moonwell-Grimoire-Gift-Card.pdf',content:base64(pdf),disposition:'attachment'}],tags:['moonwell-gift-card',`mw-gift-${message.card_id}`],settings:{track_clicks:false,track_opens:false,track_content:false}})});
+      if(response.status===202&&response.headers.get('x-message-id')){
+        await env.DB.prepare("UPDATE gift_card_mail SET state='sent',provider_id=?,sent_at=?,lease_until=NULL WHERE card_id=?").bind(response.headers.get('x-message-id'),now,message.card_id).run();sent++;
+      }else if(response.status===429){
+        // An explicit quota rejection did not accept the email and is safe to retry.
+        await env.DB.prepare("UPDATE gift_card_mail SET state='pending',retry_at=?,lease_until=NULL WHERE card_id=?").bind(now+Math.min(3600,60*2**message.attempt),message.card_id).run();
+      }else{
+        await env.DB.prepare("UPDATE gift_card_mail SET state='blocked',lease_until=NULL WHERE card_id=?").bind(message.card_id).run();
+      }
     }catch{
-      // Stable provider key makes a short retry safe after a network timeout.
-      await env.DB.prepare("UPDATE gift_card_mail SET state='pending',retry_at=?,lease_until=NULL WHERE card_id=?").bind(now+60,message.card_id).run();
+      await env.DB.prepare("UPDATE gift_card_mail SET state='blocked',lease_until=NULL WHERE card_id=?").bind(message.card_id).run();
     }
   }
   await env.DB.prepare('DELETE FROM gift_card_rate_limits WHERE expires_at<?').bind(now).run();
