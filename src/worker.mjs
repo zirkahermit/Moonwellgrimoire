@@ -4,6 +4,7 @@ import {HttpError, beginCheckout, configured, downloadBook, downloadGift, exchan
 import {calGiftWebhook,sessionGiftAccess,downloadSessionGift} from './session-gifts.mjs';
 import {requireAdmin,dashboard} from './admin.mjs';
 import {promotionAdmin,expireDuePromotions} from './promotions.mjs';
+import {giftCardConfig,giftCardCheckout,giftCardOrder,giftCardBalance,giftCardAccess,sendGiftCardMail} from './gift-cards.mjs';
 
 export function createWorker(dependencies = {}) {
   return {
@@ -21,7 +22,12 @@ export function createWorker(dependencies = {}) {
         if (url.pathname === '/api/shop-config' && request.method === 'GET') return await shopConfig(request, env, now);
         if (url.pathname === '/api/health' && request.method === 'GET') return json({ready: configured(env), checkoutEnabled: env.CHECKOUT_ENABLED === 'true' && configured(env)});
         if(url.pathname==='/api/measurement'&&request.method==='POST')return await recordMeasurement(request,env,now);
+        if(url.pathname==='/api/gift-card/config'&&request.method==='GET')return await giftCardConfig(request,env,now);
         const stripe = dependencies.stripe || (env.STRIPE_SECRET_KEY && new Stripe(env.STRIPE_SECRET_KEY, {httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 2}));
+        if(url.pathname==='/api/gift-card/checkout'&&request.method==='POST')return await giftCardCheckout(request,env,stripe,now);
+        if(url.pathname==='/api/gift-card/order'&&request.method==='POST')return await giftCardOrder(request,env,stripe,now);
+        if(url.pathname==='/api/gift-card/balance'&&request.method==='POST')return await giftCardBalance(request,env,now);
+        if(url.pathname==='/api/gift-card/access'&&request.method==='POST')return await giftCardAccess(request,env,now);
         if(url.pathname==='/api/admin/dashboard'&&request.method==='GET')return await dashboard(request,env,now);
         if(url.pathname==='/api/admin/promotions'&&request.method==='POST')return await promotionAdmin(request,env,stripe,now);
         if(url.pathname==='/api/my-library'&&request.method==='GET')return await customerLibrary(request,env,stripe,now);
@@ -45,6 +51,7 @@ export function createWorker(dependencies = {}) {
     async scheduled(controller,env,ctx){
       const stripe=new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2});
       ctx.waitUntil(expireDuePromotions(env,stripe,Math.floor(controller.scheduledTime/1000)));
+      ctx.waitUntil(sendGiftCardMail(env,Math.floor(controller.scheduledTime/1000)));
       const now=Math.floor(controller.scheduledTime/1000);if(Math.floor(now/60)%1440===7)ctx.waitUntil(expireMeasurement(env,now));
     },
   };

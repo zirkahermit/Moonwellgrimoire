@@ -2,6 +2,7 @@ import {BOOK_IDS, priceSelection, singlePrice} from '../dist/assets/pricing.mjs'
 import {activePromotion,publicPromotion,promotionQuote,validPromotion,rows} from './promotions.mjs';
 import GIFTS from '../data/gifts.json' with {type: 'json'};
 import {giftCustomerKey,reserveWelcomeGift,welcomeAccess,giftEvent,sessionGiftPayment,paymentTime} from './gift-ledger.mjs';
+import {giftCardStripeEvent} from './gift-cards.mjs';
 
 export const APP_ID = 'moonwell_grimoire';
 export const CATALOG_VERSION = '2026-12-12';
@@ -315,6 +316,7 @@ export async function webhook(request, env, stripe, now, cryptoProvider) {
   if (event.livemode !== (env.STRIPE_LIVEMODE === 'true')) throw new HttpError(400, 'wrong_payment_mode');
   const known = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired', 'charge.refunded'];
   if (!known.includes(event.type)) return json({received: true});
+  if(await giftCardStripeEvent(event,env,stripe,now))return json({received:true});
   if (await env.DB.prepare('SELECT id FROM stripe_events WHERE id = ?').bind(event.id).first()) return json({received: true});
   const object = event.data.object;
   let order;

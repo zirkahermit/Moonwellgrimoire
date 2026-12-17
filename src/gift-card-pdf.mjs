@@ -1,0 +1,41 @@
+import {PDFDocument,StandardFonts,rgb} from 'pdf-lib';
+import {logoPng} from './gift-card-brand.mjs';
+
+const money=cents=>`EUR ${(cents/100).toFixed(2)}`;
+export async function giftCardPdf({amountCents,code,issuedAt,expiresAt,sample=false}){
+  const doc=await PDFDocument.create();
+  doc.setTitle(sample?'Moonwell Grimoire gift card sample':'Your Moonwell Grimoire gift card');
+  doc.setAuthor('Moonwell Grimoire');doc.setSubject('Digital gift card');
+  const page=doc.addPage([595.28,841.89]);
+  const serif=await doc.embedFont(StandardFonts.TimesRoman);
+  const italic=await doc.embedFont(StandardFonts.TimesRomanItalic);
+  const sans=await doc.embedFont(StandardFonts.Helvetica);
+  const gold=rgb(.79,.68,.44), cream=rgb(.94,.91,.84),dim=rgb(.75,.73,.71),ink=rgb(.065,.047,.095);
+  page.drawRectangle({x:0,y:0,width:596,height:842,color:ink});
+  page.drawRectangle({x:27,y:27,width:541,height:788,borderColor:gold,borderWidth:.7});
+  page.drawRectangle({x:34,y:34,width:527,height:774,borderColor:rgb(.29,.25,.21),borderWidth:.4});
+  const centre=(text,y,font=serif,size=17,color=cream)=>page.drawText(text,{x:(595.28-font.widthOfTextAtSize(text,size))/2,y,size,font,color});
+  const logo=await doc.embedPng(logoPng);
+  page.drawImage(logo,{x:231.64,y:679,width:132,height:132});
+  centre('MOONWELL GRIMOIRE',650,serif,25,gold);
+  centre('A gift for their own path',611,italic,20);
+  centre('DIGITAL GIFT CARD',548,sans,10,gold);
+  centre(money(amountCents),476,serif,58);
+  centre('A book to study. A reading to explore.',433,italic,17);
+  centre('A practice to make their own.',408,italic,17);
+  page.drawLine({start:{x:98,y:378},end:{x:497,y:378},thickness:.6,color:gold});
+  centre(sample?'SAMPLE ONLY. NO SPENDABLE CREDIT.':'YOUR PERSONAL GIFT CARD CODE',350,sans,9,gold);
+  const groups=code.replace(/^MW-/,'').split('-');
+  centre(sample?'MW-SAMPLE-NOT-VALID':`MW-${groups.slice(0,4).join('-')}`,315,sans,14);
+  if(!sample)centre(groups.slice(4).join('-'),292,sans,14);
+  const date=t=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(t*1000));
+  centre(`Issued ${date(issuedAt)}`,254,sans,10,dim);
+  centre(`Use before ${date(expiresAt)} at ${new Date(expiresAt*1000).toISOString().slice(11,16)} UTC`,233,sans,10,cream);
+  centre('Valid for six calendar months from purchase.',212,sans,10,dim);
+  centre('Choose from the products and services available at',164,sans,10);
+  centre('moonwellgrimoire.com',142,serif,19,gold);
+  centre('Keep the code private. Unspent credit stays on the card until expiry.',104,sans,9,dim);
+  centre('Pay any difference separately. Gift cards cannot purchase gift cards.',86,sans,9,dim);
+  centre('Terms and support: moonwellgrimoire.com/gift-card/',60,sans,9,dim);
+  return doc.save();
+}

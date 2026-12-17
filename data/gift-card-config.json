@@ -1,0 +1,9 @@
+{
+  "enabled": false,
+  "redemptionVerified": false,
+  "senderEmail": "",
+  "stripeProductId": "",
+  "minimumCents": 2500,
+  "currency": "eur",
+  "validityCalendarMonths": 6
+}

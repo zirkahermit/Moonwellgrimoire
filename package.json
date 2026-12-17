@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "jose": "6.3.1",
+    "pdf-lib": "1.17.1",
     "stripe": "23.3.0"
   },
   "engines": {

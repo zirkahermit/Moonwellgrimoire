@@ -1,7 +1,7 @@
 """Public structured data. Private seller details never belong in this graph."""
 import json
 
-PRIVATE_PATHS = {'/admin/', '/my-library/', '/order/', '/access/', '/session-gifts/', '/welcome-gifts/', '/book-session/'}
+PRIVATE_PATHS = {'/gift-card/order/', '/gift-card/redeem/', '/admin/', '/my-library/', '/order/', '/access/', '/session-gifts/', '/welcome-gifts/', '/book-session/'}
 
 def schema_script(title, description, path, origin, books, checkout_enabled):
     if path in PRIVATE_PATHS or path == '/404/':
