@@ -7,14 +7,16 @@
       "Work through attention, breath, meditation and keeping a practice journal.",
       "Look up herbs, stones, incense, colours and other reference material in one 310-page volume."
     ],
-    "firstStep": "Read the chapters on training the mind and preparing your space. Choose one manageable practice and record what you notice.",
+    "firstStep": "Begin with Space and Tools to prepare your working space. Then follow Your First Spell, where the seven parts of a working lead into a complete candle practice.",
     "related": [
       "candles",
       "seven"
     ],
     "scene": "You open your grimoire with a purpose in mind. Now choose the element, the herb and the tools, and prepare the space for the working. Keep the reference tables beside you as you make each choice.",
     "proof": "34 chapters · Preparation, correspondences and practical work",
-    "closeHeadline": "Prepare the next working with the book beside you."
+    "closeHeadline": "Prepare the next working with the book beside you.",
+    "setTitle": "Prepare the working. Make your own candle.",
+    "setPurpose": "Use The Science of Magic for the foundations and preparation, The Witch’s Candle Craft to make your ritual candles and The Seven Days of Magic to choose from 49 workings for the week."
   },
   "candles": {
     "headline": "Make the candle you want on your altar.",
@@ -31,7 +33,9 @@
     ],
     "scene": "Set out your wax and wick. Choose a colour, a form and a making method, then follow the preparation through to the finished candle. Keep a record of the materials and purpose you chose.",
     "proof": "Wax and wicks · Making methods · Eighteen candle spells",
-    "closeHeadline": "Set out your wax. Begin your first candle."
+    "closeHeadline": "Set out your wax. Begin your first candle.",
+    "setTitle": "Make the candle and give it a place in your practice.",
+    "setPurpose": "Make your candle with this guide, use The Science of Magic to understand the preparation and correspondences and choose a working from The Seven Days of Magic."
   },
   "kitchen": {
     "headline": "Cook the celebration you want to share.",
@@ -48,7 +52,9 @@
     ],
     "scene": "Choose a dish for the season, read the story behind it and set the ingredients on your kitchen table. Prepare the meal and the offering with the recipe and festival notes beside you.",
     "proof": "Ten seasonal chapters · Festival recipes and their stories",
-    "closeHeadline": "Choose a recipe for your next celebration."
+    "closeHeadline": "Choose a recipe for your next celebration.",
+    "setTitle": "Prepare the meal and the working around it.",
+    "setPurpose": "Use this book for seasonal food and celebrations, The Science of Magic for preparation and correspondences and The Seven Days of Magic for workings organised around the week."
   },
   "beauty": {
     "headline": "Make a preparation of your own, from the ingredients to the label.",
@@ -65,7 +71,9 @@
     ],
     "scene": "Choose a mask, oil, balm or bath preparation. Read the method, measure the ingredients and label what you make. Keep the recipe notes so you can return to the preparation.",
     "proof": "Ingredients and methods · Face, body and hair preparations",
-    "closeHeadline": "Bring the ingredients and method to your dressing table."
+    "closeHeadline": "Bring the ingredients and method to your dressing table.",
+    "setTitle": "Make something for your table, bath and altar.",
+    "setPurpose": "Bring the three making guides together: beauty preparations from this book, handmade candles from The Witch’s Candle Craft and seasonal recipes from The Witches’ Pagan Kitchen."
   },
   "seven": {
     "headline": "Give the intention you bring a working to begin with.",
@@ -82,7 +90,9 @@
     ],
     "scene": "Open the index with one purpose in mind: home, work, a relationship or a new beginning. Choose a working, check its day and Moon timing, then set out the materials and words.",
     "proof": "49 workings · Seven days · Materials, timing and words",
-    "closeHeadline": "Choose a working for the day and purpose you bring."
+    "closeHeadline": "Choose a working for the day and purpose you bring.",
+    "setTitle": "Choose a working and understand how to prepare it.",
+    "setPurpose": "Choose a working from this book, study the foundations and material choices in The Science of Magic and learn to make your own candles with The Witch’s Candle Craft."
   },
   "hecate": {
     "headline": "Read Hecate's stories. Prepare a dedication with purpose.",
