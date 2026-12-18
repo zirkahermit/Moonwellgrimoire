@@ -1,10 +1,10 @@
 # Digital gift cards: implementation checkpoint
 
-This branch is a guarded implementation draft, not an activated gift-card shop. Main and the live site are unchanged.
+This branch is a guarded implementation draft, not an activated gift-card shop. Main publishes the Gift Card presentation with €30/€50/€100 preview buttons and a €30 custom minimum. Actual funding and redemption remain disabled. This branch contains the guarded functional draft.
 
 ## Agreed offer
 
-- EUR amount chosen by the purchaser, minimum €25, including cents.
+- Fixed €30, €50 and €100 denominations plus a custom EUR amount, minimum €30, including cents.
 - Email delivery to the selected recipient or purchaser.
 - English branded PDF containing face value, private code and exact expiry.
 - Six calendar months from verified successful payment. Clamp month-end dates and keep UTC time.
@@ -20,17 +20,17 @@ This branch is a guarded implementation draft, not an activated gift-card shop. 
 - Separate monetary ledger with atomic balance reservation, explicit release, idempotent debit and freeze on funding refunds.
 - Email outbox, provider request timeout, send leases, retries only for explicit rate rejections, and review holds for ambiguous/failed delivery.
 - Balance lookup with same-origin checks, no-store responses and hashed rate-limit buckets.
-- The first-purchase PDF welcome pack is not awarded for gift-card funding. It should be assigned on qualifying redemption.
+- The first-purchase PDF welcome pack is not awarded for gift-card funding. Gift-funded book invoices assign it once on verified redemption, using the same cross-channel customer ledger.
 
 ## Blocking work before activation
 
-1. Use the user’s existing MailerLite setup. Its official documentation directs transactional emails to MailerSend, which supports PDF attachments and SSO with MailerLite. The MailerLite connector confirms a verified Gmail sender; it cannot confirm a MailerSend account or sending domain. Verify that account and domain before connecting a narrowly scoped MailerSend token to the Worker. Do not create a paid subscription or add gift recipients to a marketing list. The earlier Brevo login was stopped after the user corrected the service. No real email was sent. The user has authorized free-only setup. The MailerSend account-name form is prepared, but browser automatic review rejected accepting its legal terms without specific action-time confirmation. Do not retry that checkbox automatically; hand the prepared form to the user.
-2. Configure the gift-card funding product in Stripe as a multi-purpose voucher. Confirm its treatment and use an appropriate supported product configuration. No live product or payment was created in this task.
-3. Complete and verify post-tax monetary redemption in the actual Stripe account. Gift credit must be a payment, not a tax-reducing coupon. The intended invoice/PaymentRecord route needs account capabilities and narrowly scoped invoice/payment-record write permissions that the existing Checkout-only Worker key does not have. The reserve/debit primitives are implemented, but no customer checkout currently calls them.
-4. Complete the paid-session redemption path with Cal.com. The current event collects €49 independently, so it must not be reused as a prepaid link. The Cal connector only supports ordinary bookings, not the necessary event/payment configuration. Do not offer a public reusable free event as a shortcut. Determine and test the authorized prepaid integration before enabling gift-card funding.
-5. Implement redemption refunds back to the original sources, welcome-pack eligibility on gift-funded purchases, and access/fulfilment for gift-funded invoices. Funding refund freeze is implemented; redemption refunds are not yet connected.
-6. Verify real delivery and full/partial redemption with an isolated sandbox. Only the live Stripe account is connected; no real test charge is authorized or has been made.
-7. Apply additive migration 0007 in D1 before deploying any Worker code that refers to its tables. Leave both activation flags false until all above checks pass.
+1. MailerSend was created through the existing MailerLite SSO after the user specifically confirmed its three legal policies. It starts on a 14-day Professional free trial and the official documentation says it automatically moves to Free without a charge. No paid plan or payment method was selected. The Moonwell domain was added and the exact displayed SPF, DKIM, ownership and return-path DNS records were inserted in Cloudflare. Domain confirmation and a domain-limited Sending access token valid one year are awaiting the specific browser action-time confirmation requested from the user. The broader Email Full access option was rejected by automatic review; no token was generated and that scope must not be used. No real email was sent.
+2. Configure the funding product in Stripe as a multi-purpose voucher. No live product or payment has been created.
+3. Book redemption is implemented using a dedicated Stripe customer per order, a negative customer invoice balance and an invoice with the original catalogue prices and legitimate bundle coupons. Credit applies after tax, preserving the taxable goods value. Exact parameters and idempotency keys cover customer, invoice, line items, balance credit and finalization. Partial orders keep credit held until authoritative paid verification. A scheduled expiry voids open invoices, removes returned Stripe balance, then releases the internal hold. An unknown or incomplete draft remains reserved for operator review. The existing Worker key still needs Customers/balance and Invoices/invoice-items write access; no live verification was performed.
+4. Finish Cal.com prepaid session redemption. The current event collects €49 independently and cannot be reused as a prepaid link. The connector cannot configure a separate event/payment gate. Do not create a public reusable free confirmed event. This remains an activation blocker for shop-wide gift cards.
+5. Cash refunds, credit notes and gift-funding refunds revoke gift-funded downloads and hold the order for review. Automated allocation of legally required redemption refunds back to the gift card and original cash source still needs an operator-safe implementation. No voluntary refund flow is offered.
+6. Verify delivery and full/partial redemption in an isolated Stripe sandbox. Only the live Stripe account is connected. No real test charge or appointment is authorized or has been made.
+7. Apply additive migrations 0007 and 0008 before deploying the Worker. Leave funding and redemption activation flags false until the live integration requirements above are satisfied.
 
 ## Configuration and deployment
 
@@ -40,14 +40,16 @@ Do not merge this draft just to expose a non-functional checkout. Once complete,
 
 ## Verification at this checkpoint
 
-92 tests passed locally, including 17 new gift-card tests. Real SQLite migrations and the Cloudflare runtime integration test were included. Test cases cover precise amounts, UTC calendar expiry and leap years, encrypted data, activation gate, origin/email/terms validation, exact retry parameters, unpaid redirects, repeated signed events, mismatched payments, competing reservations, idempotent spend, expiry, funding refunds, recipient-only PDF email, private status and lookup limits.
+100 tests passed locally, including 17 funding/email/ledger tests and 8 invoice-redemption tests. Real SQLite migrations and the Cloudflare runtime integration test were included. Test cases cover precise amounts, UTC calendar expiry and leap years, encrypted data, activation gate, origin/email/terms validation, exact retry parameters, unpaid redirects, repeated signed events, mismatched payments, competing reservations, idempotent spend, expiry, funding refunds, recipient-only PDF email, private status and lookup limits.
 
-These tests verify the implementation listed above. They do not prove live delivery, actual Stripe invoice redemption or prepaid Cal booking, which remain blocked and unimplemented as described.
+These tests verify the implementation listed above. They do not prove live delivery, actual Stripe invoice redemption or prepaid Cal booking, which remain unverified in the actual accounts. Session redemption remains unimplemented.
 
 ## Primary references consulted
 
-- Stripe Payment Records: https://docs.stripe.com/payments/payment-records
-- Stripe invoice payment attachment: https://docs.stripe.com/api/invoices/attach_payment
+- Stripe customer invoice balance and post-tax/void behaviour: https://docs.stripe.com/billing/customer/balance
+- Stripe invoice finalization: https://docs.stripe.com/invoicing/integration/workflow-transitions
+- Stripe invoice items: https://docs.stripe.com/api/invoiceitems/create
+- Stripe customer balance transactions: https://docs.stripe.com/api/customer_balance_transactions/create
 - MailerLite transactional email guidance: https://www.mailerlite.com/features/transactional-emails
 - MailerSend Email API and PDF attachments: https://developers.mailersend.com/api/v1/email
 

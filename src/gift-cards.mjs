@@ -2,7 +2,7 @@ import {APP_ID,HttpError,assertOrigin,buyer,configured,digest,json,readJson,sign
 import {amountCents,availableCredit,codeHash,findCard,newGiftCode,seal,sixMonthsFrom,unseal} from './gift-card-ledger.mjs';
 import {giftCardPdf} from './gift-card-pdf.mjs';
 
-export const GIFT_CARD_TERMS='2026-12-17.1';
+export const GIFT_CARD_TERMS='2026-12-18.1';
 const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 const rows=async statement=>(await statement.all()).results||[];
 const email=value=>typeof value==='string'&&value.trim().length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value.trim());
@@ -19,7 +19,7 @@ export function giftCardEnabled(env){
 }
 export async function giftCardConfig(request,env,now){
   const customer=await buyer(request,env,now,true);
-  return json({enabled:giftCardEnabled(env),minimumCents:2500,currency:'eur',validityCalendarMonths:6,termsVersion:GIFT_CARD_TERMS},200,customer.cookie?{'Set-Cookie':customer.cookie}:{});
+  return json({enabled:giftCardEnabled(env),minimumCents:3000,presetCents:[3000,5000,10000],currency:'eur',validityCalendarMonths:6,termsVersion:GIFT_CARD_TERMS},200,customer.cookie?{'Set-Cookie':customer.cookie}:{});
 }
 
 export async function giftCardCheckout(request,env,stripe,now){
@@ -129,7 +129,7 @@ export async function giftCardOrder(request,env,stripe,now){
   return json({...result,amountCents:purchase.amount_cents,delivery:mail?.state||'pending'});
 }
 
-async function limitGiftLookup(request,env,now){
+export async function limitGiftLookup(request,env,now){
   const ip=request.headers.get('CF-Connecting-IP');
   if(!ip&&env.STRIPE_LIVEMODE==='true')throw new HttpError(503,'gift_lookup_unavailable');
   const bucket=await digest(`gift-lookup:${ip||'local-test'}:${Math.floor(now/900)}:${env.GIFT_CARD_SECRET}`);

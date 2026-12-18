@@ -4,7 +4,7 @@ CREATE TABLE gift_card_purchases (
   id TEXT PRIMARY KEY,
   buyer_hash TEXT NOT NULL,
   request_id TEXT NOT NULL,
-  amount_cents INTEGER NOT NULL CHECK(amount_cents >= 2500 AND amount_cents <= 99999999),
+  amount_cents INTEGER NOT NULL CHECK(amount_cents >= 3000 AND amount_cents <= 99999999),
   recipient_cipher TEXT NOT NULL,
   input_hash TEXT NOT NULL,
   stripe_params TEXT NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE gift_cards (
   id TEXT PRIMARY KEY REFERENCES gift_card_purchases(id),
   code_hash TEXT NOT NULL UNIQUE,
   code_cipher TEXT NOT NULL,
-  original_cents INTEGER NOT NULL CHECK(original_cents >= 2500),
+  original_cents INTEGER NOT NULL CHECK(original_cents >= 3000),
   balance_cents INTEGER NOT NULL CHECK(balance_cents >= 0 AND balance_cents <= original_cents),
   state TEXT NOT NULL DEFAULT 'active' CHECK(state IN ('active','frozen','refunded')),
   issued_at INTEGER NOT NULL,
@@ -46,7 +46,7 @@ CREATE TABLE gift_card_holds (
 );
 CREATE INDEX gift_card_holds_card ON gift_card_holds(card_id,state);
 -- Financial state and the delivery obligation commit together. External delivery
--- is retried using a stable provider idempotency key, never a second card code.
+-- uses a stable gift reference; ambiguous sends require provider-log review.
 CREATE TABLE gift_card_mail (
   card_id TEXT PRIMARY KEY REFERENCES gift_cards(id),
   state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','sending','sent','blocked')),

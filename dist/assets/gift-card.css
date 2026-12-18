@@ -3,3 +3,7 @@
 .gift-card-art{aspect-ratio:595/842;box-sizing:border-box;justify-content:center;background:#100a13 url('/assets/gift-card/moonwell-grimoire-frame.webp') center/100% 100% no-repeat;border:0;outline:0;padding:clamp(2.5rem,5vw,4rem) 16%;gap:.65rem}.gift-card-art img{width:min(100%,210px);margin:0 0 .25rem}.gift-card-art strong{font-size:clamp(2.8rem,6vw,4.2rem)}.gift-card-art small{max-width:230px;line-height:1.6}.gift-card-art>span:not(.eyebrow){font-size:clamp(1rem,2.5vw,1.25rem)}
 
 .gift-card-art img{mix-blend-mode:lighten}
+
+.gift-amount-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.gift-amount-options button{border:1px solid #756780;border-radius:3px;background:#100b17;color:#f3ecde;padding:.8rem;font:inherit;cursor:pointer}.gift-amount-options button[aria-pressed=true]{border-color:#e3cc97;background:#3b2d22;color:#ffe5aa}.gift-amount-options button:focus-visible{outline:2px solid #d6bd87;outline-offset:3px}
+
+.gift-card-form fieldset{border:0;padding:0;display:flex;flex-direction:column;gap:.7rem;min-width:0}.gift-card-form fieldset[hidden]{display:none}.gift-card-form select{padding:.9rem;background:#0d0a13;color:#f1ebe1;border:1px solid #756780;font:inherit}

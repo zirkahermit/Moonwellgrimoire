@@ -13,14 +13,14 @@ function giftShop(){
     shop.createCalls.push({params:structuredClone(params),options});const id=`cs_test_gift${++n}`;const price=params.line_items[0].price_data;
     const session={id,mode:'payment',status:'open',payment_status:'unpaid',livemode:false,currency:'eur',client_reference_id:params.client_reference_id,metadata:params.metadata,amount_total:price.unit_amount,amount_subtotal:price.unit_amount,url:`https://checkout.stripe.com/c/pay/${id}`,line_items:{has_more:false,data:[{quantity:1,price:{...price,id:'price_mock'}}]},payment_intent:{id:`pi_gift${n}`,status:'requires_payment_method',metadata:params.payment_intent_data.metadata,latest_charge:null}};shop.sessions.set(id,session);byKey.set(options.idempotencyKey,{id,params:structuredClone(params)});return structuredClone(session);
   };
-  const input={amount:'25.01',recipientEmail:'recipient@example.invalid',confirmRecipientEmail:'recipient@example.invalid',from:'A friend',message:'Enjoy your own path.',requestId:crypto.randomUUID(),termsAccepted:true,termsVersion:GIFT_CARD_TERMS};
+  const input={amount:'30.01',recipientEmail:'recipient@example.invalid',confirmRecipientEmail:'recipient@example.invalid',from:'A friend',message:'Enjoy your own path.',requestId:crypto.randomUUID(),termsAccepted:true,termsVersion:GIFT_CARD_TERMS};
   return {...shop,input,async buy(extra={}){const cookie=await shop.newBuyer();const response=await shop.call('/api/gift-card/checkout',{method:'POST',cookie,body:{...input,...extra}});return {cookie,response,session:[...shop.sessions.values()].at(-1),data:await response.json()};}};
 }
 async function paidShop(){const shop=giftShop();const sale=await shop.buy();assert.equal(sale.response.status,200);shop.pay(sale.session);assert.equal((await shop.event(sale.session)).status,200);const card=await shop.DB.prepare('SELECT * FROM gift_cards').first();const code=await unseal(card.code_cipher,shop.env.GIFT_CARD_SECRET);return {...shop,...sale,card,code};}
 
-test('custom EUR amounts preserve cents and enforce the €25 minimum',()=>{
-  for(const [s,n] of [['25',2500],['25.01',2501],['49,99',4999],['1000.5',100050]])assert.equal(amountCents(s),n);
-  for(const value of ['24.99','-25','25.001','2e3','Infinity','',25,null,'9999999'])assert.throws(()=>amountCents(value));
+test('custom EUR amounts preserve cents and enforce the €30 minimum',()=>{
+  for(const [s,n] of [['30',3000],['30.01',3001],['49,99',4999],['1000.5',100050]])assert.equal(amountCents(s),n);
+  for(const value of ['29.99','-25','25.001','2e3','Infinity','',25,null,'9999999'])assert.throws(()=>amountCents(value));
 });
 test('six calendar months preserves UTC time and clamps month-end dates',()=>{
   for(const [start,end] of [['2026-08-31T13:14:15Z','2027-02-28T13:14:15Z'],['2027-08-31T13:14:15Z','2028-02-29T13:14:15Z'],['2026-12-17T23:00:00Z','2027-06-17T23:00:00Z']])assert.equal(new Date(sixMonthsFrom(Date.parse(start)/1000)*1000).toISOString(),new Date(end).toISOString());
@@ -33,9 +33,9 @@ test('funding stays closed until real redemption and email setup are verified',a
   const s=giftShop();s.env.GIFT_CARD_REDEMPTION_VERIFIED='false';assert.equal(giftCardEnabled(s.env),false);const sale=await s.buy();assert.equal(sale.response.status,503);assert.equal(s.createCalls.length,0);
 });
 test('checkout validates delivery email, terms, same origin and exact retry inputs',async()=>{
-  const s=giftShop();for(const extra of [{amount:'24.99'},{recipientEmail:'wrong'},{confirmRecipientEmail:'different@example.invalid'},{termsAccepted:false}])assert.equal((await s.buy(extra)).response.status,400);
+  const s=giftShop();for(const extra of [{amount:'29.99'},{recipientEmail:'wrong'},{confirmRecipientEmail:'different@example.invalid'},{termsAccepted:false}])assert.equal((await s.buy(extra)).response.status,400);
   const sale=await s.buy();assert.equal(sale.response.status,200);assert.equal((await s.call('/api/gift-card/checkout',{method:'POST',cookie:sale.cookie,body:s.input})).status,200);assert.equal(s.createCalls.length,1);
-  assert.equal((await s.call('/api/gift-card/checkout',{method:'POST',cookie:sale.cookie,body:{...s.input,amount:'30'}})).status,409);
+  assert.equal((await s.call('/api/gift-card/checkout',{method:'POST',cookie:sale.cookie,body:{...s.input,amount:'50'}})).status,409);
   assert.equal((await s.call('/api/gift-card/checkout',{method:'POST',cookie:sale.cookie,origin:'https://foreign.invalid',body:s.input})).status,403);
   const params=s.createCalls[0].params;assert.equal(params.automatic_tax.enabled,false);assert.ok(!params.metadata.recipientEmail);assert.ok(!params.payment_method_types);assert.ok(!params.custom_text.submit.message.includes('loss of'));
 });
@@ -48,11 +48,11 @@ test('wrong amount/product or payment metadata never issues value',async()=>{
   for(const mutation of [x=>x.amount_total++,x=>x.line_items.data[0].price.product='prod_other',x=>x.payment_intent.metadata={app:'other'},x=>x.livemode=true]){const s=giftShop();const sale=await s.buy();s.pay(sale.session);mutation(sale.session);assert.equal((await s.event(sale.session)).status,409);assert.equal((await s.DB.prepare('SELECT count(*) AS n FROM gift_cards').first()).n,0);}
 });
 test('concurrent holds cannot spend the same credit twice; repeat debit is idempotent',async()=>{
-  const s=await paidShop(),now=Math.floor(Date.now()/1000);const outcomes=await Promise.allSettled(['one','two'].map(orderId=>reserveCredit({cardId:s.card.id,orderId,amountCents:2000,expiresAt:now+300},s.env,now)));assert.equal(outcomes.filter(x=>x.status==='fulfilled').length,1);assert.equal(await availableCredit(s.card.id,s.env),501);
-  const hold=outcomes.find(x=>x.status==='fulfilled').value;await Promise.all([spendCredit(hold.order_id,s.env,now),spendCredit(hold.order_id,s.env,now)]);assert.equal((await s.DB.prepare('SELECT balance_cents FROM gift_cards').first()).balance_cents,501);assert.equal((await s.DB.prepare("SELECT count(*) AS n FROM gift_card_movements WHERE kind='spend'").first()).n,1);
+  const s=await paidShop(),now=Math.floor(Date.now()/1000);const outcomes=await Promise.allSettled(['one','two'].map(orderId=>reserveCredit({cardId:s.card.id,orderId,amountCents:2000,expiresAt:now+300},s.env,now)));assert.equal(outcomes.filter(x=>x.status==='fulfilled').length,1);assert.equal(await availableCredit(s.card.id,s.env),1001);
+  const hold=outcomes.find(x=>x.status==='fulfilled').value;await Promise.all([spendCredit(hold.order_id,s.env,now),spendCredit(hold.order_id,s.env,now)]);assert.equal((await s.DB.prepare('SELECT balance_cents FROM gift_cards').first()).balance_cents,1001);assert.equal((await s.DB.prepare("SELECT count(*) AS n FROM gift_card_movements WHERE kind='spend'").first()).n,1);
 });
 test('abandoned holds require explicit external cancellation before release',async()=>{
-  const s=await paidShop(),now=Math.floor(Date.now()/1000);await reserveCredit({cardId:s.card.id,orderId:'hold',amountCents:1000,expiresAt:now+30},s.env,now);assert.equal(await availableCredit(s.card.id,s.env),1501);assert.equal(await availableCredit(s.card.id,s.env),1501);await releaseCredit('hold',s.env,now+31);assert.equal(await availableCredit(s.card.id,s.env),2501);await assert.rejects(()=>spendCredit('hold',s.env,now+32));
+  const s=await paidShop(),now=Math.floor(Date.now()/1000);await reserveCredit({cardId:s.card.id,orderId:'hold',amountCents:1000,expiresAt:now+30},s.env,now);assert.equal(await availableCredit(s.card.id,s.env),2001);assert.equal(await availableCredit(s.card.id,s.env),2001);await releaseCredit('hold',s.env,now+31);assert.equal(await availableCredit(s.card.id,s.env),3001);await assert.rejects(()=>spendCredit('hold',s.env,now+32));
 });
 test('expired cards cannot reserve funds or reveal balance',async()=>{
   const s=await paidShop();await assert.rejects(()=>findCard(s.code,s.env,s.card.expires_at));await assert.rejects(()=>reserveCredit({cardId:s.card.id,orderId:'late',amountCents:100,expiresAt:s.card.expires_at+10},s.env,s.card.expires_at-1));

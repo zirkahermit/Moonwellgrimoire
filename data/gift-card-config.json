@@ -3,7 +3,12 @@
   "redemptionVerified": false,
   "senderEmail": "",
   "stripeProductId": "",
-  "minimumCents": 2500,
+  "minimumCents": 3000,
   "currency": "eur",
-  "validityCalendarMonths": 6
+  "validityCalendarMonths": 6,
+  "presetCents": [
+    3000,
+    5000,
+    10000
+  ]
 }

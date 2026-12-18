@@ -9,7 +9,7 @@ export function amountCents(value){
   if(typeof value!=='string'||!/^\d{1,6}(?:[.,]\d{1,2})?$/.test(value.trim()))throw new HttpError(400,'invalid_gift_amount');
   const [euros,cents='']=value.trim().replace(',','.').split('.');
   const amount=Number(euros)*100+Number(cents.padEnd(2,'0'));
-  if(amount<2500)throw new HttpError(400,'gift_minimum_25');
+  if(amount<3000)throw new HttpError(400,'gift_minimum_30');
   if(amount>99999999)throw new HttpError(400,'gift_amount_too_large');
   return amount;
 }

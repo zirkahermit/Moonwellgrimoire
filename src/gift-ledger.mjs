@@ -18,7 +18,7 @@ export async function giftCustomerKey(value,env){
 export function paymentTime(value,now){return Number.isSafeInteger(value)&&value>0&&value<=now+300?value:now;}
 
 export async function reserveWelcomeGift(env,{customerHash,kind,reference,paymentIntent,paidAt},now){
-  if(!/^[a-f0-9]{64}$/.test(customerHash||'')||!['order','session','workshop'].includes(kind)||!reference||!/^pi_[A-Za-z0-9]+$/.test(paymentIntent||''))return null;
+  if(!/^[a-f0-9]{64}$/.test(customerHash||'')||!['order','session','workshop'].includes(kind)||!reference||!/^(?:pi_|in_)[A-Za-z0-9]+$/.test(paymentIntent||''))return null;
   // The primary key is the atomic cross-channel uniqueness rule. An earlier
   // authoritative payment can arrive later via a retried webhook, but never adds a second award.
   await env.DB.prepare(`INSERT INTO welcome_gift_awards(customer_hash,qualifying_kind,qualifying_reference,payment_intent_id,paid_at,awarded_at)

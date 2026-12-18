@@ -24,7 +24,7 @@ async function checkOrder() {
   documents.replaceChildren();
   const next=document.querySelector('#order-reading');if(next)next.hidden=true;
   giftSection.hidden=true;giftDownloads.replaceChildren();giftMessage.hidden=true;giftMessage.replaceChildren();
-  if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId || '')) {
+  if (!/^(?:cs_(?:live|test)_[A-Za-z0-9]+|in_[A-Za-z0-9]+)$/.test(sessionId || '')) {
     status.textContent = 'Your order opens here after checkout. For help with a purchase, contact Moonwell Grimoire.';
     refresh.hidden = true;
     return;

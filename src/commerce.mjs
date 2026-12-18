@@ -3,6 +3,7 @@ import {activePromotion,publicPromotion,promotionQuote,validPromotion,rows} from
 import GIFTS from '../data/gifts.json' with {type: 'json'};
 import {giftCustomerKey,reserveWelcomeGift,welcomeAccess,giftEvent,sessionGiftPayment,paymentTime} from './gift-ledger.mjs';
 import {giftCardStripeEvent} from './gift-cards.mjs';
+import {beginGiftRedemption,reconcileGiftRedemption,giftRedemptionEvent} from './gift-redemption.mjs';
 
 export const APP_ID = 'moonwell_grimoire';
 export const CATALOG_VERSION = '2026-12-12';
@@ -83,7 +84,7 @@ export function configured(env) {
 export async function shopConfig(request, env, now) {
   const enabled = env.CHECKOUT_ENABLED === 'true' && configured(env);
   const customer = enabled ? await buyer(request, env, now, true) : {};
-  return json({checkoutEnabled: enabled, livePromotion: publicPromotion(await activePromotion(env,now)), termsVersion: TERMS_VERSION}, 200, customer.cookie ? {'Set-Cookie': customer.cookie} : {});
+  return json({checkoutEnabled: enabled,...(env.GIFT_CARD_REDEMPTION_VERIFIED==='true'?{giftRedemptionEnabled:true}:{}), livePromotion: publicPromotion(await activePromotion(env,now)), termsVersion: TERMS_VERSION}, 200, customer.cookie ? {'Set-Cookie': customer.cookie} : {});
 }
 
 export function quoteBooks(value) {
@@ -187,12 +188,13 @@ export async function beginCheckout(request, env, stripe, now) {
     rendering_options: {amount_tax_display: 'include_inclusive_tax'},
     ...(taxIds.length ? {account_tax_ids: taxIds} : {}),
   }};
+  if(input.giftCode)return beginGiftRedemption({input,quote,params,orderId,customer},env,stripe,now);
   const selection = JSON.stringify(quote.ids);
   await env.DB.prepare(`INSERT INTO orders (id, buyer_hash, request_id, book_ids, expected_cents, stripe_params, state, created_at, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, 'creating', ?, ?) ON CONFLICT(buyer_hash, request_id) DO NOTHING`)
     .bind(orderId, customer.hash, input.requestId, selection, quote.total, JSON.stringify(params), now, now).run();
   const order = await env.DB.prepare('SELECT * FROM orders WHERE buyer_hash = ? AND request_id = ?').bind(customer.hash, input.requestId).first();
-  if (!order || order.book_ids !== selection) throw new HttpError(409, 'request_id_already_used');
+  if (!order || (order.payment_kind&&order.payment_kind!=='checkout') || order.book_ids !== selection) throw new HttpError(409, 'request_id_already_used');
   const savedPromotion=JSON.parse(order.stripe_params).metadata?.promotion_id || null;
   if (savedPromotion!==(quote.promotion?.id||null)) throw new HttpError(409,'request_id_already_used');
   if (env.COMMERCE_PORTAL_ENABLED==='true' && quote.promotion) await env.DB.prepare('UPDATE orders SET promotion_id=?,offer_code=? WHERE id=? AND promotion_id IS NULL').bind(quote.promotion.id,quote.promotion.code,order.id).run();
@@ -240,6 +242,7 @@ function expectedSession(session, order, env) {
 }
 
 export async function reconcileOrder(order, env, stripe, now, eventId = null) {
+  if(order.payment_kind==='gift_invoice')return reconcileGiftRedemption(order,env,stripe,now);
   if (!order.stripe_session_id) throw new HttpError(503, 'payment_processing');
   const session = await stripe.checkout.sessions.retrieve(order.stripe_session_id, {expand: ['line_items', 'payment_intent.latest_charge', 'invoice']});
   if (session.line_items?.has_more) session.line_items=await stripe.checkout.sessions.listLineItems(session.id,{limit:100});
@@ -280,7 +283,7 @@ function invoiceLink(value) {
   } catch { return null; }
 }
 
-async function orderAccessUrl(id, env) {
+export async function orderAccessUrl(id, env) {
   // A private, per-order capability delivered inside the customer's Stripe invoice.
   // The fragment stays out of HTTP URLs, access logs and referrer headers.
   return `${env.PUBLIC_ORIGIN}/access/#${id}.${await mac(`moonwell-order-access-v1:${id}`, env.DOWNLOAD_SIGNING_SECRET)}`;
@@ -299,12 +302,12 @@ export async function exchangeOrderAccess(request, env, stripe, now) {
   const match = typeof input.token === 'string' && input.token.match(/^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.([A-Za-z0-9_-]{43})$/);
   if (!match || !equal(await mac(`moonwell-order-access-v1:${match[1]}`, env.DOWNLOAD_SIGNING_SECRET), match[2])) throw new HttpError(403, 'invalid_order_access');
   let order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(match[1]).first();
-  if (!order?.stripe_session_id) throw new HttpError(404, 'order_not_found');
+  if (!order?.stripe_session_id&&!order?.stripe_invoice_id) throw new HttpError(404, 'order_not_found');
   order = await reconcileOrder(order, env, stripe, now);
   if (order.state !== 'paid') throw new HttpError(403, 'download_unavailable');
   const customer = await buyer(request, env, now, true);
   await env.DB.prepare('INSERT INTO order_access (order_id, buyer_hash, created_at) VALUES (?, ?, ?) ON CONFLICT(order_id, buyer_hash) DO NOTHING').bind(order.id, customer.hash, now).run();
-  return json({url: `/order/?session_id=${encodeURIComponent(order.stripe_session_id)}`}, 200, customer.cookie ? {'Set-Cookie': customer.cookie} : {});
+  return json({url: `/order/?session_id=${encodeURIComponent(order.stripe_session_id||order.stripe_invoice_id)}`}, 200, customer.cookie ? {'Set-Cookie': customer.cookie} : {});
 }
 
 export async function webhook(request, env, stripe, now, cryptoProvider) {
@@ -314,6 +317,7 @@ export async function webhook(request, env, stripe, now, cryptoProvider) {
   try { event = await stripe.webhooks.constructEventAsync(raw, request.headers.get('Stripe-Signature'), env.STRIPE_WEBHOOK_SECRET, 300, cryptoProvider); }
   catch { throw new HttpError(400, 'invalid_webhook_signature'); }
   if (event.livemode !== (env.STRIPE_LIVEMODE === 'true')) throw new HttpError(400, 'wrong_payment_mode');
+  if(await giftRedemptionEvent(event,env,stripe,now))return json({received:true});
   const known = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired', 'charge.refunded'];
   if (!known.includes(event.type)) return json({received: true});
   if(await giftCardStripeEvent(event,env,stripe,now))return json({received:true});
@@ -348,8 +352,8 @@ export async function orderStatus(request, env, stripe, now) {
   if (!configured(env)) throw new HttpError(503, 'shop_unavailable');
   const customer = await buyer(request, env, now);
   const id = new URL(request.url).searchParams.get('session_id') || '';
-  if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(id)) throw new HttpError(404, 'order_not_found');
-  let order = await env.DB.prepare('SELECT * FROM orders WHERE stripe_session_id = ?').bind(id).first();
+  if (!/^(?:cs_(?:live|test)_[A-Za-z0-9]+|in_[A-Za-z0-9]+)$/.test(id)) throw new HttpError(404, 'order_not_found');
+  let order = await env.DB.prepare('SELECT * FROM orders WHERE stripe_session_id = ? OR stripe_invoice_id = ?').bind(id,id).first();
   if (!await authorizedOrder(order, customer, env)) throw new HttpError(404, 'order_not_found');
   order = await reconcileOrder(order, env, stripe, now);
   const books = [];
@@ -383,13 +387,13 @@ export async function customerLibrary(request,env,stripe,now) {
   if(raw&&!match)throw new HttpError(400,'invalid_cursor');
   const cursor=match?Number(match[1]):now+1;
   const cursorId=match?.[2]||'ffffffff-ffff-ffff-ffff-ffffffffffff';
-  const list=await rows(env.DB.prepare(`SELECT DISTINCT o.id,o.stripe_session_id,o.state,o.created_at,o.expected_cents FROM orders o
+  const list=await rows(env.DB.prepare(`SELECT DISTINCT o.id,o.stripe_session_id,o.stripe_invoice_id,o.state,o.created_at,o.expected_cents FROM orders o
     LEFT JOIN order_access a ON a.order_id=o.id AND a.buyer_hash=?
-    WHERE (o.buyer_hash=? OR a.buyer_hash=?) AND (o.created_at<? OR (o.created_at=? AND o.id<?)) AND o.stripe_session_id IS NOT NULL
+    WHERE (o.buyer_hash=? OR a.buyer_hash=?) AND (o.created_at<? OR (o.created_at=? AND o.id<?)) AND (o.stripe_session_id IS NOT NULL OR o.stripe_invoice_id IS NOT NULL)
     ORDER BY o.created_at DESC,o.id DESC LIMIT 10`).bind(customer.hash,customer.hash,customer.hash,cursor,cursor,cursorId));
   const orders=[];
   for(const order of list){
-    const response=await orderStatus(new Request(`${env.PUBLIC_ORIGIN}/api/orders?session_id=${encodeURIComponent(order.stripe_session_id)}`,{headers:request.headers}),env,stripe,now);
+    const response=await orderStatus(new Request(`${env.PUBLIC_ORIGIN}/api/orders?session_id=${encodeURIComponent(order.stripe_session_id||order.stripe_invoice_id)}`,{headers:request.headers}),env,stripe,now);
     orders.push({id:order.id,createdAt:order.created_at,...await response.json()});
   }
   return json({orders,welcomeGifts:await browserWelcomeGifts(customer.hash,env,stripe,now),nextCursor:list.length===10?`${list.at(-1).created_at}.${list.at(-1).id}`:null});

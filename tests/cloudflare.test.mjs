@@ -61,7 +61,7 @@ test('the compiled Worker checks a payment and serves a private PDF in the Cloud
   });
   t.after(() => mf.dispose());
   const db = await mf.getD1Database('DB');
-  for(const name of ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql','0004_session_gifts.sql','0005_welcome_gifts.sql','0006_measurement.sql','0007_gift_cards.sql'])await db.exec(readFileSync(`migrations/${name}`, 'utf8').replace(/--[^\n]*/g,'').replaceAll('\n', ' '));
+  for(const name of ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql','0004_session_gifts.sql','0005_welcome_gifts.sql','0006_measurement.sql','0007_gift_cards.sql','0008_gift_redemption.sql'])await db.exec(readFileSync(`migrations/${name}`, 'utf8').replace(/--[^\n]*/g,'').replaceAll('\n', ' '));
   const bucket = await mf.getR2Bucket('BOOK_FILES');
   await bucket.put('books/science.pdf', '%PDF-1.7\nPrivate runtime test book');
   await bucket.put('gifts/Moonwell-Grimoire-Magical-Calendar-2027.pdf','%PDF-1.7\nPrivate runtime welcome gift');

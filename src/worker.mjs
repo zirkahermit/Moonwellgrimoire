@@ -1,5 +1,6 @@
 import {recordMeasurement,expireMeasurement} from './measurement.mjs';
 import Stripe from 'stripe';
+import {expireGiftRedemptions,giftRedemptionQuote} from './gift-redemption.mjs';
 import {HttpError, beginCheckout, configured, downloadBook, downloadGift, exchangeOrderAccess, json, orderStatus, shopConfig, webhook,customerLibrary,customerGifts} from './commerce.mjs';
 import {calGiftWebhook,sessionGiftAccess,downloadSessionGift} from './session-gifts.mjs';
 import {requireAdmin,dashboard} from './admin.mjs';
@@ -24,6 +25,7 @@ export function createWorker(dependencies = {}) {
         if(url.pathname==='/api/measurement'&&request.method==='POST')return await recordMeasurement(request,env,now);
         if(url.pathname==='/api/gift-card/config'&&request.method==='GET')return await giftCardConfig(request,env,now);
         const stripe = dependencies.stripe || (env.STRIPE_SECRET_KEY && new Stripe(env.STRIPE_SECRET_KEY, {httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 2}));
+        if(url.pathname==='/api/gift-card/quote'&&request.method==='POST')return await giftRedemptionQuote(request,env,stripe,now);
         if(url.pathname==='/api/gift-card/checkout'&&request.method==='POST')return await giftCardCheckout(request,env,stripe,now);
         if(url.pathname==='/api/gift-card/order'&&request.method==='POST')return await giftCardOrder(request,env,stripe,now);
         if(url.pathname==='/api/gift-card/balance'&&request.method==='POST')return await giftCardBalance(request,env,now);
@@ -51,6 +53,7 @@ export function createWorker(dependencies = {}) {
     async scheduled(controller,env,ctx){
       const stripe=new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2});
       ctx.waitUntil(expireDuePromotions(env,stripe,Math.floor(controller.scheduledTime/1000)));
+      ctx.waitUntil(expireGiftRedemptions(env,stripe,Math.floor(controller.scheduledTime/1000)));
       ctx.waitUntil(sendGiftCardMail(env,Math.floor(controller.scheduledTime/1000)));
       const now=Math.floor(controller.scheduledTime/1000);if(Math.floor(now/60)%1440===7)ctx.waitUntil(expireMeasurement(env,now));
     },

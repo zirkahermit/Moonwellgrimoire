@@ -2,7 +2,7 @@
 
 The revised certificate uses an original illustrated background, created with the built-in image-generation tool, then typeset by the existing PDF generator. The official Moonwell logo is retained. The amount, private code and issue/expiry dates are real text rather than AI-generated lettering. A low-resolution WebP serves the on-site preview and a JPEG rendition is embedded in the PDF template. The certificate sample is clearly marked as having no spendable credit.
 
-The full-code and maximum-supported amount layouts were rendered and inspected. The main implementation passed 92 tests and a Cloudflare deployment dry run. Gift-card funding remains disabled in this draft.
+The full-code and maximum-supported amount layouts were rendered and inspected. The main implementation passed 100 tests and a Cloudflare deployment dry run. Gift-card funding remains disabled in this draft.
 
 ## Final generation prompt
 

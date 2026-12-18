@@ -7,7 +7,7 @@ import {TERMS_VERSION} from '../../src/commerce.mjs';
 import {BOOK_IDS, priceSelection, singlePrice} from '../../dist/assets/pricing.mjs';
 
 const ORIGIN = 'https://moonwellgrimoire.com';
-const schema = ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql','0004_session_gifts.sql','0005_welcome_gifts.sql','0006_measurement.sql','0007_gift_cards.sql'].map(name=>readFileSync(new URL(`../../migrations/${name}`, import.meta.url), 'utf8')).join('\n');
+const schema = ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql','0004_session_gifts.sql','0005_welcome_gifts.sql','0006_measurement.sql','0007_gift_cards.sql','0008_gift_redemption.sql'].map(name=>readFileSync(new URL(`../../migrations/${name}`, import.meta.url), 'utf8')).join('\n');
 
 // Execute the actual migration and production SQL against SQLite, with D1's binding interface.
 function database() {

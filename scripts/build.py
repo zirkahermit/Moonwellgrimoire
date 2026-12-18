@@ -227,7 +227,7 @@ save('/welcome-gifts/','Your welcome gifts','Private downloads unlocked by your 
 save('/session-gifts/','Your session gifts','Private downloads for your paid Moonwell session.',session_gifts_page(EMAIL))
 save('/my-library/','Your books & orders','Return to your purchased PDF books and order history.',my_library())
 save('/admin/','Private shop dashboard','Private Moonwell Grimoire shop administration.',admin())
-save('/gift-card/','Digital gift cards from €25','Give a Moonwell Grimoire digital gift card. Choose any amount from €25, delivered as a PDF by email and valid for six calendar months.',gift_card_page(),'gift-card')
+save('/gift-card/','Digital gift cards from €30','Give a Moonwell Grimoire digital gift card. Choose any amount from €30, delivered as a PDF by email and valid for six calendar months.',gift_card_page(),'gift-card')
 save('/gift-card/order/','Your gift card order','Private gift card payment and email delivery status.',gift_card_order_page())
 save('/gift-card/redeem/','Your gift card','Check your private Moonwell gift card credit and expiry.',gift_card_redeem_page())
 save('/order/','Your order','Check your payment and download your purchased English PDF books.',order())
