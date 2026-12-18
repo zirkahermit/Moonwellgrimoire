@@ -4,6 +4,7 @@ import argparse, base64, json, re
 from seo import schema_script, PRIVATE_PATHS
 from learning import programme_path, programme_page, academy_page, workshops_page
 from sessions import sessions_page, sessions_teaser, booking_page
+from gift_cards import gift_card_page, gift_card_order_page, gift_card_redeem_page
 from sales import gift_note, gifts_section, start_guide, recommended, book_sales, related_books, free_start, gifts_page, session_gifts_page, book_close, book_bar, delivery_steps, author_note, SALES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,7 +42,7 @@ def brand(full=False, eager=False):
     return '<a class="brand" href="/" aria-label="Moonwell Grimoire home"><img class="brand-emblem" src="/assets/brand/moonwell-icon-engraved.webp" alt="" width="64" height="64"><div class="brand-name">Moonwell<span>GRIMOIRE</span></div></a>'
 
 def nav(current):
-    links=[('library','LIBRARY'),('academy','ACADEMY'),('workshops','WORKSHOPS'),('sessions','SESSIONS')]
+    links=[('library','LIBRARY'),('academy','ACADEMY'),('workshops','WORKSHOPS'),('sessions','SESSIONS'),('gift-card','GIFT CARDS')]
     items=''.join(f'<a href="/{slug}/"'+(' aria-current="page"' if current==slug else '')+f'>{label}'+('<span class="nav-status">Soon</span>' if slug in {'academy','workshops'} else '')+'</a>' for slug,label in links)
     return f'''<a href="#main" class="skip">Skip to content</a>
     <div class="announcement">{h(BRAND['positioning'])} · {h(BRAND['founderLabel'])}</div>
@@ -53,7 +54,7 @@ def nav(current):
 
 def footer():
     return f'''<footer class="site-footer"><div class="container"><div class="footer-main"><div class="footer-brand">{brand(full=True)}<p>{h(BRAND['positioning'])}<br>{h(BRAND['tagline'])}</p><a class="footer-email" href="mailto:{EMAIL}">{EMAIL}</a></div>
-    <div><p class="footer-title">EXPLORE</p><div class="footer-links"><a href="/library/">Digital Library</a><a href="/academy/">Academy</a><a href="/workshops/">Practical Workshops</a><a href="/sessions/">Readings &amp; guided sessions</a><a href="/about/">Meet Zirka</a><a href="/contact/">Contact</a><a href="/my-library/">My books &amp; orders</a><a href="/practice-pages/">Free grimoire pages</a><a href="/gifts/">First-purchase welcome gifts</a></div></div>
+    <div><p class="footer-title">EXPLORE</p><div class="footer-links"><a href="/library/">Digital Library</a><a href="/academy/">Academy</a><a href="/workshops/">Practical Workshops</a><a href="/sessions/">Readings &amp; guided sessions</a><a href="/about/">Meet Zirka</a><a href="/contact/">Contact</a><a href="/my-library/">My books &amp; orders</a><a href="/practice-pages/">Free grimoire pages</a><a href="/gifts/">First-purchase welcome gifts</a><a href="/gift-card/">Digital gift cards</a></div></div>
     <div><p class="footer-title">KEEP IN TOUCH</p><div class="footer-links"><a href="{TIKTOK}" target="_blank" rel="noopener noreferrer">TikTok · @moonwellgrimoire</a><a href="{SUBSTACK}" target="_blank" rel="noopener noreferrer">Substack · @moonwellgrimoire</a><a href="{YOUTUBE}" target="_blank" rel="noopener noreferrer">YouTube · @MoonwellGrimoire</a><a href="/live/">Live sessions &amp; book offers</a></div></div></div>
     <div class="footer-bottom"><span>© 2026 Moonwell Grimoire. Founded by Zirka Hermit.</span><span><a href="/privacy/">Privacy &amp; browser storage</a> · <a href="/terms/">Purchase terms</a> · <button class="footer-choice" data-measure-settings>Optional statistics</button> · English digital editions</span></div></div></footer>'''
 
@@ -78,7 +79,7 @@ def layout(title, description, content, current='', path='/', image='/assets/bra
     measure_page='private' if path in PRIVATE_PATHS or path=='/404/' else 'book' if measured_book else 'home' if path=='/' else 'learning' if path.startswith(('/academy/','/workshops/')) else 'practice' if path=='/practice-pages/' else path.strip('/')
     body=re.sub(r'<button(?=[^>]*(?:data-add|data-preview|data-filter|data-action="(?:bag|search|bundle|complete)"))([^>]*)>',r'<button disabled\1>',body)
     twitter_card = 'summary' if image == '/assets/brand/moonwell-logo-engraved.png' else 'summary_large_image'
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#110c1c"><meta name="robots" content="{robots}"><title>{h(title)} | Moonwell Grimoire</title><meta name="description" content="{h(description,quote=True)}"><link rel="canonical" href="{ORIGIN}{path}"><meta property="og:title" content="{h(title,quote=True)} | Moonwell Grimoire"><meta property="og:description" content="{h(description,quote=True)}"><meta property="og:type" content="website"><meta property="og:image" content="{ORIGIN}{image}"><link rel="icon" href="/assets/brand/moonwell-icon-engraved.webp" type="image/webp"><link rel="apple-touch-icon" href="/assets/brand/moonwell-icon-engraved.png"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/brand.css"><link rel="stylesheet" href="/assets/commerce.css"><link rel="stylesheet" href="/assets/portal.css"><link rel="stylesheet" href="/assets/learning.css"><link rel="stylesheet" href="/assets/sessions.css"><link rel="stylesheet" href="/assets/sales.css"><meta property="og:url" content="{ORIGIN}{path}"><meta property="og:site_name" content="Moonwell Grimoire"><meta name="twitter:card" content="{twitter_card}">{structured}{application_script}<script type="module" src="/assets/measurement.mjs"></script></head><body data-measure-page="{measure_page}" data-measure-book="{measured_book}">{body}</body></html>'''
+    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#110c1c"><meta name="robots" content="{robots}"><title>{h(title)} | Moonwell Grimoire</title><meta name="description" content="{h(description,quote=True)}"><link rel="canonical" href="{ORIGIN}{path}"><meta property="og:title" content="{h(title,quote=True)} | Moonwell Grimoire"><meta property="og:description" content="{h(description,quote=True)}"><meta property="og:type" content="website"><meta property="og:image" content="{ORIGIN}{image}"><link rel="icon" href="/assets/brand/moonwell-icon-engraved.webp" type="image/webp"><link rel="apple-touch-icon" href="/assets/brand/moonwell-icon-engraved.png"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/brand.css"><link rel="stylesheet" href="/assets/commerce.css"><link rel="stylesheet" href="/assets/portal.css"><link rel="stylesheet" href="/assets/learning.css"><link rel="stylesheet" href="/assets/sessions.css"><link rel="stylesheet" href="/assets/sales.css"><link rel="stylesheet" href="/assets/gift-card.css"><meta property="og:url" content="{ORIGIN}{path}"><meta property="og:site_name" content="Moonwell Grimoire"><meta name="twitter:card" content="{twitter_card}">{structured}{application_script}<script type="module" src="/assets/measurement.mjs"></script></head><body data-measure-page="{measure_page}" data-measure-book="{measured_book}">{body}</body></html>'''
 
 def euros(cents):
     return f"€{cents / 100:.2f}"
@@ -226,6 +227,9 @@ save('/welcome-gifts/','Your welcome gifts','Private downloads unlocked by your 
 save('/session-gifts/','Your session gifts','Private downloads for your paid Moonwell session.',session_gifts_page(EMAIL))
 save('/my-library/','Your books & orders','Return to your purchased PDF books and order history.',my_library())
 save('/admin/','Private shop dashboard','Private Moonwell Grimoire shop administration.',admin())
+save('/gift-card/','Digital gift cards from €25','Give a Moonwell Grimoire digital gift card. Choose any amount from €25, delivered as a PDF by email and valid for six calendar months.',gift_card_page(),'gift-card')
+save('/gift-card/order/','Your gift card order','Private gift card payment and email delivery status.',gift_card_order_page())
+save('/gift-card/redeem/','Your gift card','Check your private Moonwell gift card credit and expiry.',gift_card_redeem_page())
 save('/order/','Your order','Check your payment and download your purchased English PDF books.',order())
 save('/access/','Your private books','Restore access to your purchased books using your private invoice link.',access())
 (DIST/'catalog.json').write_text(json.dumps([{**{k:v for k,v in b.items() if k not in ['source','source_id','preview_pages','contents_pages']},'contentsCount':len(b['contents_pages'])} for b in BOOKS],ensure_ascii=False),encoding='utf-8')

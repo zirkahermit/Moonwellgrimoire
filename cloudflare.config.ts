@@ -4,6 +4,8 @@ import { bindings, defineConfig, triggers } from "cf/config";
 const commerce = JSON.parse(readFileSync(new URL("./data/commerce-config.json", import.meta.url), "utf8"));
 const merchant = JSON.parse(readFileSync(new URL("./data/merchant.json", import.meta.url), "utf8"));
 
+const giftCards=JSON.parse(readFileSync(new URL("./data/gift-card-config.json",import.meta.url),"utf8"));
+
 const admin=JSON.parse(readFileSync(new URL("./data/admin-config.json",import.meta.url),"utf8"));
 
 export default defineConfig({
@@ -22,6 +24,14 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      GIFT_CARDS_ENABLED: bindings.text(giftCards.enabled ? "true":"false"),
+      GIFT_CARD_REDEMPTION_VERIFIED: bindings.text(giftCards.redemptionVerified ? "true":"false"),
+      ...(giftCards.stripeProductId ? {
+        GIFT_CARD_SECRET: bindings.secret(),
+        MAILERSEND_API_TOKEN: bindings.secret(),
+        GIFT_CARD_SENDER: bindings.text(giftCards.senderEmail),
+        GIFT_CARD_PRODUCT_ID: bindings.text(giftCards.stripeProductId),
+      } : {}),
       PUBLIC_ORIGIN: bindings.text("https://moonwellgrimoire.com"),
       COMMERCE_PORTAL_ENABLED: bindings.text(commerce.portalEnabled ? "true":"false"),
       STRIPE_LIVE_COUPONS: bindings.json(commerce.liveCoupons || {}),

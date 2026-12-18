@@ -7,12 +7,13 @@ import {TERMS_VERSION} from '../../src/commerce.mjs';
 import {BOOK_IDS, priceSelection, singlePrice} from '../../dist/assets/pricing.mjs';
 
 const ORIGIN = 'https://moonwellgrimoire.com';
-const schema = ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql','0004_session_gifts.sql','0005_welcome_gifts.sql','0006_measurement.sql'].map(name=>readFileSync(new URL(`../../migrations/${name}`, import.meta.url), 'utf8')).join('\n');
+const schema = ['0001_orders.sql','0002_order_access.sql','0003_live_promotions.sql','0004_session_gifts.sql','0005_welcome_gifts.sql','0006_measurement.sql','0007_gift_cards.sql'].map(name=>readFileSync(new URL(`../../migrations/${name}`, import.meta.url), 'utf8')).join('\n');
 
 // Execute the actual migration and production SQL against SQLite, with D1's binding interface.
 function database() {
   const sql = new DatabaseSync(':memory:');
   sql.exec(schema);
+  let batchQueue=Promise.resolve();
   const db = {
     sql,
     prepare(text) {
@@ -24,10 +25,13 @@ function database() {
         async run() { return sql.prepare(text).run(...params); },
       };
     },
-    async batch(statements) {
-      sql.exec('BEGIN');
-      try { const result = []; for (const statement of statements) result.push(await statement.run()); sql.exec('COMMIT'); return result; }
-      catch (error) { sql.exec('ROLLBACK'); throw error; }
+    batch(statements) {
+      const task=batchQueue.then(async()=>{
+        sql.exec('BEGIN');
+        try { const result = []; for (const statement of statements) result.push(await statement.run()); sql.exec('COMMIT'); return result; }
+        catch (error) { sql.exec('ROLLBACK'); throw error; }
+      });
+      batchQueue=task.catch(()=>{});return task;
     },
   };
   return db;
