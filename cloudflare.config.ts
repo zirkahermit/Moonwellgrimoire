@@ -34,6 +34,8 @@ export default defineConfig({
       BUYER_SIGNING_SECRET: bindings.secret(),
       DOWNLOAD_SIGNING_SECRET: bindings.secret(),
       CAL_WEBHOOK_SECRET: bindings.secret(),
+      MAILERSEND_API_TOKEN: bindings.secret(),
+      EMAIL_DELIVERY_CHECK: bindings.text('release-2026-12-18-v1'),
       INVOICE_SELLER_ADDRESS: bindings.secret(),
       INVOICE_SELLER_PHONE: bindings.secret(),
       ...(commerce.configured ? {

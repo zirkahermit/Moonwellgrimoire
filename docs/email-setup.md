@@ -99,3 +99,15 @@ The owner completed an isolated Stripe sandbox Checkout payment on 12 December. 
 The Worker stores pseudonymous buyer access, not raw customer email addresses. It has no MailerLite API credential. A future purchase-driven integration needs an explicit service-email route and a separate record of any marketing consent. Do not add all purchasers to the newsletter merely because they paid.
 
 Keep receipt and access support separate from optional book recommendations. Purchasing one book does not confer general marketing consent.
+
+## Transactional delivery release, 18 December 2026
+
+MailerSend now has a dedicated production Sending access token limited to moonwellgrimoire.com. Its value is bound as encrypted MAILERSEND_API_TOKEN and declared in cloudflare.config.ts so future publication retains it. The older unused token is paused. The current token expires 17 December 2027.
+
+Migration 0007 creates an AES-GCM encrypted service-email outbox with per-message identity, expiring processing leases, bounded retry backoff and provider acceptance references. A dedicated HKDF context derives its encryption key from the stable download secret. Recipient addresses, private links and messages never enter logs, public APIs or source control. Message payloads are cleared on provider acceptance; failed payloads expire after 30 days. Only HTTP status codes and message IDs are kept in the audit fields. A provider-paused accepted message is held for owner review rather than resubmitted.
+
+A verified paid book order queues its private cross-device access link once. A verified paid Moonwell Cal.com event queues its welcome-pack recovery link once. Purchase events are recorded after durable email preparation, so a database error can be retried without losing delivery. The existing every-minute cron processes the outbox independently of browser returns. MailerSend acceptance is not inbox-delivery proof. A network timeout after provider acceptance can still produce a duplicate service email on retry; credit/fulfilment is idempotent independently of email delivery.
+
+The owner dashboard includes delivery counts and an owner-only send check behind the existing signed Cloudflare Access session. The release has one stable cron check identity, addressed only to ADMIN_OWNER_EMAIL. An existing sent identity prevents automatic repeats after redeployment. No marketing list is involved.
+
+Gift Card purchasing and redemption remain a separate activation gate while the credit-payment implementation is completed. The published preview must retain its coming-soon status until those flows pass.

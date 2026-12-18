@@ -1,3 +1,4 @@
+import {queueBookEmail} from './transactional-email.mjs';
 import {BOOK_IDS, priceSelection, singlePrice} from '../dist/assets/pricing.mjs';
 import {activePromotion,publicPromotion,promotionQuote,validPromotion,rows} from './promotions.mjs';
 import GIFTS from '../data/gifts.json' with {type: 'json'};
@@ -257,7 +258,6 @@ export async function reconcileOrder(order, env, stripe, now, eventId = null) {
     stripe_session_id = COALESCE(stripe_session_id, ?), stripe_payment_intent_id = COALESCE(?, stripe_payment_intent_id), updated_at = ? WHERE id = ?`)
     .bind(state, session.id, paymentIntent, now, order.id)];
   if(env.COMMERCE_PORTAL_ENABLED==='true')statements.push(env.DB.prepare('UPDATE orders SET refunded_cents=MAX(refunded_cents,?) WHERE id=?').bind(refunded?order.expected_cents:Math.min(order.expected_cents,Math.max(0,Number(charge?.amount_refunded)||0)),order.id));
-  if (eventId) statements.push(env.DB.prepare('INSERT INTO stripe_events (id, order_id, processed_at) VALUES (?, ?, ?) ON CONFLICT(id) DO NOTHING').bind(eventId, order.id, now));
   await env.DB.batch(statements);
   let saved = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(order.id).first();
   if(saved.state==='paid'){
@@ -269,6 +269,8 @@ export async function reconcileOrder(order, env, stripe, now, eventId = null) {
       saved={...saved,gift_customer_hash:customerHash};
     }
   }
+  if(saved.state==='paid')await queueBookEmail(env,saved,session,await orderAccessUrl(order.id,env),now);
+  if(eventId)await env.DB.prepare('INSERT INTO stripe_events (id,order_id,processed_at) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING').bind(eventId,order.id,now).run();
   return {...saved, invoiceUrl: invoiceLink(session.invoice?.hosted_invoice_url), invoicePdfUrl: invoiceLink(session.invoice?.invoice_pdf)};
 }
 

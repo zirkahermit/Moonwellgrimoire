@@ -8,6 +8,7 @@ async function load(){
     const r=await fetch('/api/admin/dashboard?days='+document.querySelector('#report-days').value,{cache:'no-store',credentials:'same-origin'});
     if(!r.ok)throw new Error('unavailable');
     const d=await r.json();
+    const queue=document.querySelector('#email-queue-status');if(queue)queue.textContent=(d.emailQueue||[]).map(x=>`${x.state}: ${x.count}${x.lastStatus?' (HTTP '+x.lastStatus+')':''}`).join(' · ')||'No delivery emails queued yet.';
     document.querySelector('#paid-revenue').textContent=money(d.paidCents);
     document.querySelector('#paid-orders').textContent=d.paidOrders;
     document.querySelector('#order-average').textContent=money(d.averageOrderCents);
@@ -39,3 +40,10 @@ async function change(data){
   }catch(e){await load();status.textContent=e.message==='another_promotion_open'?'Close the current promotion before starting another.':'The change was not confirmed. Refresh the dashboard to check its current state.';}
 }
 load();
+
+const emailTest=document.querySelector('#email-test');
+emailTest?.addEventListener('click',async()=>{
+ emailTest.disabled=true;const status=document.querySelector('#email-test-status');
+ status.textContent='Sending your delivery check…';
+ try{const response=await fetch('/api/admin/email-test',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId:crypto.randomUUID()})});const d=await response.json();status.textContent=response.ok&&d.sent?'MailerSend accepted the check. Confirm delivery in your inbox.':'The email was queued but acceptance is unconfirmed. Check the delivery queue and MailerSend.';}catch{status.textContent='The request could not be confirmed. Refresh the delivery queue before trying again.';}finally{emailTest.disabled=false;}
+});

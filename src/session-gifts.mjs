@@ -1,3 +1,4 @@
+import {queueEmail} from './transactional-email.mjs';
 import {HttpError,json,readBody,readJson,assertOrigin,digest,buyer,giftLinks,downloadGift,paidWelcomeAward} from './commerce.mjs';
 import {giftEvent,sessionGiftPayment,giftCustomerKey,normalisePaymentEmail,reserveWelcomeGift,welcomeAccess,paymentTime} from './gift-ledger.mjs';
 
@@ -33,6 +34,7 @@ export async function calGiftWebhook(request,env,stripe,now){
   await env.DB.prepare(`INSERT INTO session_gifts(uid_hash,payment_intent_id,state,created_at,verified_at,customer_hash,event_type_id) VALUES(?,?,?,?,?,?,?)
     ON CONFLICT(uid_hash) DO UPDATE SET state=CASE WHEN session_gifts.state='refunded' THEN 'refunded' ELSE excluded.state END,verified_at=excluded.verified_at,customer_hash=COALESCE(session_gifts.customer_hash,excluded.customer_hash)`).bind(hash,intentId,result.state,now,now,customerHash,config.eventTypeId).run();
   if(result.state==='paid')await reserveWelcomeGift(env,{customerHash,kind:config.kind,reference:hash,paymentIntent:intentId,paidAt:paymentTime(result.intent.latest_charge?.created,now)},now);
+  if(result.state==='paid'&&env.MAILERSEND_API_TOKEN)await queueEmail(env,{id:'session:'+hash,to:email,subject:'Your Moonwell welcome gifts are ready',text:`Your session payment is confirmed. Open your private link to access your welcome pack:\n${env.PUBLIC_ORIGIN}/welcome-gifts/#uid=${encodeURIComponent(p.uid)}\n\nKeep this link private. Cal.com sends your appointment details separately. For help, reply to this email.\nMoonwell Grimoire`},now);
   return json({received:true});
 }
 

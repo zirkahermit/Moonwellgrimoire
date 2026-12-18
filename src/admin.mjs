@@ -27,9 +27,10 @@ export async function dashboard(request,env,now) {
     COALESCE(SUM(CASE WHEN o.state='paid' THEN o.expected_cents-o.refunded_cents ELSE 0 END),0) AS paid_cents,
     COUNT(CASE WHEN o.state='refunded' THEN 1 END) AS refunded_orders
     FROM live_promotions p LEFT JOIN orders o ON o.promotion_id=p.id GROUP BY p.id ORDER BY p.created_at DESC LIMIT 50`));
+  const emailQueue=await rows(env.DB.prepare('SELECT state,COUNT(*) AS count,MAX(last_status) AS lastStatus FROM transactional_email GROUP BY state'));
   const paid=totals.find(x=>x.state==='paid')||{orders:0,cents:0};
   const refunded=totals.find(x=>x.state==='refunded')||{orders:0,cents:0};
   const net=paid.cents-(paid.refunds||0);
-  return json({days,measurement:await measurementSummary(env,since),currency:'eur',paidOrders:paid.orders,paidCents:net,refundedOrders:refunded.orders,refundedCents:totals.reduce((n,x)=>n+x.refunds,0),averageOrderCents:paid.orders?Math.round(net/paid.orders):0,
+  return json({days,emailQueue,measurement:await measurementSummary(env,since),currency:'eur',paidOrders:paid.orders,paidCents:net,refundedOrders:refunded.orders,refundedCents:totals.reduce((n,x)=>n+x.refunds,0),averageOrderCents:paid.orders?Math.round(net/paid.orders):0,
     recent:recent.map(o=>({id:o.id,books:JSON.parse(o.book_ids),total:o.expected_cents,state:o.state,createdAt:o.created_at,promotionId:o.promotion_id,offerCode:o.offer_code})),promotions});
 }
