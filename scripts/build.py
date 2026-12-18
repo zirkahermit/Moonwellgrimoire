@@ -227,7 +227,7 @@ save('/welcome-gifts/','Your welcome gifts','Private downloads unlocked by your 
 save('/session-gifts/','Your session gifts','Private downloads for your paid Moonwell session.',session_gifts_page(EMAIL))
 save('/my-library/','Your books & orders','Return to your purchased PDF books and order history.',my_library())
 save('/admin/','Private shop dashboard','Private Moonwell Grimoire shop administration.',admin())
-save('/gift-card/','Digital Gift Card','A Moonwell Grimoire digital gift card, coming soon. Choose your amount from €25, with PDF delivery by email and six months to use it.',gift_card_page(),'gift-card')
+save('/gift-card/','Digital Gift Card','A Moonwell Grimoire digital gift card, coming soon. Choose your amount from €30, with PDF delivery by email and six months to use it.',gift_card_page(),'gift-card')
 save('/order/','Your order','Check your payment and download your purchased English PDF books.',order())
 save('/access/','Your private books','Restore access to your purchased books using your private invoice link.',access())
 (DIST/'catalog.json').write_text(json.dumps([{**{k:v for k,v in b.items() if k not in ['source','source_id','preview_pages','contents_pages']},'contentsCount':len(b['contents_pages'])} for b in BOOKS],ensure_ascii=False),encoding='utf-8')
