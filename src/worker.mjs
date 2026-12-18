@@ -55,7 +55,7 @@ export function createWorker(dependencies = {}) {
       const stripe=new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2});
       ctx.waitUntil(expireDuePromotions(env,stripe,Math.floor(controller.scheduledTime/1000)));
       const now=Math.floor(controller.scheduledTime/1000);ctx.waitUntil((async()=>{
-        if(env.EMAIL_DELIVERY_CHECK&&env.ADMIN_OWNER_EMAIL&&emailConfigured(env))await queueEmail(env,{id:'owner-check:'+env.EMAIL_DELIVERY_CHECK,to:env.ADMIN_OWNER_EMAIL,subject:'Moonwell Grimoire delivery check',text:'The Moonwell Grimoire website sent this delivery check through its production Worker and MailerSend. No payment was taken and no customer was contacted.'},now);
+        if(env.ADMIN_OWNER_EMAIL&&emailConfigured(env))await queueEmail(env,{id:'owner-check:release-2026-12-18-v1',to:env.ADMIN_OWNER_EMAIL,subject:'Moonwell Grimoire delivery check',text:'The Moonwell Grimoire website sent this delivery check through its production Worker and MailerSend. No payment was taken and no customer was contacted.'},now);
         await flushEmail(env,now,{fetcher:dependencies.emailFetch||fetch});
       })());if(Math.floor(now/60)%1440===7)ctx.waitUntil(expireMeasurement(env,now));
     },

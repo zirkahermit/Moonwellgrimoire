@@ -14,6 +14,7 @@ export default defineConfig({
     entrypoint: "./src/worker.mjs",
     domains: ["moonwellgrimoire.com", "www.moonwellgrimoire.com"],
     workersDev: true,
+    previewUrls: true,
     triggers: [triggers.scheduled({schedule:"* * * * *"})],
     assets: {
       htmlHandling: "auto-trailing-slash",
@@ -29,13 +30,12 @@ export default defineConfig({
       ADMIN_ACCESS_AUD: bindings.text(admin.accessAudience),
       ADMIN_OWNER_EMAIL: bindings.secret(),
       CHECKOUT_ENABLED: bindings.text(commerce.configured && commerce.checkoutEnabled ? "true" : "false"),
-      DB: bindings.d1({ id: commerce.databaseId, jurisdiction: "eu" }),
+      DB: bindings.d1({ id: commerce.databaseId }),
       BOOK_FILES: bindings.r2({ name: commerce.pdfBucket }),
       BUYER_SIGNING_SECRET: bindings.secret(),
       DOWNLOAD_SIGNING_SECRET: bindings.secret(),
       CAL_WEBHOOK_SECRET: bindings.secret(),
       MAILERSEND_API_TOKEN: bindings.secret(),
-      EMAIL_DELIVERY_CHECK: bindings.text('release-2026-12-18-v1'),
       INVOICE_SELLER_ADDRESS: bindings.secret(),
       INVOICE_SELLER_PHONE: bindings.secret(),
       ...(commerce.configured ? {
