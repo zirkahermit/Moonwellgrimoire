@@ -39,3 +39,11 @@ Primary API references:
 - https://docs.stripe.com/api/invoices/attach_payment
 - https://docs.stripe.com/api/payment_records/report_payment
 - https://docs.stripe.com/tax/tax-codes
+
+## Activation progress after owner confirmation
+
+The owner confirmed the sandbox, dedicated Stripe credentials and the two proposed product classifications. Created a new empty Stripe sandbox, Moonwell Gift Cards QA (acct_1Uo7qrHMpXbOffdi), without copying the live account. Created inactive live products moonwell_gift_card_eur_v1 (txcd_10502000) and moonwell_private_session_credit_v1 (txcd_20030000). Applied migration 0008 to the existing production D1 database and verified the four new tables and zero issued cards. GitHub PR #5 passed its complete verification workflow on rerun; its first attempt failed at checkout because GitHub was unreachable.
+
+Live Tax Settings are active; the account still returns no Tax Registrations. No registration or default tax setting was changed.
+
+Activation is still disabled. The browser's automatic approval review rejected saving the business billing address into MailerSend without data-and-destination-specific confirmation, and rejected Customers Write on the proposed restricted Stripe key without explicit permission-level confirmation. Both focused confirmations are pending. The prepared Free checkout displays USD 0.00. No Stripe key has been created, no live charge has been made, and the existing live webhook is unchanged.
