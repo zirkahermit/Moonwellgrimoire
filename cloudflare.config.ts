@@ -4,6 +4,8 @@ import { bindings, defineConfig, triggers } from "cf/config";
 const commerce = JSON.parse(readFileSync(new URL("./data/commerce-config.json", import.meta.url), "utf8"));
 const merchant = JSON.parse(readFileSync(new URL("./data/merchant.json", import.meta.url), "utf8"));
 
+const giftCards=JSON.parse(readFileSync(new URL("./data/gift-card-config.json",import.meta.url),"utf8"));
+
 const admin=JSON.parse(readFileSync(new URL("./data/admin-config.json",import.meta.url),"utf8"));
 
 export default defineConfig({
@@ -36,6 +38,14 @@ export default defineConfig({
       DOWNLOAD_SIGNING_SECRET: bindings.secret(),
       CAL_WEBHOOK_SECRET: bindings.secret(),
       MAILERSEND_API_TOKEN: bindings.secret(),
+      ...(giftCards.stripeConfigured ? {
+        GIFT_STRIPE_SECRET_KEY: bindings.secret(),
+        GIFT_CARDS_ENABLED: bindings.text(giftCards.enabled?'true':'false'),
+        GIFT_REDEMPTION_ENABLED: bindings.text(giftCards.redemptionEnabled?'true':'false'),
+        GIFT_CARD_PRODUCT: bindings.text(giftCards.product),
+        ...(giftCards.sessionProduct?{GIFT_SESSION_PRODUCT:bindings.text(giftCards.sessionProduct)}:{}),
+        GIFT_BOOK_TERMS_VERSION: bindings.text('2026-12-13.2'),
+      }:{}),
       INVOICE_SELLER_ADDRESS: bindings.secret(),
       INVOICE_SELLER_PHONE: bindings.secret(),
       ...(commerce.configured ? {

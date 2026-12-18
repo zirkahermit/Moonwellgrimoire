@@ -1,3 +1,4 @@
+import {giftCardsReady,GIFT_TERMS,buyGiftCard,giftPurchaseStatus,giftCardBalance,redeemGiftCard,giftRedemptionAccess,giftRedemptionStatus,giftCardDownload,sweepGiftRedemptions} from './gift-cards.mjs';
 import {flushEmail,emailConfigured,queueEmail} from './transactional-email.mjs';
 import {recordMeasurement,expireMeasurement} from './measurement.mjs';
 import Stripe from 'stripe';
@@ -29,15 +30,23 @@ export function createWorker(dependencies = {}) {
           await queueEmail(env,{id:'owner-test:'+input.requestId,to:env.ADMIN_OWNER_EMAIL,subject:'Moonwell Grimoire delivery check',text:'The Moonwell Grimoire website sent this delivery check through its production Worker and MailerSend. No payment was taken and no customer was contacted.'},now);
           return json(await flushEmail(env,now,{fetcher:dependencies.emailFetch||fetch}));
         }
+        if(url.pathname==='/api/gift-card/config'&&request.method==='GET')return json({enabled:giftCardsReady(env),termsVersion:GIFT_TERMS,bookTermsVersion:env.GIFT_BOOK_TERMS_VERSION,sessionCredit:Boolean(env.GIFT_SESSION_PRODUCT)});
         if(url.pathname==='/api/measurement'&&request.method==='POST')return await recordMeasurement(request,env,now);
         const stripe = dependencies.stripe || (env.STRIPE_SECRET_KEY && new Stripe(env.STRIPE_SECRET_KEY, {httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 2}));
+        const giftStripe=dependencies.giftStripe||(env.GIFT_STRIPE_SECRET_KEY&&new Stripe(env.GIFT_STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2}));
+        if(url.pathname.startsWith('/api/gift-card/')){
+          if(!giftStripe)throw new HttpError(503,'gift_cards_not_open');
+          const routes={'POST /api/gift-card/buy':buyGiftCard,'GET /api/gift-card/order':giftPurchaseStatus,'POST /api/gift-card/balance':giftCardBalance,'POST /api/gift-card/redeem':redeemGiftCard,'POST /api/gift-card/access':giftRedemptionAccess,'GET /api/gift-card/purchase':giftRedemptionStatus};
+          const route=routes[request.method+' '+url.pathname];if(route)return await route(request,env,giftStripe,now);
+          if(url.pathname.startsWith('/api/gift-card/download/')&&['GET','HEAD'].includes(request.method))return await giftCardDownload(request,env,giftStripe,now);
+        }
         if(url.pathname==='/api/admin/dashboard'&&request.method==='GET')return await dashboard(request,env,now);
         if(url.pathname==='/api/admin/promotions'&&request.method==='POST')return await promotionAdmin(request,env,stripe,now);
         if(url.pathname==='/api/my-library'&&request.method==='GET')return await customerLibrary(request,env,stripe,now);
         if(url.pathname==='/api/my-gifts'&&request.method==='GET')return await customerGifts(request,env,stripe,now);
         if (url.pathname === '/api/checkout' && request.method === 'POST') return await beginCheckout(request, env, stripe, now);
         if (url.pathname === '/api/order-access' && request.method === 'POST') return await exchangeOrderAccess(request, env, stripe, now);
-        if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await webhook(request, env, stripe, now, Stripe.createSubtleCryptoProvider());
+        if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await webhook(request, env, stripe, now, Stripe.createSubtleCryptoProvider(),giftStripe);
         if (url.pathname === '/api/orders' && request.method === 'GET') return await orderStatus(request, env, stripe, now);
         if(url.pathname==='/api/cal/webhook'&&request.method==='POST')return await calGiftWebhook(request,env,stripe,now);
         if(url.pathname==='/api/session-gifts'&&request.method==='POST')return await sessionGiftAccess(request,env,stripe,now);
@@ -54,7 +63,7 @@ export function createWorker(dependencies = {}) {
     async scheduled(controller,env,ctx){
       const stripe=new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2});
       ctx.waitUntil(expireDuePromotions(env,stripe,Math.floor(controller.scheduledTime/1000)));
-      const now=Math.floor(controller.scheduledTime/1000);ctx.waitUntil((async()=>{
+      const now=Math.floor(controller.scheduledTime/1000);if(env.GIFT_STRIPE_SECRET_KEY)ctx.waitUntil(sweepGiftRedemptions(env,new Stripe(env.GIFT_STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2}),now));ctx.waitUntil((async()=>{
         if(env.ADMIN_OWNER_EMAIL&&emailConfigured(env))await queueEmail(env,{id:'owner-check:release-2026-12-18-v1',to:env.ADMIN_OWNER_EMAIL,subject:'Moonwell Grimoire delivery check',text:'The Moonwell Grimoire website sent this delivery check through its production Worker and MailerSend. No payment was taken and no customer was contacted.'},now);
         await flushEmail(env,now,{fetcher:dependencies.emailFetch||fetch});
       })());if(Math.floor(now/60)%1440===7)ctx.waitUntil(expireMeasurement(env,now));

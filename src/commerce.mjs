@@ -1,3 +1,4 @@
+import {giftCardWebhook,giftRedemptionAward} from './gift-cards.mjs';
 import {queueBookEmail} from './transactional-email.mjs';
 import {BOOK_IDS, priceSelection, singlePrice} from '../dist/assets/pricing.mjs';
 import {activePromotion,publicPromotion,promotionQuote,validPromotion,rows} from './promotions.mjs';
@@ -32,7 +33,7 @@ function decode(value) {
   if (!/^[A-Za-z0-9_-]+$/.test(value)) throw new HttpError(401, 'invalid_access');
   return Uint8Array.from(atob(value.replaceAll('-', '+').replaceAll('_', '/') + '='.repeat((4 - value.length % 4) % 4)), c => c.charCodeAt(0));
 }
-async function mac(value, secret) {
+export async function mac(value, secret) {
   const key = await crypto.subtle.importKey('raw', encoder.encode(secret), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
   return encode(new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(value))));
 }
@@ -308,13 +309,14 @@ export async function exchangeOrderAccess(request, env, stripe, now) {
   return json({url: `/order/?session_id=${encodeURIComponent(order.stripe_session_id)}`}, 200, customer.cookie ? {'Set-Cookie': customer.cookie} : {});
 }
 
-export async function webhook(request, env, stripe, now, cryptoProvider) {
+export async function webhook(request, env, stripe, now, cryptoProvider, giftStripe = null) {
   if (!configured(env)) throw new HttpError(503, 'shop_unavailable');
   const raw = await readBody(request, 1024 * 1024);
   let event;
   try { event = await stripe.webhooks.constructEventAsync(raw, request.headers.get('Stripe-Signature'), env.STRIPE_WEBHOOK_SECRET, 300, cryptoProvider); }
   catch { throw new HttpError(400, 'invalid_webhook_signature'); }
   if (event.livemode !== (env.STRIPE_LIVEMODE === 'true')) throw new HttpError(400, 'wrong_payment_mode');
+  if(giftStripe&&await giftCardWebhook(event,env,giftStripe,now))return json({received:true});
   const known = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired', 'charge.refunded'];
   if (!known.includes(event.type)) return json({received: true});
   if (await env.DB.prepare('SELECT id FROM stripe_events WHERE id = ?').bind(event.id).first()) return json({received: true});
@@ -456,7 +458,8 @@ export async function paidWelcomeAward(customerHash,env,stripe,now){
   if(!award)return null;
   if(award.qualifying_kind==='order'){
     let order=await env.DB.prepare('SELECT * FROM orders WHERE id=?').bind(award.qualifying_reference).first();
-    if(!order||order.gift_customer_hash!==customerHash)return null;
+    if(!order)return await giftRedemptionAward(env,award.qualifying_reference,customerHash,stripe,now)?award:null;
+    if(order.gift_customer_hash!==customerHash)return null;
     order=await reconcileOrder(order,env,stripe,now);
     return order.state==='paid'?award:null;
   }

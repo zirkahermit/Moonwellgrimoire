@@ -5,6 +5,7 @@ from seo import schema_script, PRIVATE_PATHS
 from learning import programme_path, programme_page, academy_page, workshops_page
 from sessions import sessions_page, sessions_teaser, booking_page
 from gift_cards import gift_card_page
+from gift_card_flow import redeem_page, purchase_page, access_page
 from sales import gift_note, gifts_section, start_guide, recommended, book_sales, related_books, free_start, gifts_page, session_gifts_page, book_close, book_bar, delivery_steps, author_note, SALES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,7 +75,7 @@ def layout(title, description, content, current='', path='/', image='/assets/bra
     robots = 'noindex,nofollow' if path in NOINDEX_PATHS else ROBOTS
     structured = schema_script(title, description, path, ORIGIN, BOOKS, CONFIG.get('checkoutEnabled', False))
     body=nav(current)+f'<main id="main">{content}</main>'+footer()+modals()+measurement_notice()
-    application_script = '<script src="/assets/app.mjs" type="module"></script>' if path not in {'/access/','/session-gifts/','/welcome-gifts/','/book-session/'} else ''
+    application_script = '<script src="/assets/app.mjs" type="module"></script>' if path not in {'/redeem/','/gift-card/order/','/gift-card/access/','/access/','/session-gifts/','/welcome-gifts/','/book-session/'} else ''
     measured_book=next((b['id'] for b in BOOKS if path=='/books/'+b['slug']+'/'),'')
     measure_page='private' if path in PRIVATE_PATHS or path=='/404/' else 'book' if measured_book else 'home' if path=='/' else 'learning' if path.startswith(('/academy/','/workshops/')) else 'practice' if path=='/practice-pages/' else path.strip('/')
     body=re.sub(r'<button(?=[^>]*(?:data-add|data-preview|data-filter|data-action="(?:bag|search|bundle|complete)"))([^>]*)>',r'<button disabled\1>',body)
@@ -227,7 +228,10 @@ save('/welcome-gifts/','Your welcome gifts','Private downloads unlocked by your 
 save('/session-gifts/','Your session gifts','Private downloads for your paid Moonwell session.',session_gifts_page(EMAIL))
 save('/my-library/','Your books & orders','Return to your purchased PDF books and order history.',my_library())
 save('/admin/','Private shop dashboard','Private Moonwell Grimoire shop administration.',admin())
-save('/gift-card/','Digital Gift Card','A Moonwell Grimoire digital gift card, coming soon. Choose your amount from €30, with PDF delivery by email and six months to use it.',gift_card_page(),'gift-card')
+save('/redeem/','Use your gift card','Check and use your private Moonwell gift-card credit.',redeem_page(BOOKS,json.loads((ROOT/'data/services.json').read_text())),'gift-card')
+save('/gift-card/order/','Your gift card purchase','Private gift-card payment and email-delivery status.',purchase_page(),'gift-card')
+save('/gift-card/access/','Your gift-card purchase','Private downloads and purchase details.',access_page(),'gift-card')
+save('/gift-card/','Digital Gift Card','A Moonwell Grimoire digital gift card, coming soon. Choose your amount from €30, with PDF delivery by email and six months to use it.',gift_card_page(json.loads((ROOT/'data/gift-card-config.json').read_text()).get('enabled',False)),'gift-card')
 save('/order/','Your order','Check your payment and download your purchased English PDF books.',order())
 save('/access/','Your private books','Restore access to your purchased books using your private invoice link.',access())
 (DIST/'catalog.json').write_text(json.dumps([{**{k:v for k,v in b.items() if k not in ['source','source_id','preview_pages','contents_pages']},'contentsCount':len(b['contents_pages'])} for b in BOOKS],ensure_ascii=False),encoding='utf-8')
