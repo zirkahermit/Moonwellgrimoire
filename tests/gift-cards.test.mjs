@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PDFDocument} from 'pdf-lib';
 import {setup} from './helpers/shop.mjs';
-import {buyGiftCard,reconcileGiftPurchase,giftCardCode,verifiedCard,giftCardPdf,sixMonthsAfter,reserveCardCredit,setRedemptionState,redeemGiftCard,giftRedemptionStatus,giftCardDownload} from '../src/gift-cards.mjs';
+import {buyGiftCard,reconcileGiftPurchase,giftCardCode,verifiedCard,giftCardPdf,sixMonthsAfter,reserveCardCredit,setRedemptionState,redeemGiftCard,giftRedemptionStatus,giftCardDownload,giftCardWebhook} from '../src/gift-cards.mjs';
 import {sealDelivery,openDelivery} from '../src/transactional-email.mjs';
 const NOW=Math.floor(Date.parse('2026-12-18T12:00:00Z')/1000),ORIGIN='https://moonwellgrimoire.com';
 function harness(t){
@@ -28,10 +28,11 @@ function harness(t){
   }),
  };
  h.stripe.paymentRecords={reportPayment:async(data,opts)=>once(opts.idempotencyKey,()=>{const r={id:'pr_gift'+(++n),...data};records.set(r.id,r);return r;})};
- async function fund(amount=5000){
+ async function fund(amount=5000,deferFulfilment=false){
   const requestId=crypto.randomUUID(),req=new Request(ORIGIN+'/api/gift-card/buy',{method:'POST',headers:{Origin:ORIGIN,'Content-Type':'application/json'},body:JSON.stringify({requestId,amount,email:'recipient@example.invalid',message:'For your next chapter',termsAccepted:true,termsVersion:'2026-12-18.1'})});
   const response=await buyGiftCard(req,h.env,h.stripe,NOW);assert.equal(response.status,200);const cookie=response.headers.get('Set-Cookie').split(';')[0];
   const row=h.DB.sql.prepare('SELECT * FROM gift_card_purchases ORDER BY created_at DESC').get(),session=h.sessions.get(row.stripe_session_id);pay(session);
+  if(deferFulfilment)return {row,session,cookie,code:await giftCardCode(row.id,h.env)};
   const result=await reconcileGiftPurchase(row,h.env,h.stripe,NOW);assert.equal(result.state,'paid');return {row,session,card:result.card,cookie,code:await giftCardCode(row.id,h.env)};
  }
  function pay(session){h.pay(session);session.payment_intent.latest_charge.paid=true;session.payment_intent.latest_charge.created=NOW;session.payment_intent.amount_received=session.amount_total;}
@@ -123,4 +124,13 @@ test('old incomplete redemptions require owner reconciliation before Stripe idem
  const result=await h.redeem(f,{books:['science','candles'],requestId:partial.requestId,now:NOW+23*3600});
  assert.equal(result.data.state,'pending');assert.equal(h.invoices.size,1);assert.equal(h.DB.sql.prepare('SELECT held_cents FROM gift_cards').get().held_cents,1003);
  assert.equal(h.DB.sql.prepare("SELECT COUNT(*) AS n FROM transactional_email WHERE id LIKE 'gift-review:%'").get().n,1);
+});
+
+test('gift funding webhooks deliver without a browser return and repeated events issue once',async t=>{
+ const h=harness(t),f=await h.fund(3000,true);f.session.payment_status='unpaid';
+ const event={type:'checkout.session.completed',data:{object:{id:f.session.id,metadata:f.session.metadata}}};
+ assert.equal(await giftCardWebhook(event,h.env,h.stripe,NOW),true);assert.equal(h.DB.sql.prepare('SELECT COUNT(*) AS n FROM gift_cards').get().n,0);
+ f.session.payment_status='paid';await giftCardWebhook(event,h.env,h.stripe,NOW);await giftCardWebhook(event,h.env,h.stripe,NOW);
+ assert.equal(h.DB.sql.prepare('SELECT COUNT(*) AS n FROM gift_cards').get().n,1);assert.equal(h.DB.sql.prepare('SELECT COUNT(*) AS n FROM transactional_email').get().n,1);
+ assert.equal((await verifiedCard(f.code,h.env,h.stripe,NOW)).balance_cents,3000);
 });
