@@ -122,7 +122,7 @@ async function invoiceSelection(input,env,stripe){
  const prices=await Promise.all(quote.ids.map(id=>stripe.prices.retrieve(c[id].price)));
  const subtotal=prices.reduce((n,p)=>n+p.unit_amount,0);let assigned=0;
  for(let i=0;i<quote.ids.length;i++){
-  const price=prices[i];if(price.currency!=='eur'||!price.active||price.tax_behavior!=='inclusive')throw new HttpError(503,'catalogue_unavailable');
+  const price=prices[i];if(price.currency!=='eur'||!price.active||(env.STRIPE_AUTOMATIC_TAX==='true'&&price.tax_behavior!=='inclusive'))throw new HttpError(503,'catalogue_unavailable');
   const amount=i===quote.ids.length-1?quote.total-assigned:Math.floor(quote.total*price.unit_amount/subtotal);assigned+=amount;
   items.push({quantity:1,description:c[quote.ids[i]].title,price_data:{currency:'eur',product:typeof price.product==='string'?price.product:price.product.id,unit_amount:amount,tax_behavior:'inclusive'}});
  }

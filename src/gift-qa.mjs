@@ -14,6 +14,9 @@ export async function runGiftQa(env,now){
  const req=(path,body,cookie)=>new Request(env.PUBLIC_ORIGIN+path,{method:'POST',headers:{Origin:env.PUBLIC_ORIGIN,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)});
  try{
   let data=row.payload?await openDelivery(row.payload,env):{};
+  // Reusable prices provisioned in the isolated sandbox dashboard. Checkout
+  // inline prices are automatically archived and cannot serve as catalogue prices.
+  if(data.catalog)data.catalog={science:{price:'price_1UoOvXHMpXbOffdie9nojdXI',product:'prod_Vq55Utg78IVio8',title:'QA Science'},candles:{price:'price_1UoVqhHMpXbOffdismYUK5YV',product:'prod_VqCFLOB7HHSO52',title:'QA Candles'}};
   if(data.checkoutUrl&&row.checkout_url!==data.checkoutUrl)await db.prepare('UPDATE gift_qa_runs SET checkout_url=? WHERE id=?').bind(data.checkoutUrl,RUN).run();
   if(row.stage==='fixtures'){
    const session=await stripe.checkout.sessions.create({mode:'payment',integration_identifier:'moonwell_qa_fixtures_fthqunzm',line_items:[['Gift credit',3000,'txcd_10502000'],['QA Science',1997,null],['QA Candles',1997,null]].map(([name,amount,tax_code])=>({quantity:1,price_data:{currency:'eur',unit_amount:amount,tax_behavior:'inclusive',product_data:{name,...(tax_code?{tax_code}:{})}}})),success_url:env.PUBLIC_ORIGIN+'/gift-card/',cancel_url:env.PUBLIC_ORIGIN+'/gift-card/'},{idempotencyKey:RUN+'-fixtures'});

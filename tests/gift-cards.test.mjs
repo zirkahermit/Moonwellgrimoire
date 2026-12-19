@@ -74,6 +74,15 @@ test('an unpaid or expired Checkout without a PaymentIntent never issues credit'
  assert.equal(h.DB.sql.prepare('SELECT COUNT(*) AS n FROM gift_cards').get().n,0);
  assert.equal(h.DB.sql.prepare('SELECT COUNT(*) AS n FROM transactional_email').get().n,0);
 });
+test('automatic tax requires inclusive catalogue prices while tax-disabled invoices retain their exact total',async t=>{
+ const h=harness(t),f=await h.fund(),retrieve=h.stripe.prices.retrieve;
+ h.stripe.prices.retrieve=async id=>({...await retrieve(id),tax_behavior:'unspecified'});
+ h.env.STRIPE_AUTOMATIC_TAX='true';
+ await assert.rejects(h.redeem(f),/catalogue_unavailable/);
+ h.env.STRIPE_AUTOMATIC_TAX='false';
+ const r=await h.redeem(f);assert.equal(r.data.state,'paid');
+ const invoice=[...h.invoices.values()][0];assert.equal(invoice.total,1997);assert.equal(invoice.lines[0].price_data.tax_behavior,'inclusive');
+});
 test('atomic ledger prevents double-spending and restores only cancelled or fully refunded credit',async t=>{
  const h=harness(t),f=await h.fund(3000);
  const reserve=async(credit)=>reserveCardCredit(h.env,{id:crypto.randomUUID(),cardId:f.card.id,buyerHash:'test-buyer',requestId:crypto.randomUUID(),selection:{kind:'books',books:['science']},total:credit,credit,payload:await sealDelivery({},h.env),createdAt:NOW});
