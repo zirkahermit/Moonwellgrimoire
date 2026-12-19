@@ -41,7 +41,7 @@ export default defineConfig({
       GIFT_STRIPE_SECRET_KEY: bindings.secret(),
       GIFT_STRIPE_QA_SECRET_KEY: bindings.secret(),
       GIFT_QA_DB: bindings.d1({id:'a594092e-4567-429e-aa51-a3b17e17b9da'}),
-      GIFT_QA_ENABLED: bindings.text('true'),
+      GIFT_QA_ENABLED: bindings.text('false'),
       ...(giftCards.stripeConfigured ? {
         GIFT_CARDS_ENABLED: bindings.text(giftCards.enabled?'true':'false'),
         GIFT_REDEMPTION_ENABLED: bindings.text(giftCards.redemptionEnabled?'true':'false'),

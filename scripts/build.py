@@ -231,7 +231,9 @@ save('/admin/','Private shop dashboard','Private Moonwell Grimoire shop administ
 save('/redeem/','Use your gift card','Check and use your private Moonwell gift-card credit.',redeem_page(BOOKS,json.loads((ROOT/'data/services.json').read_text())),'gift-card')
 save('/gift-card/order/','Your gift card purchase','Private gift-card payment and email-delivery status.',purchase_page(),'gift-card')
 save('/gift-card/access/','Your gift-card purchase','Private downloads and purchase details.',access_page(),'gift-card')
-save('/gift-card/','Digital Gift Card','A Moonwell Grimoire digital gift card, coming soon. Choose your amount from €30, with PDF delivery by email and six months to use it.',gift_card_page(json.loads((ROOT/'data/gift-card-config.json').read_text()).get('enabled',False)),'gift-card')
+gift_cards_enabled = json.loads((ROOT/'data/gift-card-config.json').read_text()).get('enabled',False)
+gift_description = 'A Moonwell Grimoire digital gift card' + ('.' if gift_cards_enabled else ', coming soon.') + ' Choose your amount from €30, with PDF delivery by email and six months to use it.'
+save('/gift-card/','Digital Gift Card',gift_description,gift_card_page(gift_cards_enabled),'gift-card')
 save('/order/','Your order','Check your payment and download your purchased English PDF books.',order())
 save('/access/','Your private books','Restore access to your purchased books using your private invoice link.',access())
 (DIST/'catalog.json').write_text(json.dumps([{**{k:v for k,v in b.items() if k not in ['source','source_id','preview_pages','contents_pages']},'contentsCount':len(b['contents_pages'])} for b in BOOKS],ensure_ascii=False),encoding='utf-8')
