@@ -2,7 +2,7 @@
 import Stripe from 'stripe';
 import {buyGiftCard,reconcileGiftPurchase,giftCardCode,redeemGiftCard,giftRedemptionStatus,GIFT_TERMS} from './gift-cards.mjs';
 import {sealDelivery,openDelivery,flushEmail} from './transactional-email.mjs';
-const RUN='gift-credit-2026-12-19-v1';
+const RUN='gift-credit-2026-12-19-v2';
 export async function runGiftQa(env,now){
  if(!env.GIFT_QA_DB||!env.GIFT_STRIPE_QA_SECRET_KEY||env.GIFT_QA_ENABLED!=='true')return;
  if(!/^[rs]k_test_/.test(env.GIFT_STRIPE_QA_SECRET_KEY)||env.GIFT_QA_DB===env.DB)throw new Error('sandbox_only');

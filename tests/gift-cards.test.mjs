@@ -65,6 +65,15 @@ test('unpaid funding, wrong amounts, other products and refunds never authorise 
  f.session.payment_intent.latest_charge.amount_refunded=1;
  await assert.rejects(verifiedCard(f.code,h.env,h.stripe,NOW),/gift_card_unavailable/);assert.equal(h.DB.sql.prepare('SELECT state FROM gift_cards').get().state,'revoked');
 });
+test('an unpaid or expired Checkout without a PaymentIntent never issues credit',async t=>{
+ const h=harness(t),f=await h.fund(3000,true);
+ f.session.payment_intent=null;f.session.status='open';f.session.payment_status='unpaid';
+ assert.equal((await reconcileGiftPurchase(f.row,h.env,h.stripe,NOW)).state,'processing');
+ f.session.status='expired';
+ assert.equal((await reconcileGiftPurchase(f.row,h.env,h.stripe,NOW)).state,'expired');
+ assert.equal(h.DB.sql.prepare('SELECT COUNT(*) AS n FROM gift_cards').get().n,0);
+ assert.equal(h.DB.sql.prepare('SELECT COUNT(*) AS n FROM transactional_email').get().n,0);
+});
 test('atomic ledger prevents double-spending and restores only cancelled or fully refunded credit',async t=>{
  const h=harness(t),f=await h.fund(3000);
  const reserve=async(credit)=>reserveCardCredit(h.env,{id:crypto.randomUUID(),cardId:f.card.id,buyerHash:'test-buyer',requestId:crypto.randomUUID(),selection:{kind:'books',books:['science']},total:credit,credit,payload:await sealDelivery({},h.env),createdAt:NOW});

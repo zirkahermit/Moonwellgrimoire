@@ -72,7 +72,7 @@ export async function reconcileGiftPurchase(row,env,stripe,now){
  const session=await stripe.checkout.sessions.retrieve(row.stripe_session_id,{expand:['line_items','payment_intent.latest_charge','invoice']});
  const line=session.line_items?.data?.[0],saved=JSON.parse(row.stripe_params);
  if(session.metadata?.app!==app||session.metadata.card_id!==row.id||session.client_reference_id!==row.id||session.mode!=='payment'||session.currency!=='eur'||session.livemode!==(env.STRIPE_LIVEMODE==='true')||session.id!==row.stripe_session_id||session.amount_total!==row.amount_cents||session.line_items?.has_more||session.line_items?.data?.length!==1||line.quantity!==1||line.price?.unit_amount!==row.amount_cents||line.price?.currency!=='eur'||(typeof line.price.product==='string'?line.price.product:line.price.product?.id)!==saved.line_items[0].price_data.product)throw new HttpError(409,'payment_mismatch');
- const intent=session.payment_intent,charge=typeof intent==='object'?intent.latest_charge:null;
+ const intent=session.payment_intent,charge=intent&&typeof intent==='object'?intent.latest_charge:null;
  if(charge&&(charge.refunded||charge.amount_refunded>0)){
   await env.DB.batch([env.DB.prepare("UPDATE gift_cards SET state='revoked' WHERE id=?").bind(row.id),env.DB.prepare("UPDATE gift_card_purchases SET state='refunded' WHERE id=?").bind(row.id)]);return {state:'refunded'};
  }
