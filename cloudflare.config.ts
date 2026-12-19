@@ -38,6 +38,9 @@ export default defineConfig({
       DOWNLOAD_SIGNING_SECRET: bindings.secret(),
       CAL_WEBHOOK_SECRET: bindings.secret(),
       MAILERSEND_API_TOKEN: bindings.secret(),
+      GIFT_STRIPE_QA_SECRET_KEY: bindings.secret(),
+      GIFT_QA_DB: bindings.d1({id:'a594092e-4567-429e-aa51-a3b17e17b9da'}),
+      GIFT_QA_ENABLED: bindings.text('true'),
       ...(giftCards.stripeConfigured ? {
         GIFT_STRIPE_SECRET_KEY: bindings.secret(),
         GIFT_CARDS_ENABLED: bindings.text(giftCards.enabled?'true':'false'),

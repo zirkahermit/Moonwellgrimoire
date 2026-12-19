@@ -1,3 +1,4 @@
+import {runGiftQa} from './gift-qa.mjs';
 import {giftCardsReady,GIFT_TERMS,buyGiftCard,giftPurchaseStatus,giftCardBalance,redeemGiftCard,giftRedemptionAccess,giftRedemptionStatus,giftCardDownload,sweepGiftRedemptions} from './gift-cards.mjs';
 import {flushEmail,emailConfigured,queueEmail} from './transactional-email.mjs';
 import {recordMeasurement,expireMeasurement} from './measurement.mjs';
@@ -61,6 +62,7 @@ export function createWorker(dependencies = {}) {
       }
     },
     async scheduled(controller,env,ctx){
+      if(env.GIFT_QA_ENABLED==='true')ctx.waitUntil(runGiftQa(env,Math.floor(controller.scheduledTime/1000)));
       const stripe=new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2});
       ctx.waitUntil(expireDuePromotions(env,stripe,Math.floor(controller.scheduledTime/1000)));
       const now=Math.floor(controller.scheduledTime/1000);if(env.GIFT_STRIPE_SECRET_KEY)ctx.waitUntil(sweepGiftRedemptions(env,new Stripe(env.GIFT_STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2}),now));ctx.waitUntil((async()=>{
