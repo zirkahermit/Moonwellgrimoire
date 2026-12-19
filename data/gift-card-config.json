@@ -1,0 +1,7 @@
+{
+  "enabled": false,
+  "stripeConfigured": false,
+  "product": "moonwell_gift_card_eur_v1",
+  "sessionProduct": "moonwell_private_session_credit_v1",
+  "redemptionEnabled": false
+}
