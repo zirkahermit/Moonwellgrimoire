@@ -10,10 +10,11 @@ export async function runGiftQa(env,now){
  await db.prepare("INSERT INTO gift_qa_runs(id,stage) VALUES(?,'fixtures') ON CONFLICT DO NOTHING").bind(RUN).run();
  let row=await db.prepare('SELECT * FROM gift_qa_runs WHERE id=?').bind(RUN).first();
  if(row.stage==='complete'||row.stage==='failed')return;
- const save=async(stage,data)=>db.prepare('UPDATE gift_qa_runs SET stage=?,payload=?,last_error=NULL WHERE id=?').bind(stage,await sealDelivery(data,env),RUN).run();
+ const save=async(stage,data)=>db.prepare('UPDATE gift_qa_runs SET stage=?,payload=?,checkout_url=?,last_error=NULL WHERE id=?').bind(stage,await sealDelivery(data,env),data.checkoutUrl||null,RUN).run();
  const req=(path,body,cookie)=>new Request(env.PUBLIC_ORIGIN+path,{method:'POST',headers:{Origin:env.PUBLIC_ORIGIN,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)});
  try{
   let data=row.payload?await openDelivery(row.payload,env):{};
+  if(data.checkoutUrl&&row.checkout_url!==data.checkoutUrl)await db.prepare('UPDATE gift_qa_runs SET checkout_url=? WHERE id=?').bind(data.checkoutUrl,RUN).run();
   if(row.stage==='fixtures'){
    const session=await stripe.checkout.sessions.create({mode:'payment',integration_identifier:'moonwell_qa_fixtures_fthqunzm',line_items:[['Gift credit',3000,'txcd_10502000'],['QA Science',1997,null],['QA Candles',1997,null]].map(([name,amount,tax_code])=>({quantity:1,price_data:{currency:'eur',unit_amount:amount,tax_behavior:'inclusive',product_data:{name,...(tax_code?{tax_code}:{})}}})),success_url:env.PUBLIC_ORIGIN+'/gift-card/',cancel_url:env.PUBLIC_ORIGIN+'/gift-card/'},{idempotencyKey:RUN+'-fixtures'});
    if(session.livemode!==false)throw new Error('sandbox_only');
