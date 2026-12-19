@@ -204,7 +204,7 @@ async function prepareGiftInvoice(row,env,stripe,now){
  if(cashIntent)await stripe.invoices.attachPayment(invoiceId,{payment_intent:cashIntent},{idempotencyKey:key+'-cash-attach'});
  let recordId=row.payment_record_id;
  if(!recordId){
-  const record=await stripe.paymentRecords.reportPayment({amount_requested:{currency:'eur',value:row.credit_cents},initiated_at:row.created_at,customer_details:{customer:customerId},payment_method_details:{type:'custom',custom:{type:'moonwell_gift_card',display_name:'Moonwell Grimoire Gift Card'}},processor_details:{type:'custom',custom:{payment_reference:row.id}},outcome:'guaranteed',guaranteed:{guaranteed_at:row.created_at},metadata:{app:redemptionApp,redemption_id:row.id}},{idempotencyKey:key+'-credit'});
+  const record=await stripe.paymentRecords.reportPayment({amount_requested:{currency:'eur',value:row.credit_cents},initiated_at:row.created_at,customer_details:{customer:customerId},payment_method_details:{type:'custom',custom:{display_name:'Moonwell Grimoire Gift Card'}},processor_details:{type:'custom',custom:{payment_reference:row.id}},outcome:'guaranteed',guaranteed:{guaranteed_at:row.created_at},metadata:{app:redemptionApp,redemption_id:row.id}},{idempotencyKey:key+'-credit'});
   recordId=record.id;await env.DB.prepare('UPDATE gift_redemptions SET payment_record_id=COALESCE(payment_record_id,?) WHERE id=?').bind(recordId,row.id).run();
  }
  await stripe.invoices.attachPayment(invoiceId,{payment_record:recordId},{idempotencyKey:key+'-attach'});

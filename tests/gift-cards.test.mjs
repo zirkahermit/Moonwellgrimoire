@@ -96,6 +96,7 @@ test('full gift credit produces a fully paid invoice, exact balance and browser-
  const h=harness(t),f=await h.fund(5000),r=await h.redeem(f);assert.equal(r.data.state,'paid');assert.equal(r.data.credit,1997);
  assert.equal(h.DB.sql.prepare('SELECT balance_cents FROM gift_cards').get().balance_cents,3003);
  const invoice=[...h.invoices.values()][0];assert.equal(invoice.total,1997);assert.equal(invoice.amount_paid,1997);assert.equal(invoice.lines[0].price_data.unit_amount,1997);assert.equal(invoice.lines[0].discounts,undefined);
+ assert.deepEqual([...h.records.values()][0].payment_method_details,{type:'custom',custom:{display_name:'Moonwell Grimoire Gift Card'}});
  const retried=await h.redeem(f,{requestId:r.requestId});assert.equal(retried.data.state,'paid');assert.equal(h.records.size,1);assert.equal(h.invoices.size,1);
  const status=await giftRedemptionStatus(new Request(ORIGIN+'/api/gift-card/purchase?id='+r.data.id,{headers:{Cookie:f.cookie}}),h.env,h.stripe,NOW);const body=await status.json();assert.equal(body.books.length,1);assert.equal(body.gifts.length,3);
  const file=await giftCardDownload(new Request(ORIGIN+body.books[0].url,{headers:{Cookie:f.cookie}}),h.env,h.stripe,NOW);assert.equal(file.status,200);
