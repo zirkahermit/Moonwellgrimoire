@@ -1,6 +1,6 @@
 // Temporary, owner-directed Stripe sandbox verification. No public route.
 import Stripe from 'stripe';
-import {buyGiftCard,reconcileGiftPurchase,giftCardCode,redeemGiftCard,giftRedemptionStatus,GIFT_TERMS} from './gift-cards.mjs';
+import {buyGiftCard,reconcileGiftPurchase,giftCardCode,redeemGiftCard,giftRedemptionStatus,giftCardDownload,GIFT_TERMS} from './gift-cards.mjs';
 import {sealDelivery,openDelivery,flushEmail} from './transactional-email.mjs';
 const RUN='gift-credit-2026-12-19-v2';
 export async function runGiftQa(env,now){
@@ -9,7 +9,7 @@ export async function runGiftQa(env,now){
  const db=env.GIFT_QA_DB,stripe=new Stripe(env.GIFT_STRIPE_QA_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2});
  await db.prepare("INSERT INTO gift_qa_runs(id,stage) VALUES(?,'fixtures') ON CONFLICT DO NOTHING").bind(RUN).run();
  let row=await db.prepare('SELECT * FROM gift_qa_runs WHERE id=?').bind(RUN).first();
- if(row.stage==='complete'||row.stage==='failed')return;
+ if(['complete','failed','merchandise_refund_verified','refunds_verified'].includes(row.stage))return;
  const save=async(stage,data)=>db.prepare('UPDATE gift_qa_runs SET stage=?,payload=?,checkout_url=?,last_error=NULL WHERE id=?').bind(stage,await sealDelivery(data,env),data.checkoutUrl||null,RUN).run();
  const req=(path,body,cookie)=>new Request(env.PUBLIC_ORIGIN+path,{method:'POST',headers:{Origin:env.PUBLIC_ORIGIN,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)});
  try{
@@ -32,6 +32,13 @@ export async function runGiftQa(env,now){
   }
   const purchase=await db.prepare('SELECT * FROM gift_card_purchases WHERE id=?').bind(data.cardId).first();
   const funded=await reconcileGiftPurchase(purchase,testEnv,stripe,now);
+  const status=id=>giftRedemptionStatus(new Request(env.PUBLIC_ORIGIN+'/api/gift-card/purchase?id='+id,{headers:{Cookie:data.cookie}}),testEnv,stripe,now);
+  if(row.stage==='check_funding_refund'){
+   if(funded.state!=='refunded')return;
+   const card=await db.prepare('SELECT state FROM gift_cards WHERE id=?').bind(data.cardId).first();
+   if(card.state!=='revoked')throw new Error('funding_refund_not_revoked');
+   await save('refunds_verified',data);return;
+  }
   if(funded.state!=='paid')return;
   await flushEmail(testEnv,now);
   const code=await giftCardCode(data.cardId,testEnv);
@@ -41,15 +48,35 @@ export async function runGiftQa(env,now){
    const full=await response.json();if(full.state!=='paid')throw new Error('full_credit_not_paid');data.fullId=full.id;await save('full_paid',data);await flushEmail(testEnv,now);return;
   }
   if(row.stage==='full_paid'){
-   const response=await redeemGiftCard(req('/api/gift-card/redeem',{...details,books:['science','candles'],requestId:'f9c9dd6e-1242-4df7-a580-27fb9ec5924a'},data.cookie),testEnv,stripe,now);
-   const partial=await response.json();data.partialId=partial.id;data.checkoutUrl=partial.url;await save('waiting_cash',data);return;
+   const response=await redeemGiftCard(req('/api/gift-card/redeem',{...details,books:['science','candles'],requestId:data.expiryVerified?'80f7992e-7467-42aa-8d5a-942ab729c844':'f9c9dd6e-1242-4df7-a580-27fb9ec5924a'},data.cookie),testEnv,stripe,now);
+   const partial=await response.json();data.partialId=partial.id;data.checkoutUrl=partial.url;await save(data.expiryVerified?'waiting_cash':'expire_cash',data);return;
+  }
+  if(row.stage==='expire_cash'){
+   const redemption=await db.prepare('SELECT stripe_session_id FROM gift_redemptions WHERE id=?').bind(data.partialId).first();
+   const session=await stripe.checkout.sessions.retrieve(redemption.stripe_session_id);
+   if(session.livemode!==false||session.payment_status==='paid')throw new Error('unsafe_expiry_test');
+   if(session.status==='open')await stripe.checkout.sessions.expire(session.id);
+   if((await (await status(data.partialId)).json()).state!=='cancelled')throw new Error('expiry_not_cancelled');
+   const card=await db.prepare('SELECT balance_cents,held_cents FROM gift_cards WHERE id=?').bind(data.cardId).first();
+   if(card.balance_cents!==3003||card.held_cents!==0)throw new Error('expiry_did_not_release_hold');
+   data.expiryVerified=true;await save('full_paid',data);return;
   }
   if(row.stage==='waiting_cash'){
-   const response=await giftRedemptionStatus(new Request(env.PUBLIC_ORIGIN+'/api/gift-card/purchase?id='+data.partialId,{headers:{Cookie:data.cookie}}),testEnv,stripe,now);
+   const response=await status(data.partialId);
    const partial=await response.json();if(partial.state!=='paid')return;
+   const file=await giftCardDownload(new Request(env.PUBLIC_ORIGIN+partial.books[0].url,{headers:{Cookie:data.cookie}}),testEnv,stripe,now);
+   if(file.status!==200||file.headers.get('Content-Type')!=='application/pdf')throw new Error('private_pdf_unavailable');
+   await file.body?.cancel();data.privateDownloadVerified=true;
    const card=await db.prepare('SELECT balance_cents,held_cents FROM gift_cards WHERE id=?').bind(data.cardId).first();
    if(card.balance_cents!==0||card.held_cents!==0)throw new Error('incorrect_final_balance');
    await save('complete',data);await flushEmail(testEnv,now);
+  }
+  if(row.stage==='check_merchandise_refund'){
+   if((await (await status(data.fullId)).json()).state!=='refunded')return;
+   await status(data.fullId);
+   const card=await db.prepare('SELECT balance_cents,held_cents FROM gift_cards WHERE id=?').bind(data.cardId).first();
+   if(card.balance_cents!==1997||card.held_cents!==0)throw new Error('merchandise_refund_balance');
+   await save('merchandise_refund_verified',data);
   }
  }catch(error){await db.prepare('UPDATE gift_qa_runs SET last_error=? WHERE id=?').bind(String(error.code||error.type||error.message||'qa_failed').replace(/[^a-zA-Z0-9_ -]/g,'').slice(0,80),RUN).run();}
 }
