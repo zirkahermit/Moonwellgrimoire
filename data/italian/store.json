@@ -1,0 +1,32 @@
+{
+  "enabled": false,
+  "catalog": {
+    "science": {
+      "title": "La scienza della magia",
+      "price": "price_1UopypHBw54Tun9Hd1hrbhI1",
+      "product": "zirka_hermit_pdf_science"
+    },
+    "candles": {
+      "title": "L’arte delle candele della strega",
+      "price": "price_1UopyrHBw54Tun9HPSqWTbaw",
+      "product": "zirka_hermit_pdf_candles"
+    },
+    "kitchen": {
+      "title": "La cucina pagana delle streghe",
+      "price": "price_1UopytHBw54Tun9HIoG92tIG",
+      "product": "zirka_hermit_pdf_kitchen"
+    },
+    "beauty": {
+      "title": "La bellezza naturale delle streghe",
+      "price": "price_1UopyvHBw54Tun9HPauhQVrb",
+      "product": "zirka_hermit_pdf_beauty"
+    },
+    "seven": {
+      "title": "I sette giorni della magia",
+      "price": "price_1UopyxHBw54Tun9HEeJccTJu",
+      "product": "zirka_hermit_pdf_seven"
+    }
+  },
+  "giftProduct": "zirka_gift_card_eur_v1",
+  "sessionProduct": "zirka_private_session_credit_v1"
+}

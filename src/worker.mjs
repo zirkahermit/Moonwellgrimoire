@@ -1,4 +1,5 @@
 import {runGiftQa} from './gift-qa.mjs';
+import {italianHost,italianFetch,italianWebhook,italianMaintenance} from './italian/storefront.mjs';
 import {giftCardsReady,GIFT_TERMS,buyGiftCard,giftPurchaseStatus,giftCardBalance,redeemGiftCard,giftRedemptionAccess,giftRedemptionStatus,giftCardDownload,sweepGiftRedemptions} from './gift-cards.mjs';
 import {flushEmail,emailConfigured,queueEmail} from './transactional-email.mjs';
 import {recordMeasurement,expireMeasurement} from './measurement.mjs';
@@ -12,6 +13,7 @@ export function createWorker(dependencies = {}) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
+      if(italianHost(url.hostname))return italianFetch(request,env,dependencies);
       const now = Math.floor((dependencies.now?.() ?? Date.now()) / 1000);
       try {
         const admin=url.pathname==='/admin'||url.pathname.startsWith('/admin/')||url.pathname.startsWith('/api/admin/');
@@ -47,7 +49,11 @@ export function createWorker(dependencies = {}) {
         if(url.pathname==='/api/my-gifts'&&request.method==='GET')return await customerGifts(request,env,stripe,now);
         if (url.pathname === '/api/checkout' && request.method === 'POST') return await beginCheckout(request, env, stripe, now);
         if (url.pathname === '/api/order-access' && request.method === 'POST') return await exchangeOrderAccess(request, env, stripe, now);
-        if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') return await webhook(request, env, stripe, now, Stripe.createSubtleCryptoProvider(),giftStripe);
+        if (url.pathname === '/api/stripe/webhook' && request.method === 'POST') {
+          const response=await webhook(request.clone(), env, stripe, now, Stripe.createSubtleCryptoProvider(),giftStripe);
+          if(response.ok)await italianWebhook(request,env,stripe,giftStripe,now,Stripe.createSubtleCryptoProvider());
+          return response;
+        }
         if (url.pathname === '/api/orders' && request.method === 'GET') return await orderStatus(request, env, stripe, now);
         if(url.pathname==='/api/cal/webhook'&&request.method==='POST')return await calGiftWebhook(request,env,stripe,now);
         if(url.pathname==='/api/session-gifts'&&request.method==='POST')return await sessionGiftAccess(request,env,stripe,now);
@@ -62,6 +68,7 @@ export function createWorker(dependencies = {}) {
       }
     },
     async scheduled(controller,env,ctx){
+      ctx.waitUntil(italianMaintenance(env,Math.floor(controller.scheduledTime/1000)).catch(()=>{console.error(JSON.stringify({event:'italian_maintenance_failed'}));}));
       if(env.GIFT_QA_ENABLED==='true')ctx.waitUntil(runGiftQa(env,Math.floor(controller.scheduledTime/1000)));
       const stripe=new Stripe(env.STRIPE_SECRET_KEY,{httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2});
       ctx.waitUntil(expireDuePromotions(env,stripe,Math.floor(controller.scheduledTime/1000)));

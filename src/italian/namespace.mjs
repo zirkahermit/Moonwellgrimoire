@@ -1,0 +1,4 @@
+const names=["admin_audit", "gift_card_purchases", "gift_cards", "gift_redemption_access", "gift_redemption_hold", "gift_redemption_hold_check", "gift_redemption_release", "gift_redemption_restore", "gift_redemption_spend", "gift_redemption_transition", "gift_redemptions", "gift_redemptions_due", "live_promotions", "order_access", "orders", "orders_payment_intent", "orders_promotion", "session_gift_access", "session_gifts", "session_gifts_payment", "shop_measurement_daily", "stripe_events", "transactional_email", "transactional_email_due", "welcome_gift_access", "welcome_gift_awards", "welcome_gift_browser"];
+const pattern=new RegExp("\\b("+names.sort((a,b)=>b.length-a.length).join("|")+")\\b","g");
+export const italianSql=sql=>sql.replace(pattern,name=>"zh_"+name);
+export function italianDatabase(db){return {prepare(sql){return db.prepare(italianSql(sql));},batch(statements){return db.batch(statements);}};}

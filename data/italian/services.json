@@ -1,0 +1,12 @@
+[
+  {
+    "id": "consulto",
+    "title": "Consulto individuale online",
+    "minutes": 60
+  },
+  {
+    "id": "lezione",
+    "title": "Lezione privata di magia e stregoneria",
+    "minutes": 90
+  }
+]
