@@ -28,5 +28,9 @@
     }
   },
   "giftProduct": "zirka_gift_card_eur_v1",
-  "sessionProduct": "zirka_private_session_credit_v1"
+  "sessionProduct": "zirka_private_session_credit_v1",
+  "bundleCoupons": {
+    "three": "zirka_it_bundle_3_eur_1997_v1",
+    "five": "zirka_it_bundle_5_eur_1997_v1"
+  }
 }

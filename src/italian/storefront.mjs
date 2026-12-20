@@ -8,6 +8,7 @@ import {flushEmail} from './transactional-email.mjs';
 
 export function italianEnvironment(env){
  return {...env,DB:italianDatabase(env.DB),PUBLIC_ORIGIN:'https://zirkahermit.com',STRIPE_CATALOG:STORE.catalog,
+  STRIPE_BUNDLE_3_COUPON:STORE.bundleCoupons.three,STRIPE_BUNDLE_5_COUPON:STORE.bundleCoupons.five,
   CHECKOUT_ENABLED:STORE.enabled?'true':'false',COMMERCE_PORTAL_ENABLED:'false',
   GIFT_CARDS_ENABLED:STORE.enabled?'true':'false',GIFT_REDEMPTION_ENABLED:STORE.enabled?'true':'false',
   GIFT_CARD_PRODUCT:STORE.giftProduct,GIFT_SESSION_PRODUCT:STORE.sessionProduct,GIFT_BOOK_TERMS_VERSION:'2026-12-20.1'};
