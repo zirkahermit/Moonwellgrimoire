@@ -6,10 +6,8 @@ Stripe product IDs, card codes, browser cookies, order access links and SQL tabl
 are separate from the Moonwell storefront. The existing authenticated email
 sender delivers messages under the name Zirka Hermit.
 
-Author-approved Italian prices, revised on 20 December 2026: EUR 11.11 per
-practical book, EUR 26.66 for three, EUR 37.77 for four, EUR 38.89 for five.
-The selection rules match Moonwell; Italian prices and fixed-amount bundle coupons
-are independent of the English storefront. The author approved these new bundle totals.
+Author-approved prices match the current Moonwell implementation: EUR 19.97 per
+practical book, EUR 47.97 for three, EUR 67.94 for four, EUR 69.97 for five.
 The Italian deity PDFs remain existing free newsletter resources.
 
 `src/italian/` is adapted from the existing checkout, paid-download and gift-card

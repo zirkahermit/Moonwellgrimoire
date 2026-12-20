@@ -1,6 +1,6 @@
-export const SINGLE_CENTS = 1111;
-export const THREE_CENTS = 2666;
-export const FIVE_CENTS = 3889;
+export const SINGLE_CENTS = 1997;
+export const THREE_CENTS = 4797;
+export const FIVE_CENTS = 6997;
 export const PRACTICAL_IDS = Object.freeze(['science', 'candles', 'kitchen', 'beauty', 'seven']);
 export const DEITY_IDS = Object.freeze([]);
 export const DEITY_SINGLE_CENTS = 1111;
