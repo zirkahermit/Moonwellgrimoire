@@ -39,6 +39,17 @@ export async function italianFetch(request,base,dependencies={}){
 // events belonging to the other store's app IDs. No browser request can select a DB.
 export async function italianWebhook(request,base,stripe,giftStripe,now,provider){
  if(!STORE.enabled)return json({received:true});
+ const raw=await request.clone().text();let event;
+ try{event=await stripe.webhooks.constructEventAsync(raw,request.headers.get('Stripe-Signature'),base.STRIPE_WEBHOOK_SECRET,300,provider);}
+ catch{throw new HttpError(400,'invalid_webhook_signature');}
+ if(event.livemode!==(base.STRIPE_LIVEMODE==='true'))throw new HttpError(400,'wrong_payment_mode');
+ const object=event.data?.object;let app=object?.metadata?.app;
+ if(event.type==='charge.refunded'){
+  const intentId=typeof object?.payment_intent==='string'?object.payment_intent:object?.payment_intent?.id;
+  if(!intentId)return json({received:true});
+  const intent=await (giftStripe||stripe).paymentIntents.retrieve(intentId);app=intent.metadata?.app;
+ }
+ if(!['zirka_grimoire','zirka_gift_card','zirka_gift_redemption'].includes(app))return json({received:true});
  return webhook(request,italianEnvironment(base),stripe,now,provider,giftStripe);
 }
 export async function importItalianBooks(env){

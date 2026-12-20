@@ -7,6 +7,7 @@ import {quoteBooks,shopConfig,beginCheckout,orderStatus,downloadBook,webhook} fr
 import {giftCardCode as italianCode} from '../src/italian/gift-cards.mjs';
 import {giftCardCode as englishCode} from '../src/gift-cards.mjs';
 import {setup} from './helpers/italian-shop.mjs';
+import {createWorker} from '../src/worker.mjs';
 
 test('Italian schema and queries coexist with English records without sharing tables',async()=>{
  const sql=new DatabaseSync(':memory:');
@@ -55,4 +56,19 @@ test('confirmed Italian book payment uses Italian metadata, receipt route and pr
  const status=await orderStatus(new Request(h.env.PUBLIC_ORIGIN+'/api/orders?session_id='+session.id,{headers:{Cookie:cookie}}),h.env,h.stripe,now);const order=await status.json();assert.equal(order.state,'paid');assert.equal(order.gifts.length,0);
  assert.match(order.accessUrl,/zirkahermit.com\/accesso#/);
  const file=await downloadBook(new Request(h.env.PUBLIC_ORIGIN+order.books[0].url,{headers:{Cookie:cookie}}),h.env,h.stripe,now);assert.equal(file.status,200);assert.equal(requestedKey,'zirka-it/books/science.pdf');
+});
+test('the shared signed webhook fulfils an Italian order in its own tables and ignores English ownership',async t=>{
+ const h=setup();t.after(()=>h.DB.sql.close());h.DB.sql.exec(readFileSync(new URL('../migrations/0009_italian_commerce.sql',import.meta.url),'utf8'));
+ const base={...h.env};h.env.DB=italianDatabase(h.DB);const now=Math.floor(Date.now()/1000);
+ const config=await shopConfig(new Request(h.env.PUBLIC_ORIGIN+'/api/shop-config'),h.env,now);const cookie=config.headers.get('set-cookie').split(';')[0];
+ await beginCheckout(new Request(h.env.PUBLIC_ORIGIN+'/api/checkout',{method:'POST',headers:{Origin:h.env.PUBLIC_ORIGIN,Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify({books:['hecate'],requestId:crypto.randomUUID(),digitalConsent:true,termsVersion:'2026-12-20.1'})}),h.env,h.stripe,now);
+ const session=[...h.sessions.values()][0];h.pay(session);
+ const payload=JSON.stringify({id:'evt_italian_isolated_payment',livemode:false,type:'checkout.session.completed',data:{object:session}});
+ const signature=h.stripe.webhooks.generateTestHeaderString({payload,secret:base.STRIPE_WEBHOOK_SECRET});
+ const worker=createWorker({stripe:h.stripe,giftStripe:h.stripe,now:()=>now*1000});
+ for(let i=0;i<2;i++){
+  const r=await worker.fetch(new Request('https://moonwellgrimoire.com/api/stripe/webhook',{method:'POST',headers:{'Stripe-Signature':signature},body:payload}),base);assert.equal(r.status,200);
+ }
+ assert.equal(h.DB.sql.prepare('SELECT state FROM zh_orders').get().state,'paid');
+ assert.equal(h.DB.sql.prepare('SELECT COUNT(*) AS n FROM orders').get().n,0);
 });
