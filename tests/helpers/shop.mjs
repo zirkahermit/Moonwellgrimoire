@@ -137,6 +137,6 @@ export function setup() {
     const signature = real.webhooks.generateTestHeaderString({payload, secret: env.STRIPE_WEBHOOK_SECRET});
     return worker.fetch(new Request(`${ORIGIN}/api/stripe/webhook`, {method: 'POST', headers: {'Stripe-Signature': signature}, body: payload}), env);
   }
-  return {env, DB, sessions, sessionIntents, stripe, createCalls, call, newBuyer, checkout, pay, event, advance(seconds) { clock += seconds * 1000; }};
+  return {env, DB, sessions, sessionIntents, stripe, createCalls, call, newBuyer, checkout, pay, event, now(){return Math.floor(clock/1000);}, advance(seconds) { clock += seconds * 1000; }};
 }
 

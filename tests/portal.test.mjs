@@ -10,7 +10,7 @@ const origin='https://moonwellgrimoire.com';
 function portal(h){
  h.env.COMMERCE_PORTAL_ENABLED='true';
  h.env.STRIPE_LIVE_COUPONS=Object.fromEntries([10,30,50].map(p=>[p,Object.fromEntries([1,2,3,4,5].map(n=>[n,`moonwell_live_${p}_${n}_eur_v1`]))]));
- return Math.floor(Date.now()/1000);
+ return h.now();
 }
 function command(data,site=origin){return new Request(origin+'/api/admin/promotions',{method:'POST',headers:{Origin:site,'Content-Type':'application/json'},body:JSON.stringify(data)});}
 async function start(h,now,percent=50,minutes=60){return (await promotionAdmin(command({action:'start',name:'Test live',percent,minutes}),h.env,h.stripe,now)).json();}
