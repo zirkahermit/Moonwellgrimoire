@@ -25,6 +25,56 @@
       "title": "I sette giorni della magia",
       "price": "price_1UopyxHBw54Tun9HEeJccTJu",
       "product": "zirka_hermit_pdf_seven"
+    },
+    "hecate": {
+      "title": "Tornare agli dèi · Ecate",
+      "price": "price_1UostwHBw54Tun9HP5n8IejE",
+      "product": "zirka_hermit_pdf_hecate"
+    },
+    "selene": {
+      "title": "Tornare agli dèi · Selene e Luna",
+      "price": "price_1UostxHBw54Tun9HSjzbILLr",
+      "product": "zirka_hermit_pdf_selene"
+    },
+    "ares": {
+      "title": "Tornare agli dèi · Ares e Marte",
+      "price": "price_1UostyHBw54Tun9HHgAEj4sq",
+      "product": "zirka_hermit_pdf_ares"
+    },
+    "hermes": {
+      "title": "Tornare agli dèi · Ermes e Mercurio",
+      "price": "price_1Uosu0HBw54Tun9HnI3TeLXM",
+      "product": "zirka_hermit_pdf_hermes"
+    },
+    "zeus": {
+      "title": "Tornare agli dèi · Zeus e Giove",
+      "price": "price_1Uosu2HBw54Tun9HOHb7Q1tf",
+      "product": "zirka_hermit_pdf_zeus"
+    },
+    "aphrodite": {
+      "title": "Tornare agli dèi · Afrodite e Venere",
+      "price": "price_1Uosu4HBw54Tun9HcASgx141",
+      "product": "zirka_hermit_pdf_aphrodite"
+    },
+    "cronus": {
+      "title": "Tornare agli dèi · Crono e Saturno",
+      "price": "price_1Uosu7HBw54Tun9HessJRbP8",
+      "product": "zirka_hermit_pdf_cronus"
+    },
+    "helios": {
+      "title": "Tornare agli dèi · Elio e Sol",
+      "price": "price_1Uosu9HBw54Tun9HIogViykR",
+      "product": "zirka_hermit_pdf_helios"
+    },
+    "athena": {
+      "title": "Tornare agli dèi · Atena e Minerva",
+      "price": "price_1UosuCHBw54Tun9HL12rPQ6Q",
+      "product": "zirka_hermit_pdf_athena"
+    },
+    "artemis": {
+      "title": "Tornare agli dèi · Artemide e Diana",
+      "price": "price_1UosuEHBw54Tun9HmBwOaqNN",
+      "product": "zirka_hermit_pdf_artemis"
     }
   },
   "giftProduct": "zirka_gift_card_eur_v1",
@@ -32,5 +82,16 @@
   "bundleCoupons": {
     "three": "zirka_it_bundle_3_eur_1997_v1",
     "five": "zirka_it_bundle_5_eur_1997_v1"
+  },
+  "collectionCoupons": {
+    "667": "zirka_deities_saving_667_eur_v1",
+    "1334": "zirka_deities_saving_1334_eur_v1",
+    "1861": "zirka_deities_saving_1861_eur_v1",
+    "2001": "zirka_deities_saving_2001_eur_v1",
+    "2528": "zirka_deities_saving_2528_eur_v1",
+    "3195": "zirka_deities_saving_3195_eur_v1",
+    "3655": "zirka_deities_saving_3655_eur_v1",
+    "4322": "zirka_deities_saving_4322_eur_v1",
+    "4989": "zirka_deities_saving_4989_eur_v1"
   }
 }

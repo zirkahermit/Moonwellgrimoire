@@ -6,7 +6,7 @@ import GIFTS from '../../data/italian/gifts.json' with {type: 'json'};
 import {giftCustomerKey,reserveWelcomeGift,welcomeAccess,giftEvent,sessionGiftPayment,paymentTime} from './gift-ledger.mjs';
 
 export const APP_ID = 'zirka_grimoire';
-export const CATALOG_VERSION = '2026-12-12';
+export const CATALOG_VERSION = '2026-12-20.3';
 export const DOWNLOAD_LIFETIME = 15 * 60;
 export const TERMS_VERSION = '2026-12-20.1';
 const INTEGRATION_IDENTIFIER = 'zirka_grimoire_qmjnzvtr';

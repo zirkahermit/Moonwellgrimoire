@@ -8,7 +8,7 @@ import {flushEmail} from './transactional-email.mjs';
 
 export function italianEnvironment(env){
  return {...env,DB:italianDatabase(env.DB),PUBLIC_ORIGIN:'https://zirkahermit.com',STRIPE_CATALOG:STORE.catalog,
-  STRIPE_BUNDLE_3_COUPON:STORE.bundleCoupons.three,STRIPE_BUNDLE_5_COUPON:STORE.bundleCoupons.five,
+  STRIPE_BUNDLE_3_COUPON:STORE.bundleCoupons.three,STRIPE_BUNDLE_5_COUPON:STORE.bundleCoupons.five,STRIPE_COLLECTION_COUPONS:STORE.collectionCoupons,
   CHECKOUT_ENABLED:STORE.enabled?'true':'false',COMMERCE_PORTAL_ENABLED:'false',
   GIFT_CARDS_ENABLED:STORE.enabled?'true':'false',GIFT_REDEMPTION_ENABLED:STORE.enabled?'true':'false',
   GIFT_CARD_PRODUCT:STORE.giftProduct,GIFT_SESSION_PRODUCT:STORE.sessionProduct,GIFT_BOOK_TERMS_VERSION:'2026-12-20.1'};
@@ -56,7 +56,7 @@ export async function importItalianBooks(env){
  return {imported:null};
 }
 export async function italianMaintenance(base,now){
- await importItalianBooks(base);
+ for(let attempt=0;attempt<10;attempt++){const result=await importItalianBooks(base);if(!result.imported)break;}
  const env=italianEnvironment(base);
  if(STORE.enabled)await sweepGiftRedemptions(env,stripeClient(env.GIFT_STRIPE_SECRET_KEY),now);
  await flushEmail(env,now);

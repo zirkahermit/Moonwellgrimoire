@@ -47,7 +47,7 @@ export function setup() {
     STRIPE_CATALOG: Object.fromEntries(BOOK_IDS.map(id => [id, {price: `price_${id}`, title: id}])),
     STRIPE_BUNDLE_3_COUPON: 'coupon_three',
     STRIPE_BUNDLE_5_COUPON: 'coupon_five',
-    STRIPE_COLLECTION_COUPONS: Object.fromEntries([667,1334,2001,1861,2528,3195,3655,4322,4989].map(n=>[n,`moonwell_deities_saving_${n}_eur_v1`])),
+    STRIPE_COLLECTION_COUPONS: Object.fromEntries([667,1334,2001,1861,2528,3195,3655,4322,4989].map(n=>[n,`zirka_deities_saving_${n}_eur_v1`])),
     STRIPE_LIVEMODE: 'false',
     STRIPE_AUTOMATIC_TAX: 'false',
     STRIPE_INVOICE_TAX_IDS: ['txi_localmerchant'],
@@ -80,7 +80,7 @@ export function setup() {
         const live=coupon?.match(/^moonwell_live_(10|30|50)_([1-5])_eur_v1$/);
         if(live)assert.equal(Number(live[2]),count);
         const subtotal=params.line_items.reduce((sum,item)=>sum+singlePrice(item.price.slice(6))*item.quantity,0);
-        const collection=coupon?.match(/^moonwell_deities_saving_(\d+)_eur_v1$/);
+        const collection=coupon?.match(/^zirka_deities_saving_(\d+)_eur_v1$/);
         const discount=live?subtotal-Math.round(subtotal*(100-Number(live[1]))/100):collection?Number(collection[1]):coupon==='coupon_five'?2988:coupon?1194:0;
         const session = {
           id, mode: 'payment', status: 'open', payment_status: 'unpaid', livemode: false, currency: 'eur',

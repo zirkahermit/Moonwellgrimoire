@@ -22,10 +22,27 @@ test('Italian schema and queries coexist with English records without sharing ta
 test('the Italian catalogue accepts exactly its five books at the matching Moonwell totals',()=>{
  const ids=['science','candles','kitchen','beauty','seven'];
  for(let mask=1;mask<32;mask++){const selection=ids.filter((_,i)=>mask&(1<<i)),count=selection.length;assert.equal(quoteBooks(selection).total,count===5?6997:count>=3?4797+(count-3)*1997:count*1997);}
- assert.throws(()=>quoteBooks(['hecate']),/invalid_book_selection/);
+ assert.throws(()=>quoteBooks(['unknown']),/invalid_book_selection/);
+ assert.equal(quoteBooks(['hecate']).total,1111);
+ assert.equal(quoteBooks(['hecate','selene','ares']).total,2666);
+ assert.equal(quoteBooks(['science','candles','kitchen','hecate','selene','ares']).total,7463);
 });
 test('Italian and English gift-card codes have separate identities even for the same record ID',async()=>{
  const env={DOWNLOAD_SIGNING_SECRET:'local-shared-secret-for-identity-test-123456789'};const id=crypto.randomUUID();assert.notEqual(await italianCode(id,env),await englishCode(id,env));
+});
+test('Italian deity and mixed orders use the correct coupons and deliver all fifteen paid files',async t=>{
+ const h=setup();t.after(()=>h.DB.sql.close());const now=Math.floor(Date.now()/1000);
+ const config=await shopConfig(new Request(h.env.PUBLIC_ORIGIN+'/api/shop-config'),h.env,now);const cookie=config.headers.get('set-cookie').split(';')[0];
+ const all=['science','candles','kitchen','beauty','seven','hecate','selene','ares','hermes','zeus','aphrodite','cronus','helios','athena','artemis'];
+ for(const [books,total,saving] of [[['hecate','selene','ares'],2666,667],[['science','candles','kitchen','hecate','selene','ares'],7463,1861],[all,16106,4989]]){
+  const response=await beginCheckout(new Request(h.env.PUBLIC_ORIGIN+'/api/checkout',{method:'POST',headers:{Origin:h.env.PUBLIC_ORIGIN,Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify({books,requestId:crypto.randomUUID(),digitalConsent:true,termsVersion:'2026-12-20.1'})}),h.env,h.stripe,now);
+  assert.equal(response.status,200);const session=[...h.sessions.values()].at(-1);assert.equal(session.amount_total,total);
+  assert.equal(h.createCalls.at(-1).params.discounts[0].coupon,`zirka_deities_saving_${saving}_eur_v1`);
+  h.pay(session);const status=await orderStatus(new Request(h.env.PUBLIC_ORIGIN+'/api/orders?session_id='+session.id,{headers:{Cookie:cookie}}),h.env,h.stripe,now);const order=await status.json();
+  assert.equal(order.state,'paid');assert.equal(order.books.length,books.length);
+  const ebook=order.books.find(book=>book.id==='hecate')||order.books.find(book=>book.url.includes('/hecate?'));
+  assert.ok(ebook);const file=await downloadBook(new Request(h.env.PUBLIC_ORIGIN+ebook.url,{headers:{Cookie:cookie}}),h.env,h.stripe,now);assert.equal(file.status,200);assert.match(await file.text(),/zirka-it\/books\/hecate.pdf/);
+ }
 });
 test('confirmed Italian book payment uses Italian metadata, receipt route and private Italian PDF',async t=>{
  const h=setup();t.after(()=>h.DB.sql.close());const now=Math.floor(Date.now()/1000);let requestedKey;
