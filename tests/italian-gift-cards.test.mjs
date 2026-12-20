@@ -14,7 +14,7 @@ function harness(t){
   const session={id,metadata:params.metadata,client_reference_id:params.client_reference_id,mode:'payment',currency:'eur',livemode:false,amount_total:amount,status:'open',payment_status:'unpaid',url:'https://checkout.stripe.com/c/pay/'+id,customer_details:{email:customers.get(params.customer)?.email||'purchaser@example.invalid'},invoice_creation:params.invoice_creation,line_items:{has_more:false,data:[{quantity:1,price:{...line.price_data}}]},payment_intent:{id:'pi_gift'+n,status:'requires_payment_method',amount_received:0,metadata:params.metadata,latest_charge:null}};
   h.sessions.set(id,session);return session;
  });
- h.stripe.prices={retrieve:async id=>({id,currency:'eur',active:true,tax_behavior:'inclusive',unit_amount:id==='price_hecate'?1111:1997,product:'prod_'+id.slice(6)})};
+ h.stripe.prices={retrieve:async id=>({id,currency:'eur',active:true,tax_behavior:'inclusive',unit_amount:id==='price_hecate'?1111:1111,product:'prod_'+id.slice(6)})};
  h.stripe.customers={create:async(data,opts)=>once(opts.idempotencyKey,()=>{const result={id:'cus_gift'+(++n),...data};customers.set(result.id,result);return result;})};
  h.stripe.invoices={
   create:async(data,opts)=>once(opts.idempotencyKey,()=>{const i={id:'in_gift'+(++n),...data,currency:'eur',livemode:false,status:'draft',total:0,amount_paid:0,amount_remaining:0,customer_email:customers.get(data.customer).email,hosted_invoice_url:'https://invoice.stripe.com/i/example',invoice_pdf:'https://invoice.stripe.com/i/example.pdf',post_payment_credit_notes_amount:0,lines:[]};invoices.set(i.id,i);return i;}),
@@ -81,7 +81,7 @@ test('automatic tax requires inclusive catalogue prices while tax-disabled invoi
  await assert.rejects(h.redeem(f),/catalogue_unavailable/);
  h.env.STRIPE_AUTOMATIC_TAX='false';
  const r=await h.redeem(f);assert.equal(r.data.state,'paid');
- const invoice=[...h.invoices.values()][0];assert.equal(invoice.total,1997);assert.equal(invoice.lines[0].price_data.tax_behavior,'inclusive');
+ const invoice=[...h.invoices.values()][0];assert.equal(invoice.total,1111);assert.equal(invoice.lines[0].price_data.tax_behavior,'inclusive');
 });
 test('atomic ledger prevents double-spending and restores only cancelled or fully refunded credit',async t=>{
  const h=harness(t),f=await h.fund(3000);
@@ -93,9 +93,9 @@ test('atomic ledger prevents double-spending and restores only cancelled or full
  const again=await reserve(2000);await setRedemptionState(h.env,again.id,'cancelled',NOW);assert.equal(h.DB.sql.prepare('SELECT held_cents FROM gift_cards').get().held_cents,0);
 });
 test('full gift credit produces a fully paid invoice, exact balance and browser-bound downloads',async t=>{
- const h=harness(t),f=await h.fund(5000),r=await h.redeem(f);assert.equal(r.data.state,'paid');assert.equal(r.data.credit,1997);
- assert.equal(h.DB.sql.prepare('SELECT balance_cents FROM gift_cards').get().balance_cents,3003);
- const invoice=[...h.invoices.values()][0];assert.equal(invoice.total,1997);assert.equal(invoice.amount_paid,1997);assert.equal(invoice.lines[0].price_data.unit_amount,1997);assert.equal(invoice.lines[0].discounts,undefined);
+ const h=harness(t),f=await h.fund(5000),r=await h.redeem(f);assert.equal(r.data.state,'paid');assert.equal(r.data.credit,1111);
+ assert.equal(h.DB.sql.prepare('SELECT balance_cents FROM gift_cards').get().balance_cents,3889);
+ const invoice=[...h.invoices.values()][0];assert.equal(invoice.total,1111);assert.equal(invoice.amount_paid,1111);assert.equal(invoice.lines[0].price_data.unit_amount,1111);assert.equal(invoice.lines[0].discounts,undefined);
  assert.deepEqual([...h.records.values()][0].payment_method_details,{type:'custom',custom:{display_name:'Zirka Hermit Gift Card'}});
  const retried=await h.redeem(f,{requestId:r.requestId});assert.equal(retried.data.state,'paid');assert.equal(h.records.size,1);assert.equal(h.invoices.size,1);
  const status=await giftRedemptionStatus(new Request(ORIGIN+'/api/gift-card/purchase?id='+r.data.id,{headers:{Cookie:f.cookie}}),h.env,h.stripe,NOW);const body=await status.json();assert.equal(body.books.length,1);assert.equal(body.gifts.length,0);
@@ -106,11 +106,11 @@ test('full gift credit produces a fully paid invoice, exact balance and browser-
 test('partial gift credit reserves the balance until the separate Stripe payment succeeds',async t=>{
  const h=harness(t),f=await h.fund(3000);const first=await h.redeem(f);assert.equal(first.data.state,'paid');
  const partial=await h.redeem(f,{books:['science','candles']});assert.equal(partial.data.state,'pending');assert.match(partial.data.url,/checkout.stripe.com/);assert.equal(h.invoices.size,1);
- let card=h.DB.sql.prepare('SELECT * FROM gift_cards').get();assert.equal(card.balance_cents,1003);assert.equal(card.held_cents,1003);
- const cash=[...h.sessions.values()].find(s=>s.metadata.app==='zirka_gift_redemption');assert.equal(cash.amount_total,2991);
+ let card=h.DB.sql.prepare('SELECT * FROM gift_cards').get();assert.equal(card.balance_cents,1889);assert.equal(card.held_cents,1889);
+ const cash=[...h.sessions.values()].find(s=>s.metadata.app==='zirka_gift_redemption');assert.equal(cash.amount_total,333);
  h.pay(cash);const paid=await h.redeem(f,{books:['science','candles'],requestId:partial.requestId});assert.equal(paid.data.state,'paid');
  card=h.DB.sql.prepare('SELECT * FROM gift_cards').get();assert.equal(card.balance_cents,0);assert.equal(card.held_cents,0);
- const invoice=[...h.invoices.values()].at(-1);assert.equal(invoice.total,3994);assert.equal(invoice.amount_paid,3994);
+ const invoice=[...h.invoices.values()].at(-1);assert.equal(invoice.total,2222);assert.equal(invoice.amount_paid,2222);
 });
 test('service credit issues a paid session request to the owner instead of asking for payment twice',async t=>{
  const h=harness(t),f=await h.fund(5000),r=await h.redeem(f,{service:'consulto'});assert.equal(r.data.state,'paid');assert.equal(r.data.credit,4900);
@@ -121,9 +121,9 @@ test('service credit issues a paid session request to the owner instead of askin
 test('an expired remainder Checkout releases its hold while a network failure keeps funds held',async t=>{
  const h=harness(t),f=await h.fund(3000);await h.redeem(f);const partial=await h.redeem(f,{books:['science','candles']});
  const cash=[...h.sessions.values()].find(s=>s.metadata.app==='zirka_gift_redemption');h.stripe.failExpire=true;
- await assert.rejects(h.redeem(f,{books:['science','candles'],requestId:partial.requestId,now:NOW+3601}));assert.equal(h.DB.sql.prepare('SELECT held_cents FROM gift_cards').get().held_cents,1003);
+ await assert.rejects(h.redeem(f,{books:['science','candles'],requestId:partial.requestId,now:NOW+3601}));assert.equal(h.DB.sql.prepare('SELECT held_cents FROM gift_cards').get().held_cents,1889);
  h.stripe.failExpire=false;await assert.rejects(h.redeem(f,{books:['science','candles'],requestId:partial.requestId,now:NOW+3601}),/gift_checkout_expired/);
- assert.equal(cash.status,'expired');assert.equal(h.DB.sql.prepare('SELECT held_cents FROM gift_cards').get().held_cents,0);assert.equal(h.DB.sql.prepare('SELECT balance_cents FROM gift_cards').get().balance_cents,1003);
+ assert.equal(cash.status,'expired');assert.equal(h.DB.sql.prepare('SELECT held_cents FROM gift_cards').get().held_cents,0);assert.equal(h.DB.sql.prepare('SELECT balance_cents FROM gift_cards').get().balance_cents,1889);
 });
 test('full merchandise credit notes restore gift credit once and revoke downloads',async t=>{
  const h=harness(t),f=await h.fund(5000),r=await h.redeem(f);const invoice=[...h.invoices.values()][0];invoice.post_payment_credit_notes_amount=invoice.total;
@@ -133,15 +133,15 @@ test('full merchandise credit notes restore gift credit once and revoke download
 });
 
 test('a remainder below Stripe minimum leaves the excess credit on the card and charges EUR 0.50',async t=>{
- const h=harness(t),f=await h.fund(3993),r=await h.redeem(f,{books:['science','candles']});const cash=[...h.sessions.values()].find(s=>s.metadata.app==='zirka_gift_redemption');
- assert.equal(cash.amount_total,50);const card=h.DB.sql.prepare('SELECT * FROM gift_cards').get();assert.equal(card.held_cents,3944);assert.equal(card.balance_cents-card.held_cents,49);
+ const h=harness(t),f=await h.fund(3332);await h.redeem(f);const r=await h.redeem(f,{books:['science','candles']});const cash=[...h.sessions.values()].find(s=>s.metadata.app==='zirka_gift_redemption');
+ assert.equal(cash.amount_total,50);const card=h.DB.sql.prepare('SELECT * FROM gift_cards').get();assert.equal(card.held_cents,2172);assert.equal(card.balance_cents-card.held_cents,49);
 });
 
 test('old incomplete redemptions require owner reconciliation before Stripe idempotency expires',async t=>{
  const h=harness(t),f=await h.fund(3000);await h.redeem(f);const partial=await h.redeem(f,{books:['science','candles']});
  const cash=[...h.sessions.values()].find(s=>s.metadata.app==='zirka_gift_redemption');h.pay(cash);
  const result=await h.redeem(f,{books:['science','candles'],requestId:partial.requestId,now:NOW+23*3600});
- assert.equal(result.data.state,'pending');assert.equal(h.invoices.size,1);assert.equal(h.DB.sql.prepare('SELECT held_cents FROM gift_cards').get().held_cents,1003);
+ assert.equal(result.data.state,'pending');assert.equal(h.invoices.size,1);assert.equal(h.DB.sql.prepare('SELECT held_cents FROM gift_cards').get().held_cents,1889);
  assert.equal(h.DB.sql.prepare("SELECT COUNT(*) AS n FROM transactional_email WHERE id LIKE 'gift-review:%'").get().n,1);
 });
 
