@@ -120,6 +120,7 @@ def newsletter():
 def faq(book=None, live=False):
     rows=[
         ('What do I receive?', 'A complete English PDF edition. Download it after your payment is confirmed, save it and read it on your phone, tablet or computer. You can print pages for personal use.'),
+        ('Where are the digital editions sold?', 'The digital editions are sold exclusively as complete PDFs through zirkahermit.com and moonwellgrimoire.com. Moonwell Grimoire carries English PDFs only. Zirka’s website presents the Italian and English editions and their purchase links.'),
         ('Can I read some pages before buying?', 'Yes. Every book has its complete table of contents and three actual interior reading pages. Open the sample to check the writing and subjects before choosing.'),
         ('How do I receive my books?', 'Add your chosen PDFs to your bag, confirm immediate digital delivery and pay through Stripe. Your download page opens after payment. Keep the private book-access link on your invoice to return on another device.'),
         ('What comes with my first purchase?', 'Your first paid Moonwell purchase includes the Magical Calendar 2027, Seven Chakra Workbook and 13 grimoire reference sheets at €0 extra. One pack per customer across purchase types. Use the same payment email. You can download your unlocked gifts again.'),
@@ -245,3 +246,4 @@ favicon_data = base64.b64encode((DIST/'assets/brand/moonwell-icon-engraved.webp'
 (DIST/'robots.txt').write_text('User-agent: *\n'+('Allow: /\nDisallow: /order/\nDisallow: /access/\nDisallow: /my-library/\nDisallow: /admin/\nDisallow: /session-gifts/\nDisallow: /welcome-gifts/\nDisallow: /book-session/\nSitemap: '+ORIGIN+'/sitemap.xml\n' if PRODUCTION else 'Disallow: /\n'))
 (DIST/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+ORIGIN+path+'</loc></url>' for path in ROUTES if path not in NOINDEX_PATHS)+'</urlset>')
 print(f'Built {len(ROUTES)} pages, complete contents, sitemap and a custom 404 page.')
+
